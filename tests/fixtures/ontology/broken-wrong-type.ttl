@@ -1,0 +1,9 @@
+# Broken fixture, added to the example graph: a model element satisfies a test case. Expected: exactly 1 violation, ClassConstraintComponent on dtc:satisfies.
+@prefix dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#> .
+@prefix gpca: <https://tsp-uc3m.github.io/digital-thread-copilot/gpca/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+gpca:GPCA-ME90 a dtc:PartDefinition ;
+    dcterms:identifier "GPCA-ME90" ;
+    dcterms:title "Broken" ;
+    dtc:satisfies gpca:GPCA-T01 .

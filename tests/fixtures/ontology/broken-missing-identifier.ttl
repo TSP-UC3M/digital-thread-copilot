@@ -1,0 +1,8 @@
+# Broken fixture, added to the example graph: a requirement without identifier. Expected: exactly 1 violation, MinCountConstraintComponent on dcterms:identifier.
+@prefix dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#> .
+@prefix gpca: <https://tsp-uc3m.github.io/digital-thread-copilot/gpca/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+gpca:GPCA-R90 a dtc:Requirement ;
+    dcterms:description "The pump shall do something." ;
+    dcterms:source "none (fixture)" .

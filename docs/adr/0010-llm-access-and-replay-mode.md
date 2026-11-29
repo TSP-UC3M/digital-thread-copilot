@@ -56,5 +56,5 @@ With no credential set, the start command runs the demonstration scenario in rep
 ## More Information
 
 - Decision identifier in the project plan: T11. Decided by Ferdinand Lacroix on 2026-11-15 from the options above, which were prepared with an AI assistant (see [AI usage](../ai-usage.md)).
-- Requirements concerned: NFR-OPS-02, FR-EVAL-01. Identifiers are those of the project requirements v3 of Practica 1; they are rebaselined in step C1.
+- Requirements concerned: NFR-OPS-02, FR-EVAL-01, NFR-OPS-03 (baseline of step C1, `requirements/requirements.yaml`). NFR-OPS-02 was reworded at the rebaseline: continuous integration recomputes the metrics from the stored runs, while every reported measurement comes from live runs.
 - Confirmed after the spike on 2026-11-16: provider, endpoint, model and key are read from the environment.

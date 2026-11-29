@@ -1,0 +1,293 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Project requirements",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "baseline",
+    "scope",
+    "requirements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "baseline": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "module",
+          "text",
+          "verification",
+          "traces_to",
+          "priority",
+          "status",
+          "change",
+          "plan_steps"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(FR|NFR)-[A-Z]+-[0-9]{2}$"
+          },
+          "module": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "pattern": "^(While |When |Before |The system shall ).*shall .*\\.$|^The system shall .*\\.$"
+          },
+          "verification": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "method",
+              "criterion"
+            ],
+            "properties": {
+              "method": {
+                "enum": [
+                  "test",
+                  "analysis",
+                  "inspection",
+                  "demonstration"
+                ]
+              },
+              "criterion": {
+                "type": "string",
+                "minLength": 1
+              },
+              "phase": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Life cycle phase of the verification (VCRM block 2); default 'Integration (CI)' for test, 'To plan' otherwise"
+              },
+              "procedure": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Plan or procedure identifier (VCRM block 3); for test, the linked tests are listed automatically"
+              },
+              "environment": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Environment or equipment (VCRM block 3); for test, the CI runner is written automatically"
+              },
+              "status": {
+                "enum": [
+                  "pending",
+                  "in_progress",
+                  "passed",
+                  "failed"
+                ],
+                "description": "Written by a member for analysis, inspection and demonstration (VCRM block 4); computed from the tests for test"
+              },
+              "evidence": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Report, review or pull request proving the status (VCRM block 4); required when status is passed or failed"
+              },
+              "observations": {
+                "type": "string",
+                "description": "Deviations or remarks (VCRM block 4)"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "passed",
+                        "failed"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "evidence"
+                  ]
+                }
+              }
+            ]
+          },
+          "traces_to": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "OE1",
+                "OE2",
+                "OE3",
+                "OE4",
+                "OE5"
+              ]
+            }
+          },
+          "priority": {
+            "enum": [
+              "M",
+              "S",
+              "C"
+            ]
+          },
+          "status": {
+            "enum": [
+              "unchanged",
+              "changed",
+              "new",
+              "removed"
+            ]
+          },
+          "change": {
+            "type": "string"
+          },
+          "plan_steps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-K][0-9]+$"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "changed",
+                    "new",
+                    "removed"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "change": {
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "validation_activities": {
+      "type": "array",
+      "description": "Validation activities: they check the need (hypothesis, users, customer), not the specification",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "need",
+          "activity",
+          "method",
+          "criterion",
+          "traces_to",
+          "plan_steps",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^VAL-[0-9]{2}$"
+          },
+          "need": {
+            "type": "string",
+            "minLength": 1
+          },
+          "activity": {
+            "type": "string",
+            "minLength": 1
+          },
+          "method": {
+            "enum": [
+              "test",
+              "analysis",
+              "inspection",
+              "demonstration"
+            ]
+          },
+          "criterion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "traces_to": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "OE1",
+                "OE2",
+                "OE3",
+                "OE4",
+                "OE5"
+              ]
+            }
+          },
+          "plan_steps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-K][0-9]+$"
+            }
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "in_progress",
+              "passed",
+              "failed"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observations": {
+            "type": "string"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "passed",
+                    "failed"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "evidence"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# Broken fixture, added to the example graph: a test case verifies a requirement that is not in the graph. Expected: exactly 1 violation, ClassConstraintComponent on dtc:verifies.
+@prefix dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#> .
+@prefix gpca: <https://tsp-uc3m.github.io/digital-thread-copilot/gpca/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+gpca:GPCA-T90 a dtc:TestCase ;
+    dcterms:identifier "GPCA-T90" ;
+    dtc:verifies gpca:GPCA-R99 .
