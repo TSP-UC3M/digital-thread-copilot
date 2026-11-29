@@ -55,7 +55,7 @@ requirements:
       section: "4.1.5.2"
       identifiers: ["REQ 19"]
       page: 23
-      note: "Condition 2 of the 3 of REQ 19 only (output above the mode rate plus the maximum tolerance); the sustained excess over the minimum tolerance and the drug database high limit are left out (scope S2)."
+      note: "Condition 2 of the 3 of REQ 19 only (output above the mode rate plus the maximum tolerance); the sustained excess over the minimum tolerance and the drug database high limit are left out."
     tested: true
     checked_by: "FL 2026-11-29, EB 2026-11-30"
   - id: "GPCA-R07"
@@ -67,7 +67,7 @@ requirements:
       section: "4.1.5.1"
       identifiers: ["REQ 17"]
       page: 23
-      note: "Condition 2 of the 3 of REQ 17 only (output below the mode rate minus the maximum tolerance); the sustained shortfall beyond the minimum tolerance and the drug database low limit are left out (scope S2)."
+      note: "Condition 2 of the 3 of REQ 17 only (output below the mode rate minus the maximum tolerance); the sustained shortfall beyond the minimum tolerance and the drug database low limit are left out."
     tested: true
     checked_by: "FL 2026-11-29, EB 2026-11-30"
   - id: "GPCA-R08"
