@@ -1,0 +1,331 @@
+# Example graph of the GPCA case study, for the tests of the ontology (E1) and of the shapes (E2).
+# Test fixture written from the drafts of group 03 (D2 to D5, 2026-11-29): 12 requirements,
+# 18 model elements, 12 test cases and 12 results, with their links. The graph of the system is
+# produced by the ingestion (block G); its check against the shapes is step G3.
+@prefix dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#> .
+@prefix gpca: <https://tsp-uc3m.github.io/digital-thread-copilot/gpca/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix oslc_qm: <http://open-services.net/ns/qm#> .
+
+gpca:GPCA-R01 a dtc:Requirement ;
+    dcterms:identifier "GPCA-R01" ;
+    dcterms:title "NoDeliveryWhenOff" ;
+    dcterms:description "While the pump is in OFF mode, the pump shall deliver no drug (output flow rate equal to zero)." ;
+    dcterms:source "S1, section 4.1.2.1, REQ 6" .
+
+gpca:GPCA-R02 a dtc:Requirement ;
+    dcterms:identifier "GPCA-R02" ;
+    dcterms:title "NoDeliveryWhenIdle" ;
+    dcterms:description "While the pump is in IDLE mode, the pump shall deliver no drug (output flow rate equal to zero)." ;
+    dcterms:source "S1, section 4.1.4.1, REQ 14" .
+
+gpca:GPCA-R03 a dtc:Requirement ;
+    dcterms:identifier "GPCA-R03" ;
+    dcterms:title "BasalFlowWithinTolerance" ;
+    dcterms:description "While the pump is in BASAL mode, the pump shall deliver the drug at the programmed basal flow rate, with a deviation of at most the maximum flow tolerance." ;
+    dcterms:source "S1, section 4.1.7.1, REQ 40" .
+
+gpca:GPCA-R04 a dtc:Requirement ;
+    dcterms:identifier "GPCA-R04" ;
+    dcterms:title "PatientBolusFlowWithinTolerance" ;
+    dcterms:description "While the pump is in PATIENT BOLUS mode, the pump shall deliver the drug at the programmed patient bolus flow rate, with a deviation of at most the maximum flow tolerance." ;
+    dcterms:source "S1, section 4.1.9.1, REQ 42" .
+
+gpca:GPCA-R05 a dtc:Requirement ;
+    dcterms:identifier "GPCA-R05" ;
+    dcterms:title "PatientBolusLockout" ;
+    dcterms:description "When the patient requests a bolus before the programmed lockout period has elapsed since the end of the most recent patient bolus, the pump shall ignore the request." ;
+    dcterms:source "S1, section 4.1.6.1, REQ 25" .
+
+gpca:GPCA-R06 a dtc:Requirement ;
+    dcterms:identifier "GPCA-R06" ;
+    dcterms:title "OverInfusionPausesDelivery" ;
+    dcterms:description "When the output flow rate exceeds the programmed flow rate of the current mode by more than the maximum flow tolerance, the pump shall pause the infusion and raise a high-priority over-infusion alarm." ;
+    dcterms:source "S1, section 4.1.5.2, REQ 19" .
+
+gpca:GPCA-R07 a dtc:Requirement ;
+    dcterms:identifier "GPCA-R07" ;
+    dcterms:title "UnderInfusionWarning" ;
+    dcterms:description "When the output flow rate is lower than the programmed flow rate of the current mode by more than the maximum flow tolerance, the pump shall raise a medium-priority under-infusion notification and continue the infusion." ;
+    dcterms:source "S1, section 4.1.5.1, REQ 17" .
+
+gpca:GPCA-R08 a dtc:Requirement ;
+    dcterms:identifier "GPCA-R08" ;
+    dcterms:title "EmptyReservoirPausesDelivery" ;
+    dcterms:description "When the volume of drug in the reservoir falls below the empty-reservoir threshold, the pump shall pause the infusion and raise a high-priority empty-reservoir alarm." ;
+    dcterms:source "S1, section 4.1.5.2, REQ 23" .
+
+gpca:GPCA-R09 a dtc:Requirement ;
+    dcterms:identifier "GPCA-R09" ;
+    dcterms:title "AirInLinePausesDelivery" ;
+    dcterms:description "When a single air bubble larger than the single-bubble limit, or air bubbles whose total volume exceeds the cumulative limit, pass through the delivery line, the pump shall pause the infusion and raise a high-priority air-embolism alarm." ;
+    dcterms:source "S1, section 4.1.5.2, REQ 21" .
+
+gpca:GPCA-R10 a dtc:Requirement ;
+    dcterms:identifier "GPCA-R10" ;
+    dcterms:title "KeepVeinOpenWhenPaused" ;
+    dcterms:description "While the pump is in PAUSED mode, the pump shall deliver the drug at the keep-vein-open flow rate, with a deviation of at most the maximum flow tolerance." ;
+    dcterms:source "S1, section 4.1.10.1, REQ 43" .
+
+gpca:GPCA-R11 a dtc:Requirement ;
+    dcterms:identifier "GPCA-R11" ;
+    dcterms:title "PrescriptionWithinDrugLimits" ;
+    dcterms:description "When the clinician initiates an infusion with edited prescription values and a value is outside the limits of the hospital drug database for the selected drug, the pump shall refuse to save the prescription and let the clinician edit the values again." ;
+    dcterms:source "S1, section 4.2, REQ 51 and REQ 55" .
+
+gpca:GPCA-R12 a dtc:Requirement ;
+    dcterms:identifier "GPCA-R12" ;
+    dcterms:title "AudioAlarmOnNotification" ;
+    dcterms:description "When a notification that requires an audio alarm occurs, the pump shall emit an audible sound at the configured audio level, unless the audio alarm is disabled or silenced." ;
+    dcterms:source "S1, section 4.3.2, REQ 72" .
+
+gpca:GPCA-ME01 a dtc:PartDefinition ;
+    dcterms:identifier "GPCA-ME01" ;
+    dcterms:title "InfusionPump" ;
+    dcterms:description "The pump as a whole." .
+
+gpca:GPCA-ME02 a dtc:PartDefinition ;
+    dcterms:identifier "GPCA-ME02" ;
+    dcterms:title "ModeController" ;
+    dcterms:description "Holds the infusion mode: off, idle, therapy, paused." .
+
+gpca:GPCA-ME03 a dtc:PartDefinition ;
+    dcterms:identifier "GPCA-ME03" ;
+    dcterms:title "InfusionController" ;
+    dcterms:description "Computes the commanded flow rate for the current mode." .
+
+gpca:GPCA-ME04 a dtc:PartDefinition ;
+    dcterms:identifier "GPCA-ME04" ;
+    dcterms:title "BolusManager" ;
+    dcterms:description "Grants or refuses bolus requests." .
+
+gpca:GPCA-ME05 a dtc:PartDefinition ;
+    dcterms:identifier "GPCA-ME05" ;
+    dcterms:title "AlarmManager" ;
+    dcterms:description "Detects exceptional conditions and raises alarms and warnings." .
+
+gpca:GPCA-ME06 a dtc:PartDefinition ;
+    dcterms:identifier "GPCA-ME06" ;
+    dcterms:title "PrescriptionManager" ;
+    dcterms:description "Holds and validates the prescription." .
+
+gpca:GPCA-ME07 a dtc:PartDefinition ;
+    dcterms:identifier "GPCA-ME07" ;
+    dcterms:title "DrugLibraryInterface" ;
+    dcterms:description "Gives the limits of the selected drug." .
+
+gpca:GPCA-ME08 a dtc:PartDefinition ;
+    dcterms:identifier "GPCA-ME08" ;
+    dcterms:title "PumpMechanism" ;
+    dcterms:description "Moves the drug from the reservoir to the line." .
+
+gpca:GPCA-ME09 a dtc:PartDefinition ;
+    dcterms:identifier "GPCA-ME09" ;
+    dcterms:title "FlowSensor" ;
+    dcterms:description "Measures the delivered flow rate." .
+
+gpca:GPCA-ME10 a dtc:PartDefinition ;
+    dcterms:identifier "GPCA-ME10" ;
+    dcterms:title "AirInLineSensor" ;
+    dcterms:description "Detects air in the delivery line." .
+
+gpca:GPCA-ME11 a dtc:PartDefinition ;
+    dcterms:identifier "GPCA-ME11" ;
+    dcterms:title "ReservoirSensor" ;
+    dcterms:description "Measures the volume left in the reservoir." .
+
+gpca:GPCA-ME12 a dtc:PartDefinition ;
+    dcterms:identifier "GPCA-ME12" ;
+    dcterms:title "ClinicianInterface" ;
+    dcterms:description "Data entry and visual notification for the clinician." .
+
+gpca:GPCA-ME13 a dtc:PartDefinition ;
+    dcterms:identifier "GPCA-ME13" ;
+    dcterms:title "PatientBolusButton" ;
+    dcterms:description "Lets the patient request a bolus." .
+
+gpca:GPCA-ME14 a dtc:PartDefinition ;
+    dcterms:identifier "GPCA-ME14" ;
+    dcterms:title "AudioNotifier" ;
+    dcterms:description "Emits the audio alarm." .
+
+gpca:GPCA-ME15 a dtc:PortDefinition ;
+    dcterms:identifier "GPCA-ME15" ;
+    dcterms:title "FlowCommandPort" ;
+    dcterms:description "Commanded flow rate." .
+
+gpca:GPCA-ME16 a dtc:PortDefinition ;
+    dcterms:identifier "GPCA-ME16" ;
+    dcterms:title "FlowMeasurementPort" ;
+    dcterms:description "Measured flow rate." .
+
+gpca:GPCA-ME17 a dtc:PortDefinition ;
+    dcterms:identifier "GPCA-ME17" ;
+    dcterms:title "AlarmSignalPort" ;
+    dcterms:description "Active alarm and its priority." .
+
+gpca:GPCA-ME18 a dtc:PortDefinition ;
+    dcterms:identifier "GPCA-ME18" ;
+    dcterms:title "BolusRequestPort" ;
+    dcterms:description "Bolus request of the patient." .
+
+gpca:GPCA-T01 a dtc:TestCase ;
+    dcterms:identifier "GPCA-T01" ;
+    dcterms:title "No flow in off mode" .
+
+gpca:GPCA-T01-RES a dtc:TestResult ;
+    dcterms:identifier "GPCA-T01-RES" ;
+    dtc:reportsOn gpca:GPCA-T01 ;
+    oslc_qm:status "not-run" .
+
+gpca:GPCA-T02 a dtc:TestCase ;
+    dcterms:identifier "GPCA-T02" ;
+    dcterms:title "No flow in idle mode" .
+
+gpca:GPCA-T02-RES a dtc:TestResult ;
+    dcterms:identifier "GPCA-T02-RES" ;
+    dtc:reportsOn gpca:GPCA-T02 ;
+    oslc_qm:status "not-run" .
+
+gpca:GPCA-T03 a dtc:TestCase ;
+    dcterms:identifier "GPCA-T03" ;
+    dcterms:title "Basal flow at the prescribed rate" .
+
+gpca:GPCA-T03-RES a dtc:TestResult ;
+    dcterms:identifier "GPCA-T03-RES" ;
+    dtc:reportsOn gpca:GPCA-T03 ;
+    oslc_qm:status "not-run" .
+
+gpca:GPCA-T04 a dtc:TestCase ;
+    dcterms:identifier "GPCA-T04" ;
+    dcterms:title "Basal flow at the limit of the tolerance" .
+
+gpca:GPCA-T04-RES a dtc:TestResult ;
+    dcterms:identifier "GPCA-T04-RES" ;
+    dtc:reportsOn gpca:GPCA-T04 ;
+    oslc_qm:status "not-run" .
+
+gpca:GPCA-T05 a dtc:TestCase ;
+    dcterms:identifier "GPCA-T05" ;
+    dcterms:title "Patient bolus at the prescribed rate" .
+
+gpca:GPCA-T05-RES a dtc:TestResult ;
+    dcterms:identifier "GPCA-T05-RES" ;
+    dtc:reportsOn gpca:GPCA-T05 ;
+    oslc_qm:status "not-run" .
+
+gpca:GPCA-T06 a dtc:TestCase ;
+    dcterms:identifier "GPCA-T06" ;
+    dcterms:title "Patient bolus refused during the lockout period" .
+
+gpca:GPCA-T06-RES a dtc:TestResult ;
+    dcterms:identifier "GPCA-T06-RES" ;
+    dtc:reportsOn gpca:GPCA-T06 ;
+    oslc_qm:status "not-run" .
+
+gpca:GPCA-T07 a dtc:TestCase ;
+    dcterms:identifier "GPCA-T07" ;
+    dcterms:title "Patient bolus granted after the lockout period" .
+
+gpca:GPCA-T07-RES a dtc:TestResult ;
+    dcterms:identifier "GPCA-T07-RES" ;
+    dtc:reportsOn gpca:GPCA-T07 ;
+    oslc_qm:status "not-run" .
+
+gpca:GPCA-T08 a dtc:TestCase ;
+    dcterms:identifier "GPCA-T08" ;
+    dcterms:title "Over-infusion stops the delivery" .
+
+gpca:GPCA-T08-RES a dtc:TestResult ;
+    dcterms:identifier "GPCA-T08-RES" ;
+    dtc:reportsOn gpca:GPCA-T08 ;
+    oslc_qm:status "not-run" .
+
+gpca:GPCA-T09 a dtc:TestCase ;
+    dcterms:identifier "GPCA-T09" ;
+    dcterms:title "Under-infusion raises a warning" .
+
+gpca:GPCA-T09-RES a dtc:TestResult ;
+    dcterms:identifier "GPCA-T09-RES" ;
+    dtc:reportsOn gpca:GPCA-T09 ;
+    oslc_qm:status "not-run" .
+
+gpca:GPCA-T10 a dtc:TestCase ;
+    dcterms:identifier "GPCA-T10" ;
+    dcterms:title "Empty reservoir stops the delivery" .
+
+gpca:GPCA-T10-RES a dtc:TestResult ;
+    dcterms:identifier "GPCA-T10-RES" ;
+    dtc:reportsOn gpca:GPCA-T10 ;
+    oslc_qm:status "not-run" .
+
+gpca:GPCA-T11 a dtc:TestCase ;
+    dcterms:identifier "GPCA-T11" ;
+    dcterms:title "Air in line stops the delivery" .
+
+gpca:GPCA-T11-RES a dtc:TestResult ;
+    dcterms:identifier "GPCA-T11-RES" ;
+    dtc:reportsOn gpca:GPCA-T11 ;
+    oslc_qm:status "not-run" .
+
+gpca:GPCA-T12 a dtc:TestCase ;
+    dcterms:identifier "GPCA-T12" ;
+    dcterms:title "Prescription outside the drug limits is rejected" .
+
+gpca:GPCA-T12-RES a dtc:TestResult ;
+    dcterms:identifier "GPCA-T12-RES" ;
+    dtc:reportsOn gpca:GPCA-T12 ;
+    oslc_qm:status "not-run" .
+
+gpca:GPCA-ME02 dtc:dependsOn gpca:GPCA-ME12 .
+gpca:GPCA-ME03 dtc:dependsOn gpca:GPCA-ME02 .
+gpca:GPCA-ME03 dtc:dependsOn gpca:GPCA-ME08 .
+gpca:GPCA-ME03 dtc:dependsOn gpca:GPCA-ME09 .
+gpca:GPCA-ME04 dtc:dependsOn gpca:GPCA-ME06 .
+gpca:GPCA-ME04 dtc:dependsOn gpca:GPCA-ME13 .
+gpca:GPCA-ME05 dtc:dependsOn gpca:GPCA-ME09 .
+gpca:GPCA-ME05 dtc:dependsOn gpca:GPCA-ME10 .
+gpca:GPCA-ME05 dtc:dependsOn gpca:GPCA-ME11 .
+gpca:GPCA-ME06 dtc:dependsOn gpca:GPCA-ME07 .
+gpca:GPCA-ME06 dtc:dependsOn gpca:GPCA-ME12 .
+gpca:GPCA-ME14 dtc:dependsOn gpca:GPCA-ME05 .
+gpca:GPCA-R06 dtc:dependsOn gpca:GPCA-R03 .
+gpca:GPCA-R07 dtc:dependsOn gpca:GPCA-R03 .
+gpca:GPCA-R12 dtc:dependsOn gpca:GPCA-R08 .
+gpca:GPCA-R12 dtc:dependsOn gpca:GPCA-R09 .
+gpca:GPCA-ME02 dtc:satisfies gpca:GPCA-R01 .
+gpca:GPCA-ME02 dtc:satisfies gpca:GPCA-R02 .
+gpca:GPCA-ME02 dtc:satisfies gpca:GPCA-R10 .
+gpca:GPCA-ME03 dtc:satisfies gpca:GPCA-R01 .
+gpca:GPCA-ME03 dtc:satisfies gpca:GPCA-R02 .
+gpca:GPCA-ME03 dtc:satisfies gpca:GPCA-R03 .
+gpca:GPCA-ME03 dtc:satisfies gpca:GPCA-R04 .
+gpca:GPCA-ME03 dtc:satisfies gpca:GPCA-R06 .
+gpca:GPCA-ME03 dtc:satisfies gpca:GPCA-R10 .
+gpca:GPCA-ME04 dtc:satisfies gpca:GPCA-R04 .
+gpca:GPCA-ME04 dtc:satisfies gpca:GPCA-R05 .
+gpca:GPCA-ME05 dtc:satisfies gpca:GPCA-R06 .
+gpca:GPCA-ME05 dtc:satisfies gpca:GPCA-R07 .
+gpca:GPCA-ME05 dtc:satisfies gpca:GPCA-R08 .
+gpca:GPCA-ME05 dtc:satisfies gpca:GPCA-R09 .
+gpca:GPCA-ME05 dtc:satisfies gpca:GPCA-R12 .
+gpca:GPCA-ME06 dtc:satisfies gpca:GPCA-R11 .
+gpca:GPCA-ME07 dtc:satisfies gpca:GPCA-R11 .
+gpca:GPCA-ME09 dtc:satisfies gpca:GPCA-R03 .
+gpca:GPCA-ME09 dtc:satisfies gpca:GPCA-R07 .
+gpca:GPCA-ME10 dtc:satisfies gpca:GPCA-R09 .
+gpca:GPCA-ME11 dtc:satisfies gpca:GPCA-R08 .
+gpca:GPCA-ME14 dtc:satisfies gpca:GPCA-R12 .
+gpca:GPCA-T01 dtc:verifies gpca:GPCA-R01 .
+gpca:GPCA-T02 dtc:verifies gpca:GPCA-R02 .
+gpca:GPCA-T03 dtc:verifies gpca:GPCA-R03 .
+gpca:GPCA-T04 dtc:verifies gpca:GPCA-R03 .
+gpca:GPCA-T05 dtc:verifies gpca:GPCA-R04 .
+gpca:GPCA-T06 dtc:verifies gpca:GPCA-R05 .
+gpca:GPCA-T07 dtc:verifies gpca:GPCA-R04 .
+gpca:GPCA-T07 dtc:verifies gpca:GPCA-R05 .
+gpca:GPCA-T08 dtc:verifies gpca:GPCA-R06 .
+gpca:GPCA-T09 dtc:verifies gpca:GPCA-R07 .
+gpca:GPCA-T10 dtc:verifies gpca:GPCA-R08 .
+gpca:GPCA-T11 dtc:verifies gpca:GPCA-R09 .
+gpca:GPCA-T12 dtc:verifies gpca:GPCA-R11 .

@@ -1,0 +1,5 @@
+# CQ04 (impact). Which artifacts depend, directly or not, on model element GPCA-ME09?
+PREFIX dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#>
+PREFIX gpca: <https://tsp-uc3m.github.io/digital-thread-copilot/gpca/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?id WHERE { ?a dtc:dependsOn+ gpca:GPCA-ME09 ; dcterms:identifier ?id } ORDER BY ?id

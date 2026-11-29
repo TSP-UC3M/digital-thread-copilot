@@ -1,0 +1,4 @@
+# CQ02 (coverage). Which requirements are verified by no test case (coverage gaps)?
+PREFIX dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?id WHERE { ?r a dtc:Requirement ; dcterms:identifier ?id FILTER NOT EXISTS { ?t dtc:verifies ?r } } ORDER BY ?id

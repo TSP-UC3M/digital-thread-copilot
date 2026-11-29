@@ -1,0 +1,5 @@
+# CQ01 (traceability). Which test cases verify requirement GPCA-R06?
+PREFIX dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#>
+PREFIX gpca: <https://tsp-uc3m.github.io/digital-thread-copilot/gpca/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?id WHERE { ?t dtc:verifies gpca:GPCA-R06 ; dcterms:identifier ?id } ORDER BY ?id

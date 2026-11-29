@@ -1,0 +1,5 @@
+# CQ03 (impact). Which test cases are affected by a change of model element GPCA-ME09 (through the requirements it satisfies)?
+PREFIX dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#>
+PREFIX gpca: <https://tsp-uc3m.github.io/digital-thread-copilot/gpca/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?id WHERE { gpca:GPCA-ME09 dtc:satisfies ?r . ?t dtc:verifies ?r ; dcterms:identifier ?id } ORDER BY ?id
