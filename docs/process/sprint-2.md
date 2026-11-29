@@ -84,6 +84,26 @@ Moves to sprint 3: A2, A3, A6, A7, B3, C1, D1 to D5, E1, E2, F7, G1 to G3, H1, I
 
 Actions of the retrospective of sprint 1: the note in each approval is a rule of `CONTRIBUTING.md` since #88, with dated comments added on the earlier pull requests; the committed issues carried over from block A were worked first, and the issues of blocks C to I were not merged.
 
+## After the review (2026-11-29 evening)
+
+Merged after the review, on the last day of the sprint (the review above is not rewritten):
+
+| Pull request | Content | Issue closed |
+| --- | --- | --- |
+| #97 | Provenance and licence of the GPCA sources (D1) | #33 |
+| #98 | Comparison table of the state of the art, objective OE1 (A3, A6) | #16, #19 |
+| #99 | Block owners aligned with the code owners, list of improvements after the defense extended (B3) | #24 |
+| #100 | Dependencies of the graph: rdflib, pySHACL, jsonschema, import-linter | none |
+| #101 | SysML v2 parser for the case study model (dependencies of D3) | none |
+| #102 | Digital thread ontology (E1) | #38 |
+| #103 | SHACL shapes (E2) | #39 |
+| #104 | Project requirements baseline (C1) | #29 |
+| #105 | Graph repository, ingestion pipeline and import contracts (first part of G1) | none |
+| #106 | Shapes: one description per test result (follow-up of E2) | none |
+| #107 | Python 3.12 required, two fixes of the process pages | none |
+
+Also closed: #15 (A2, on the two oral confirmations of the professor) and #20 (A7, tag `v0.1-planteamiento` on the merge of #98). With the 2 issues closed before the review, 11 of the 24 committed issues are closed at the end of the sprint. The hours of the evening are not in the table of hours above.
+
 ## Retrospective
 
 The line is the same for the three members (2026-11-29).

@@ -18,21 +18,21 @@ Each block has one owner, who answers for its deliverables, and one reviewer, wh
 
 | Block | Content | Owner | Reviewer | Folders (code owners) |
 | --- | --- | --- | --- | --- |
-| A | Problem statement and state of the art | Ferdinand Lacroix | Séléné Colle Conte | `docs/00-planteamiento*`, `docs/01-state-of-the-art.md`, `docs/reading-notes/`, `references/` |
-| B | Scrum process on GitHub | Séléné Colle Conte | Elio Bonnenfant | `docs/process/`, `.github/` |
+| A | Problem statement and state of the art | Ferdinand Lacroix | Elio Bonnenfant | `docs/00-planteamiento*`, `docs/01-state-of-the-art.md`, `docs/reading-notes/`, `references/` |
+| B | Scrum process on GitHub | Séléné Colle Conte | Ferdinand Lacroix | `docs/process/`, `.github/` |
 | C | Requirements, decisions, architecture | Ferdinand Lacroix | Elio Bonnenfant | `docs/adr/`, `docs/02-architecture.md`; `requirements/` (C1) |
-| D | Case study data | Elio Bonnenfant | Séléné Colle Conte | `data/`, `src/digital_thread_copilot/export/` |
-| E | Ontology and shapes | Elio Bonnenfant | Séléné Colle Conte | `ontology/`, `shapes/` |
-| F | Skeleton, CI/CD, quality | Séléné Colle Conte | Elio Bonnenfant | `scripts/`, `tests/`, `.github/workflows/`, `Dockerfile`, `compose.yaml` |
-| G | Ingestion | Elio Bonnenfant | Séléné Colle Conte | `src/digital_thread_copilot/ingest/` |
-| H | Tools and copilot | Ferdinand Lacroix | Séléné Colle Conte and Elio Bonnenfant, in turn | `src/` |
-| I | Evaluation of the hypothesis | Elio Bonnenfant | Séléné Colle Conte | `eval/`, `docs/05-evaluation.md`, `docs/evaluation-protocol.md` |
-| J | Documentation and final verification and validation | Séléné Colle Conte | Elio Bonnenfant | `docs/` (shared by the three members) |
-| K | Delivery and defense | Séléné Colle Conte | Elio Bonnenfant | `docs/defense/` |
+| D | Case study data | Elio Bonnenfant | Ferdinand Lacroix | `data/`, `src/digital_thread_copilot/export/` |
+| E | Ontology and shapes | Elio Bonnenfant | Ferdinand Lacroix | `ontology/`, `shapes/` |
+| F | Skeleton, CI/CD, quality | Séléné Colle Conte | Ferdinand Lacroix | `scripts/`, `tests/`, `.github/workflows/`, `Dockerfile`, `compose.yaml` |
+| G | Ingestion | Elio Bonnenfant | Ferdinand Lacroix | `src/digital_thread_copilot/ingest/` |
+| H | Tools and copilot | Ferdinand Lacroix | Elio Bonnenfant | `src/` |
+| I | Evaluation of the hypothesis | Elio Bonnenfant | Ferdinand Lacroix | `eval/`, `docs/05-evaluation.md`, `docs/evaluation-protocol.md` |
+| J | Documentation and final verification and validation | Séléné Colle Conte | Ferdinand Lacroix | `docs/` (shared by the three members) |
+| K | Delivery and defense | Séléné Colle Conte | Ferdinand Lacroix | `docs/defense/` |
 
-Exceptions inside a block, by step: the project requirements (C1) are owned by Elio Bonnenfant; the ingestion of the requirements (G1) and of the test cases and results (G3) by Séléné Colle Conte since the replanning of sprint 3 (2026-11-29), reviewed by Elio Bonnenfant; the guardrails (H3) by Séléné Colle Conte, reviewed by Elio Bonnenfant; the generation of draft test cases (H4) by Elio Bonnenfant, reviewed by Séléné Colle Conte; the metrics harness (I2) by Séléné Colle Conte, reviewed by Elio Bonnenfant; the final competition (K4) by Elio Bonnenfant; the defense (K3) by the three members. The assignee of each issue is the owner of its step.
+Exceptions inside a block, by step: the project requirements (C1) are owned by Elio Bonnenfant; the ingestion of the requirements (G1) and of the test cases and results (G3) by Séléné Colle Conte since the replanning of sprint 3 (2026-11-29); the guardrails (H3) by Séléné Colle Conte; the generation of draft test cases (H4) by Elio Bonnenfant; the metrics harness (I2) by Séléné Colle Conte; the final competition (K4) by Elio Bonnenfant; the defense (K3) by the three members. The assignee of each issue is the owner of its step.
 
-From 2026-11-29 the work of each step is prepared in parallel sessions and every pull request is opened by Ferdinand Lacroix from his account; the reviewer is then always Séléné Colle Conte or Elio Bonnenfant, which is why no block has Ferdinand Lacroix as reviewer. When the reviewer of a block is away, the other member approves.
+From 2026-11-30 the work of each step is prepared in parallel sessions and every pull request is opened by Séléné Colle Conte from her account. Ferdinand Lacroix reviews and approves them, except in the blocks he owns (A, C, H), which Elio Bonnenfant reviews; when a reviewer is away, the other member who is not the author approves. From 2026-11-29 to 2026-11-30 the pull requests were opened by Ferdinand Lacroix and approved by Séléné Colle Conte or Elio Bonnenfant.
 
 ## Planning objects
 
