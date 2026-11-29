@@ -20,6 +20,7 @@ BROKEN = {
     "broken-dangling-link.ttl": (SH.ClassConstraintComponent, DTC.verifies),
     "broken-wrong-type.ttl": (SH.ClassConstraintComponent, DTC.satisfies),
     "broken-wrong-method.ttl": (SH.InConstraintComponent, DTC.hasVerificationMethod),
+    "broken-two-descriptions.ttl": (SH.MaxCountConstraintComponent, DCTERMS.description),
 }
 
 
@@ -53,3 +54,12 @@ def test_rdfs_inference_would_hide_the_dangling_link():
     # so the class constraint passes. The shapes must be run without inference.
     found = violations("broken-dangling-link.ttl", inference="rdfs")
     assert (SH.ClassConstraintComponent, DTC.verifies) not in found
+
+
+@pytest.mark.req("FR-KG-02")
+def test_skipped_result_is_not_run_with_its_reason():
+    # Decision G3-SKIP: a result skipped in JUnit XML has the status not-run and its reason as description.
+    data = rdflib.Graph().parse(FIXTURES / "example-graph.ttl", format="turtle")
+    result = rdflib.URIRef("https://tsp-uc3m.github.io/digital-thread-copilot/gpca/GPCA-T01-RES")
+    assert str(data.value(result, rdflib.URIRef("http://open-services.net/ns/qm#status"))) == "not-run"
+    assert str(data.value(result, DCTERMS.description)).startswith("Skipped in JUnit XML: ")

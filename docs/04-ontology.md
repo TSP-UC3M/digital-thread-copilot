@@ -78,6 +78,7 @@ File `shapes/digital-thread-shapes.ttl`. Validation runs with the ontology as on
 | `dtc:TestCase` | `dcterms:identifier` | An artifact has exactly one identifier made of upper case letters, digits and hyphens. |
 | `dtc:TestCase` | `dtc:verifies` | A test case verifies at least one requirement. |
 | `dtc:TestCase` | `dtc:verifies` | verifies points to a requirement that exists in the graph. |
+| `dtc:TestResult` | `dcterms:description` | A test result has at most one description (the reason of a test skipped in JUnit XML). |
 | `dtc:TestResult` | `dcterms:identifier` | An artifact has exactly one identifier made of upper case letters, digits and hyphens. |
 | `dtc:TestResult` | `dtc:reportsOn` | A test result reports on exactly one test case of the graph. |
 | `dtc:TestResult` | `oslc_qm:status` | The status of a test result is passed, failed or not-run. |

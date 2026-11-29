@@ -52,7 +52,9 @@ dtcsh:TestResultShape a sh:NodeShape ;
     sh:property [ sh:path dtc:reportsOn ; sh:minCount 1 ; sh:maxCount 1 ; sh:class dtc:TestCase ;
                   sh:message "A test result reports on exactly one test case of the graph." ] ;
     sh:property [ sh:path oslc_qm:status ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "passed" "failed" "not-run" ) ;
-                  sh:message "The status of a test result is passed, failed or not-run." ] .
+                  sh:message "The status of a test result is passed, failed or not-run." ] ;
+    sh:property [ sh:path dcterms:description ; sh:maxCount 1 ;
+                  sh:message "A test result has at most one description (the reason of a test skipped in JUnit XML)." ] .
 
 dtcsh:DependsOnShape a sh:NodeShape ;
     sh:targetSubjectsOf dtc:dependsOn ;
