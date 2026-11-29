@@ -5,6 +5,9 @@
 # `pip install rdflib pyshacl jsonschema import-linter` on top of the lines above,
 # then the new lines of `pip freeze`. click is pinned here because import-linter
 # needs it and the CI installs this file only.
+# SysML v2 parser (plan step D3, decision T5, ADR-0004), resolved on 2026-11-29 with
+# Python 3.12 on Windows: `pip install sysmlpy` in a clean environment, then
+# `pip freeze`; PyYAML and typing_extensions keep the pins above.
 pytest==9.2.0
 pytest-cov==7.1.0
 ruff==0.17.5
@@ -39,3 +42,12 @@ click==8.5.1
 rich==15.0.0
 markdown-it-py==4.3.0
 mdurl==0.1.2
+sysmlpy==0.106.1
+antlr4-python3-runtime==4.13.2
+arrow==1.4.0
+python-dateutil==4.0.0
+tzdata==2026.6
+Pint==0.26.2
+flexcache==0.3
+flexparser==0.4
+platformdirs==4.14.9
