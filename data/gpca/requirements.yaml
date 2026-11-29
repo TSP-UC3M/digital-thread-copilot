@@ -1,0 +1,107 @@
+# GPCA case study requirements (plan step D2, ADR-0005: YAML validated by requirements.schema.json).
+# Each text is our own wording (EARS pattern), checked by a member against the source; the source is
+# linked, never copied (data/gpca/PROVENANCE.md). Source S1: GPCA system requirements, draft of
+# 2013-10-16; `identifiers` are the exact REQ numbers of S1, `page` the page number printed in S1.
+# Every text value is quoted (YAML 1.1 implicit typing, ADR-0005).
+schema_version: 1
+case_study: "gpca"
+requirements:
+  - id: "GPCA-R01"
+    name: "NoDeliveryWhenOff"
+    text: "While the pump is in OFF mode, the pump shall deliver no drug (output flow rate equal to zero)."
+    type: "safety"
+    source: {document: "S1", section: "4.1.2.1", identifiers: ["REQ 6"], page: 21}
+    tested: true
+    checked_by: "FL 2026-11-29, EB 2026-11-30"
+  - id: "GPCA-R02"
+    name: "NoDeliveryWhenIdle"
+    text: "While the pump is in IDLE mode, the pump shall deliver no drug (output flow rate equal to zero)."
+    type: "safety"
+    source: {document: "S1", section: "4.1.4.1", identifiers: ["REQ 14"], page: 22}
+    tested: true
+    checked_by: "FL 2026-11-29, EB 2026-11-30"
+  - id: "GPCA-R03"
+    name: "BasalFlowWithinTolerance"
+    text: "While the pump is in BASAL mode, the pump shall deliver the drug at the programmed basal flow rate, with a deviation of at most the maximum flow tolerance."
+    type: "safety"
+    source: {document: "S1", section: "4.1.7.1", identifiers: ["REQ 40"], page: 27}
+    tested: true
+    checked_by: "FL 2026-11-29, EB 2026-11-30"
+  - id: "GPCA-R04"
+    name: "PatientBolusFlowWithinTolerance"
+    text: "While the pump is in PATIENT BOLUS mode, the pump shall deliver the drug at the programmed patient bolus flow rate, with a deviation of at most the maximum flow tolerance."
+    type: "safety"
+    source: {document: "S1", section: "4.1.9.1", identifiers: ["REQ 42"], page: 28}
+    tested: true
+    checked_by: "FL 2026-11-29, EB 2026-11-30"
+  - id: "GPCA-R05"
+    name: "PatientBolusLockout"
+    text: "When the patient requests a bolus before the programmed lockout period has elapsed since the end of the most recent patient bolus, the pump shall ignore the request."
+    type: "safety"
+    source:
+      document: "S1"
+      section: "4.1.6.1"
+      identifiers: ["REQ 25"]
+      page: 25
+      note: "Condition 3 of REQ 25. Its comparison reads the wrong way round in S1; the text follows the evident intent of a lockout period."
+    tested: true
+    checked_by: "FL 2026-11-29, EB 2026-11-30"
+  - id: "GPCA-R06"
+    name: "OverInfusionPausesDelivery"
+    text: "When the output flow rate exceeds the programmed flow rate of the current mode by more than the maximum flow tolerance, the pump shall pause the infusion and raise a high-priority over-infusion alarm."
+    type: "safety"
+    source:
+      document: "S1"
+      section: "4.1.5.2"
+      identifiers: ["REQ 19"]
+      page: 23
+      note: "Condition 2 of the 3 of REQ 19 only (output above the mode rate plus the maximum tolerance); the sustained excess over the minimum tolerance and the drug database high limit are left out (scope S2)."
+    tested: true
+    checked_by: "FL 2026-11-29, EB 2026-11-30"
+  - id: "GPCA-R07"
+    name: "UnderInfusionWarning"
+    text: "When the output flow rate is lower than the programmed flow rate of the current mode by more than the maximum flow tolerance, the pump shall raise a medium-priority under-infusion notification and continue the infusion."
+    type: "safety"
+    source:
+      document: "S1"
+      section: "4.1.5.1"
+      identifiers: ["REQ 17"]
+      page: 23
+      note: "Condition 2 of the 3 of REQ 17 only (output below the mode rate minus the maximum tolerance); the sustained shortfall beyond the minimum tolerance and the drug database low limit are left out (scope S2)."
+    tested: true
+    checked_by: "FL 2026-11-29, EB 2026-11-30"
+  - id: "GPCA-R08"
+    name: "EmptyReservoirPausesDelivery"
+    text: "When the volume of drug in the reservoir falls below the empty-reservoir threshold, the pump shall pause the infusion and raise a high-priority empty-reservoir alarm."
+    type: "safety"
+    source: {document: "S1", section: "4.1.5.2", identifiers: ["REQ 23"], page: 24}
+    tested: true
+    checked_by: "FL 2026-11-29, EB 2026-11-30"
+  - id: "GPCA-R09"
+    name: "AirInLinePausesDelivery"
+    text: "When a single air bubble larger than the single-bubble limit, or air bubbles whose total volume exceeds the cumulative limit, pass through the delivery line, the pump shall pause the infusion and raise a high-priority air-embolism alarm."
+    type: "safety"
+    source: {document: "S1", section: "4.1.5.2", identifiers: ["REQ 21"], page: 24}
+    tested: true
+    checked_by: "FL 2026-11-29, EB 2026-11-30"
+  - id: "GPCA-R10"
+    name: "KeepVeinOpenWhenPaused"
+    text: "While the pump is in PAUSED mode, the pump shall deliver the drug at the keep-vein-open flow rate, with a deviation of at most the maximum flow tolerance."
+    type: "safety"
+    source: {document: "S1", section: "4.1.10.1", identifiers: ["REQ 43"], page: 28}
+    tested: false
+    checked_by: "FL 2026-11-29, EB 2026-11-30"
+  - id: "GPCA-R11"
+    name: "PrescriptionWithinDrugLimits"
+    text: "When the clinician initiates an infusion with edited prescription values and a value is outside the limits of the hospital drug database for the selected drug, the pump shall refuse to save the prescription and let the clinician edit the values again."
+    type: "safety"
+    source: {document: "S1", section: "4.2", identifiers: ["REQ 51", "REQ 55"], page: 29}
+    tested: true
+    checked_by: "FL 2026-11-29, EB 2026-11-30"
+  - id: "GPCA-R12"
+    name: "AudioAlarmOnNotification"
+    text: "When a notification that requires an audio alarm occurs, the pump shall emit an audible sound at the configured audio level, unless the audio alarm is disabled or silenced."
+    type: "safety"
+    source: {document: "S1", section: "4.3.2", identifiers: ["REQ 72"], page: 32}
+    tested: false
+    checked_by: "FL 2026-11-29, EB 2026-11-30"
