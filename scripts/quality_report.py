@@ -152,7 +152,7 @@ def build_page() -> str:
     }
     commit = run(["git", "rev-parse", "--short", "HEAD"]).strip() or "unknown"
     commit_date = run(["git", "log", "-1", "--format=%cI"]).strip() or "unknown"
-    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    now = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M UTC")
     cov = read_coverage(pathlib.Path("coverage.xml"))
     lint = lint_findings(dirs)
     blocks = complexity([name for name in COMPLEXITY_DIRS if pathlib.Path(name).is_dir()])

@@ -99,4 +99,4 @@ Facts of the sprint that the team may want to discuss (not conclusions):
 - The three pull requests of the sprint were merged on its last day.
 - Several rules of the full-text assessment were fixed during the work: the ceiling of second readings, the arbitration of disagreements, and the scope of the rule on AI tools, specified after the use; each is declared on the state of the art and AI usage pages.
 - The commit of #93 was amended and force-pushed on its branch after a failure of commitlint in continuous integration; the exception is noted on the pull request.
-- #94 was merged with the approval of one member; the attestation of the third author is to follow.
+- Pull request #94 was merged with the approval of one member; the attestation of the third author is to follow.
