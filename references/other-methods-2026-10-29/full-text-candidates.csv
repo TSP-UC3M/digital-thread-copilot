@@ -1,0 +1,13 @@
+id,reader,doubt_at_screening,date,full_text_found,decision,criterion,answers_a,answers_b,answers_c,verdict,minutes
+C03,Ferdinand Lacroix,no,2026-11-29,yes,include,,yes,yes,yes,Strong,14
+C11,Séléné Colle Conte,yes,2026-11-29,yes,exclude,IC2,yes,yes,yes,,13
+C14,Ferdinand Lacroix,no,2026-11-29,yes,include,,yes,yes,yes,Adequate,11
+C15,Ferdinand Lacroix,no,2026-11-29,yes,include,,yes,yes,yes,Adequate,12
+C16,Séléné Colle Conte,yes,2026-11-29,yes,include,,yes,yes,yes,Weak,10
+C18,Elio Bonnenfant,yes,2026-11-29,yes,include,,yes,yes,yes,Adequate,10
+C19,Séléné Colle Conte,no,2026-11-29,yes,exclude,IC2,yes,yes,yes,,11
+C20,Elio Bonnenfant,no,2026-11-29,yes,include,,yes,yes,yes,Adequate,12
+C21,Séléné Colle Conte,no,2026-11-29,yes,include,,yes,yes,yes,Adequate,13
+C22,Elio Bonnenfant,no,2026-11-29,yes,exclude,IC2,yes,yes,yes,,10
+C25,Ferdinand Lacroix,no,2026-11-29,yes,include,,yes,yes,yes,Weak,8
+C27,Elio Bonnenfant,yes,2026-11-29,yes,exclude,EC2,yes,yes,yes,,9
