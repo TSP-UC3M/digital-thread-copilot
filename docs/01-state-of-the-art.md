@@ -1,7 +1,7 @@
 # Preliminary state of the art
 
 !!! warning "Draft"
-    Search, screening, full-text assessment and selection of the works are done (plan steps A4 and A3). Remaining: a run of `scripts/check_references.py` with no unexplained failure (A3), and steps S2 to S6 of the sensitivity screening of R23, R24 and R29 (decision A4-ZS).
+    Search, screening, full-text assessment, sensitivity screening and selection of the works are done (plan steps A4 and A3); the references were checked on 2026-11-29 (`references/reference-check-2026-11-29.txt`). Remaining: backward and forward snowballing from the selected works, one level (protocol, other methods).
 
 ## Search protocol
 
@@ -151,7 +151,7 @@ For the 42 other records, the two AI-assisted files gave the same decision on 39
 
 Of the 26 exclusions, 6 belong to the sample, 13 follow mechanically from the type or the year of the record (10 proceedings volumes outside the sample, 3 articles dated 2027), and 7 rest on a judgement made with AI assistance (R16, R17, R18, R19, R39, R44, R52); these 7 were re-read by the members.
 
-Sensitivity to the period. Three articles (R23, R24, R29) are dated 2027 by Scopus while their DOI carries the year 2026, which suggests that they were online in 2026; we did not check the publisher pages. They are excluded under inclusion criterion 3, as fixed before the screening, and we did not change this reading after seeing the results. Counting them by their online date would move 3 records out of the exclusions (23 instead of 26) and into the screening on the other criteria. If one of them proves essential, it can only come back through snowballing from a work kept, and is then counted under other methods.
+Sensitivity to the period. Three articles (R23, R24, R29) are dated 2027 by Scopus. Their publisher pages, read on 2026-11-29, show that they were online in 2026 (2026-08-25, 2026-10-07 and 2026-10-30) in volumes dated January and February 2027. They are excluded under inclusion criterion 3, as fixed before the screening, and we did not change this reading after seeing the results (decision A4-Z). Screened on title and abstract against the other criteria by two members without AI (decision A4-ZS), all three would have been included: agreement 3 of 3, R29 being a doubt for both screeners since its abstract does not name a language model. Counting them by their online date would therefore move 3 records out of the exclusions (23 instead of 26) and send 30 records to full-text assessment instead of 27. R23 and R29 cite selected works (R36 and OM1) and so come back through snowballing, but the same reading of inclusion criterion 3 applies there and excludes them (decision SB-2 of 2026-11-29). Decisions: `references/search-2026-11-16/sensitivity-2027.csv`.
 
 ### Result of the full-text assessment
 
@@ -246,7 +246,7 @@ The 3 closest works, read in full: see [Closest works](#closest-works-read-in-fu
 - The second readings were not blind: a second reader who had seen the first decision may have been influenced by it. The 5 second readings and the 3 arbitrations (R14, R15, verdict of R25) carry this risk.
 - A close work was missed by both strings: Cibrián et al. (2025), found by other methods (OM1), is indexed in Scopus (query `DOI(10.1016/j.compind.2025.104350)`: 1 document on 2026-11-29), but string S2 combined with this DOI returns 0 document, and S2 without its third group (traceability, knowledge graph, impact analysis, question answering) returns 1. The third group, which targets question answering and traceability, excludes works on the generation of system models. This check was run on one record only; it adds no record to the flow.
 - Two databases and two strings: relevant works indexed elsewhere are found only through other methods. Of the 11 works of the candidate list of 2026-10-29 included at full text, 2 were returned by the databases.
-- The Scopus strings set no upper bound on the year, so records dated 2027 were returned and had to be excluded at screening.
+- The Scopus strings set no upper bound on the year, so records dated 2027 were returned and had to be excluded at screening. Two members read the full texts of the three records online in 2026 (R23, R24, R29) afterwards, for information only: R24 would be excluded (EC2); R23 and R29 would be included and rated Adequate, tied with R51 under the selection rule. The selection would not change.
 - Recent field: many relevant works are preprints, which our quality criteria grade Weak.
 - Screening mostly by one person; the 20 % double screening only estimates the agreement, and on a small sample Cohen's kappa is unstable.
 - Refining the strings after seeing the number of results can bias the search towards expected works; every iteration is recorded for that reason.
