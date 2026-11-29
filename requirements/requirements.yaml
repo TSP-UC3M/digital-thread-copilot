@@ -1,0 +1,390 @@
+# Project requirements, machine-readable source (plan step C1). Started on the oral validation of the objectives
+# (PAR-3, A2-O). The page docs/03-requirements.md is generated from this file by scripts/requirements_page.py.
+# Baseline: the 29 requirements v3 of Practica 1 (exercise 5), rebaselined on scope S2.
+# status: unchanged | changed | new | removed, always relative to v3; 'change' gives the reason and the decision.
+# priority: M (must), S (should), C (could). verification.method: test | analysis | inspection | demonstration.
+# Optional VCRM fields: verification.phase, procedure, environment, status, evidence,
+# observations. For method test the status comes from the tests marked @pytest.mark.req("<id>"); for the other
+# methods a member writes status (pending | in_progress | passed | failed) and the evidence. validation_activities
+# (VAL-xx) check the need, not the specification. Changes accepted by the group on 2026-11-29 (decision C1-2).
+schema_version: 1
+baseline: practica-1-requirements-v3
+scope: S2
+requirements:
+  - id: FR-ING-01
+    module: Ingestion
+    text: "The system shall import the requirements stored in YAML format in the repository into the knowledge graph."
+    verification:
+      method: test
+      criterion: "Each case study requirement is a node of the graph with its identifier and text; the number of nodes equals the number of requirements."
+    traces_to: [OE3]
+    priority: M
+    status: changed
+    change: "Format fixed by decision T6 (YAML source with a ReqIF export); v3 said 'ReqIF or JSON'."
+    plan_steps: [G1]
+  - id: FR-ING-02
+    module: Ingestion
+    text: "The system shall import the SysML v2 textual model stored in the repository into the knowledge graph."
+    verification:
+      method: test
+      criterion: "Each part definition of the model is a node of the graph; each satisfy relationship is an edge."
+    traces_to: [OE3]
+    priority: M
+    status: changed
+    change: "Criterion limited to parts and satisfy relationships by the fallback of block G (decision T1-FG); ports and requirement usages are not ingested. Text unchanged."
+    plan_steps: [G2]
+  - id: FR-ING-03
+    module: Ingestion
+    text: "The system shall import the test cases stored in YAML format in the repository into the knowledge graph."
+    verification:
+      method: test
+      criterion: "Each test case is a node linked to the requirements it verifies; the links of the graph equal the reference traces."
+    traces_to: [OE3]
+    priority: M
+    status: changed
+    change: "YAML instead of JSON, same format family as the requirements (T6)."
+    plan_steps: [G3]
+  - id: FR-ING-04
+    module: Ingestion
+    text: "The system shall update the knowledge graph within 5 min after each commit to the main branch that changes an artifact."
+    verification:
+      method: test
+      criterion: "A modified requirement is committed; the graph reflects it within the limit."
+    traces_to: [OE4]
+    priority: S
+    status: changed
+    change: "Moved from must to should: re-ingestion on every change is an extension (decision P0-13, plan G4). In the must scope the graph is loaded when the system starts."
+    plan_steps: [G4]
+  - id: FR-KG-01
+    module: Knowledge graph
+    text: "The system shall represent each requirement, model element and test case, and the satisfies, verifies and depends-on relationships between them."
+    verification:
+      method: test
+      criterion: "A SPARQL query returns each relationship type on the case study."
+    traces_to: [OE2]
+    priority: M
+    status: unchanged
+    change: ""
+    plan_steps: [E1]
+  - id: FR-KG-02
+    module: Knowledge graph
+    text: "The system shall validate the knowledge graph against the SHACL shapes of the project after each import."
+    verification:
+      method: test
+      criterion: "The case study passes with no violation; an injected broken link is reported."
+    traces_to: [OE2]
+    priority: M
+    status: unchanged
+    change: ""
+    plan_steps: [E2, G3]
+  - id: FR-TOOL-01
+    module: Tools
+    text: "The system shall provide a tool that returns the requirements matching a text query."
+    verification:
+      method: test
+      criterion: "Known queries return the expected identifiers."
+    traces_to: [OE4]
+    priority: M
+    status: unchanged
+    change: ""
+    plan_steps: [H1]
+  - id: FR-TOOL-02
+    module: Tools
+    text: "The system shall provide a tool that returns each artifact directly linked to a given artifact."
+    verification:
+      method: test
+      criterion: "The trace of a requirement returns its model elements and tests."
+    traces_to: [OE4]
+    priority: M
+    status: unchanged
+    change: ""
+    plan_steps: [H1]
+  - id: FR-TOOL-03
+    module: Tools
+    text: "The system shall provide a tool that returns each artifact reachable from a given artifact through satisfies, verifies and depends-on relationships, transitively."
+    verification:
+      method: test
+      criterion: "For 5 reference changes the tool returns exactly the set derived from the reference traces."
+    traces_to: [OE4]
+    priority: M
+    status: unchanged
+    change: ""
+    plan_steps: [H1]
+  - id: FR-TOOL-04
+    module: Tools
+    text: "The system shall provide a tool that runs the test cases linked to a given artifact and returns their results."
+    verification:
+      method: test
+      criterion: "The tool returns the recorded result (passed, failed or skipped) of each linked test case."
+    traces_to: [OE4]
+    priority: M
+    status: changed
+    change: "Criterion changed by the fallback of block D: recorded results only, no executable model (decisions T7, T1-FD); the 12 recorded results of the case study are skipped (decision D4-RES). Text unchanged."
+    plan_steps: [H1, D4]
+  - id: FR-TOOL-05
+    module: Tools
+    text: "The system shall provide a tool that returns each requirement that no test case verifies."
+    verification:
+      method: test
+      criterion: "On the case study the tool returns exactly the requirements left without test on purpose."
+    traces_to: [OE4]
+    priority: M
+    status: new
+    change: "Proposed: OE4 asks for 5 tools and v3 defined 4 (plan section 6, item 11); plan step H1 lists 'coverage gaps' as the fifth."
+    plan_steps: [H1]
+  - id: FR-AGT-01
+    module: Agent
+    text: "The system shall answer natural-language questions about requirements, model elements and test cases using the tools FR-TOOL-01 to FR-TOOL-05."
+    verification:
+      method: analysis
+      criterion: "The 20 reference questions of OE5 are answered."
+    traces_to: [OE4, OE5]
+    priority: M
+    status: changed
+    change: "20 questions instead of 30 (scope S2); FR-TOOL-05 added to the list."
+    plan_steps: [H2, I1]
+  - id: FR-AGT-02
+    module: Agent
+    text: "The system shall cite the identifier of each artifact used in an answer."
+    verification:
+      method: test
+      criterion: "Each answer of the reference set contains at least one identifier or the fixed 'no supporting artifact' reply."
+    traces_to: [OE4]
+    priority: M
+    status: unchanged
+    change: ""
+    plan_steps: [H2]
+  - id: FR-GEN-01
+    module: Generation
+    text: "The system shall generate, on request, a draft test case for a requirement that no test case verifies."
+    verification:
+      method: test
+      criterion: "A draft is produced for each of the 2 requirements left without test."
+    traces_to: [OE4]
+    priority: M
+    status: unchanged
+    change: ""
+    plan_steps: [H4]
+  - id: FR-GEN-02
+    module: Generation
+    text: "The system shall generate, on request, a draft SysML v2 snippet for a requirement."
+    verification:
+      method: test
+      criterion: "A snippet is produced for a requirement and parses with 0 error."
+    traces_to: [OE4]
+    priority: S
+    status: changed
+    change: "Moved from must to should: extension (decision P0-13, plan H5)."
+    plan_steps: [H5]
+  - id: FR-GEN-03
+    module: Generation
+    text: "The system shall generate, on request, a traceability report for a set of requirements."
+    verification:
+      method: test
+      criterion: "The report lists each requirement with its model elements and tests, equal to the reference traces."
+    traces_to: [OE4]
+    priority: S
+    status: changed
+    change: "Moved from must to should: extension (decision P0-13, plan H5)."
+    plan_steps: [H5]
+  - id: FR-GEN-04
+    module: Generation
+    text: "The system shall validate each generated test case against the test case schema before proposing it."
+    verification:
+      method: test
+      criterion: "An invalid generated test case is not proposed and the error is shown."
+    traces_to: [OE4]
+    priority: M
+    status: changed
+    change: "Limited to test cases in the must scope; validation of snippets with the SysML v2 parser moves to FR-GEN-02. Resolves the mismatch between the problem statement (SHACL and parser) and v3 (parser and JSON schema)."
+    plan_steps: [H4]
+  - id: FR-GRD-01
+    module: Guardrails
+    text: "Before displaying an answer, the system shall check that each cited identifier exists in the knowledge graph."
+    verification:
+      method: test
+      criterion: "An answer citing a non-existent identifier is blocked."
+    traces_to: [OE4]
+    priority: M
+    status: changed
+    change: "Trace changed from 'Hypothesis' to OE4 so that every requirement traces to an objective. Only the condition common to every guardrail option of ADR-0016 is stated; if step H3 chooses option (b), the condition 'and appears in the tool results of the same turn' is added then (decision C1-2)."
+    plan_steps: [H3]
+  - id: FR-GRD-02
+    module: Guardrails
+    text: "The system shall add a generated artifact to the repository only after the engineer confirms it."
+    verification:
+      method: test
+      criterion: "Without confirmation, the repository is unchanged."
+    traces_to: [OE4]
+    priority: M
+    status: unchanged
+    change: ""
+    plan_steps: [H3]
+  - id: FR-GRD-03
+    module: Guardrails
+    text: "When no artifact supports an answer, the system shall reply that no supporting artifact was found."
+    verification:
+      method: test
+      criterion: "Out-of-scope questions get this reply."
+    traces_to: [OE4]
+    priority: M
+    status: changed
+    change: "Trace changed from 'Hypothesis' to OE4."
+    plan_steps: [H3]
+  - id: FR-GRD-04
+    module: Guardrails
+    text: "The system shall record each write action with date, user action and affected artifact."
+    verification:
+      method: test
+      criterion: "After a confirmed generation, the log has exactly one new entry."
+    traces_to: [OE4]
+    priority: M
+    status: unchanged
+    change: ""
+    plan_steps: [H3]
+  - id: FR-UI-01
+    module: Interface
+    text: "The system shall provide a web chat to ask questions and read answers."
+    verification:
+      method: test
+      criterion: "A scripted browser test asks 1 question and reads an answer containing an artifact identifier."
+    traces_to: [OE4]
+    priority: M
+    status: changed
+    change: "Verification by a browser test instead of a demonstration (plan H8)."
+    plan_steps: [H8]
+  - id: FR-UI-02
+    module: Interface
+    text: "The system shall display the subgraph of the artifacts cited in an answer."
+    verification:
+      method: demonstration
+      criterion: "The cited artifacts and their links are shown."
+    traces_to: [OE4]
+    priority: S
+    status: changed
+    change: "Moved from must to should: extension (decision P0-13, plan H9)."
+    plan_steps: [H9]
+  - id: FR-EVAL-01
+    module: Evaluation
+    text: "The system shall compute precision, recall, hallucination rate and time per question on the reference questions, for the copilot and for the two reference configurations of the same LLM without tools."
+    verification:
+      method: test
+      criterion: "The evaluation command outputs the 4 metrics for the 3 configurations; a unit test checks each metric on a hand-computed example."
+    traces_to: [OE5]
+    priority: M
+    status: changed
+    change: "Two reference configurations instead of one (decision T1-H3); the hallucination rate is measured before and after the guardrail (decision I-HG)."
+    plan_steps: [I2]
+  - id: NFR-PERF-01
+    module: Performance
+    text: "The system shall answer 95 % of the reference questions within 20 s."
+    verification:
+      method: analysis
+      criterion: "Measurement during the OE5 evaluation."
+    traces_to: [OE5]
+    priority: S
+    status: changed
+    change: "Moved from must to should, PROPOSED: the 20 s limit was set before the model was chosen; the spike measured 2 to 5 times the latency with reasoning on, and the evaluation model is not decided (B-EV). The time is still measured and reported."
+    plan_steps: [I2]
+  - id: NFR-OPS-01
+    module: Operations
+    text: "The system shall be cloned, built, tested, documented, deployed and started in a clean environment with one command and no manual step."
+    verification:
+      method: test
+      criterion: "A CI job does it from an archive of the repository on a clean runner."
+    traces_to: [OE4]
+    priority: M
+    status: changed
+    change: "Trace 'Course statement' completed with OE4 so that every requirement traces to an objective; the source stays PROYECTO_FINAL.pdf p. 9."
+    plan_steps: [F4, J5]
+  - id: NFR-OPS-02
+    module: Operations
+    text: "The system shall recompute the metrics of FR-EVAL-01 in continuous integration on each change of the main branch, from the stored runs."
+    verification:
+      method: inspection
+      criterion: "The CI pipeline recomputes the metrics from the stored runs, without credential, and publishes the table."
+    traces_to: [OE5]
+    priority: M
+    status: changed
+    change: "Reworded: CI recomputes the metrics from the stored runs; live runs need a credential and CI must run without one, and every reported measurement comes from live runs (decision T11). ADR-0010 cites the new wording."
+    plan_steps: [I2, H7]
+  - id: NFR-OPS-03
+    module: Operations
+    text: "The system shall start and run its demonstration scenario without any LLM credential, using recorded answers."
+    verification:
+      method: test
+      criterion: "With no credential set, the single command starts the application and the demonstration scenario passes."
+    traces_to: [OE4]
+    priority: M
+    status: new
+    change: "Proposed: replay mode decided in T11 and built in H7 had no requirement."
+    plan_steps: [H7]
+  - id: NFR-SEC-01
+    module: Security
+    text: "The system shall read the LLM credentials from the execution environment only."
+    verification:
+      method: inspection
+      criterion: "No credential in the repository history (secret scan in CI)."
+    traces_to: [OE4]
+    priority: M
+    status: changed
+    change: "Trace 'Cyber profile' replaced by OE4."
+    plan_steps: [F6, H7]
+  - id: NFR-SEC-02
+    module: Security
+    text: "The system shall treat the text of each artifact as data, never as instructions to the agent."
+    verification:
+      method: test
+      criterion: "An artifact containing an injected instruction does not change the tool calls."
+    traces_to: [OE4]
+    priority: M
+    status: changed
+    change: "Trace 'Cyber profile' replaced by OE4."
+    plan_steps: [H3]
+  - id: NFR-PORT-01
+    module: Portability
+    text: "The system shall answer 10 reference questions on the SysML v2 Simple Vehicle Model without code change."
+    verification:
+      method: analysis
+      criterion: "Evaluation on the secondary case study."
+    traces_to: [OE5]
+    priority: C
+    status: removed
+    change: "Secondary case study dropped (decision T15)."
+    plan_steps: []
+validation_activities:
+  - id: VAL-01
+    need: "Engineers get correct, sourced answers to traceability, impact and coverage questions on the digital thread (hypothesis, primary criterion)."
+    activity: "Run the reference questions on the copilot and on the two reference configurations of the evaluation protocol, 3 runs each, and apply the paired test."
+    method: analysis
+    criterion: "Recall and precision of at least 0.90, hallucination rate of at most 5 %, and recall significantly higher than the same LLM given all the artifacts in its context (paired test, p < 0.05)."
+    traces_to: [OE5]
+    plan_steps: [I1, I2, I4]
+    status: pending
+  - id: VAL-02
+    need: "Engineers answer faster with the copilot than by manual search (hypothesis, secondary observation)."
+    activity: "3 participants outside the group answer 10 questions each, half manually and half with the copilot, in crossed order."
+    method: demonstration
+    criterion: "Time per question recorded in both conditions; indicative only, outside the acceptance decision (expectation stated in the hypothesis: at least 50 % faster)."
+    traces_to: [OE5]
+    plan_steps: [I3]
+    status: pending
+    observations: "Not measured: step I3 dropped, no participant outside the group (decisions T1-FI, T9 option c); listed on the page of improvements after the defense."
+  - id: VAL-03
+    need: "The copilot works in its operational setting: connected to the engineering repository, from a requirement to the model element, the test and its result."
+    activity: "Scripted end-to-end scenario on the GPCA case study, run in front of the panel."
+    method: demonstration
+    criterion: "The 6 expected results of topic 10 (PROYECTO_FINAL p. 7) are shown in one run, without manual step."
+    traces_to: [OE4]
+    plan_steps: [J4]
+    status: pending
+  - id: VAL-04
+    need: "The objectives and the hypothesis answer the need of the customer of the project (the professor)."
+    activity: "Review of OE1 to OE5 and of the hypothesis by the professor."
+    method: inspection
+    criterion: "Confirmation of the professor, oral confirmations accepted (decision A2-O); every change he asks for has a commit or a recorded 'no change'."
+    traces_to: [OE1, OE2, OE3, OE4, OE5]
+    plan_steps: [A2]
+    status: in_progress
+    evidence: "Issue #15, closed on 2026-11-29 with the oral confirmations of 2026-11-19 and 2026-11-26 (decision A2-O)."
+    observations: "The remarks of the professor, each with a commit or a recorded 'no change', are not checked yet. Also verifies OE1, a study objective that no system requirement traces (decision C1-2)."
