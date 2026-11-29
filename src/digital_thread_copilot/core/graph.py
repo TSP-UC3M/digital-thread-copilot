@@ -1,0 +1,47 @@
+"""Graph repository of the digital thread (ADR-0003; Repository pattern of ADR-0017).
+
+The only code that holds the rdflib graph and runs SPARQL: the other packages read and change the
+digital thread through this object.
+"""
+
+from collections.abc import Mapping
+
+import rdflib
+from rdflib.namespace import DCTERMS, RDF
+from rdflib.term import Node
+
+DTC = rdflib.Namespace("https://tsp-uc3m.github.io/digital-thread-copilot/ontology#")
+GPCA = rdflib.Namespace("https://tsp-uc3m.github.io/digital-thread-copilot/gpca/")
+
+
+class GraphRepository:
+    """In-memory digital thread: load triples, count instances, run SPARQL SELECT queries."""
+
+    def __init__(self) -> None:
+        self._graph = rdflib.Graph()
+        for prefix, namespace in (("dtc", DTC), ("gpca", GPCA), ("dcterms", DCTERMS)):
+            self._graph.bind(prefix, namespace)
+
+    def __len__(self) -> int:
+        return len(self._graph)
+
+    def load(self, graph: rdflib.Graph) -> int:
+        """Add the triples of `graph` and return the number of triples that were new."""
+        before = len(self._graph)
+        self._graph += graph
+        return len(self._graph) - before
+
+    def count(self, rdf_class: rdflib.URIRef) -> int:
+        """Number of distinct nodes typed with `rdf_class` (no inference)."""
+        return len(set(self._graph.subjects(RDF.type, rdf_class)))
+
+    def query(self, sparql: str, bindings: Mapping[str, Node] | None = None) -> list[tuple[Node, ...]]:
+        """Run a SPARQL SELECT query, with optional initial bindings, and return its rows."""
+        result = self._graph.query(sparql, initBindings=dict(bindings or {}))
+        return [tuple(row) for row in result]
+
+    def snapshot(self) -> rdflib.Graph:
+        """Copy of the current graph, for validation before a load."""
+        copy = rdflib.Graph()
+        copy += self._graph
+        return copy
