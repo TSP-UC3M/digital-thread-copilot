@@ -1,0 +1,138 @@
+# Digital thread ontology (plan step E1).
+# Lightweight vocabulary for requirements, model elements, test cases and test results,
+# aligned with OSLC Requirements Management 2.1 and Quality Management 2.1 (OASIS Standards)
+# and annotated with the SysML v2 metaclass that each term comes from.
+@prefix dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix oslc_rm: <http://open-services.net/ns/rm#> .
+@prefix oslc_qm: <http://open-services.net/ns/qm#> .
+
+<https://tsp-uc3m.github.io/digital-thread-copilot/ontology> a owl:Ontology ;
+    dcterms:title "Digital thread ontology"@en ;
+    dcterms:description "Requirements, model elements, test cases and test results of a system, with the satisfies, verifies and depends-on links between them."@en ;
+    owl:versionInfo "0.2.0" .
+
+# Annotation property: name of the SysML v2 metaclass a term is derived from (a name, not an IRI:
+# no stable IRI of the SysML v2 metamodel was verified).
+dtc:sysmlMetaclass a owl:AnnotationProperty ;
+    rdfs:label "SysML v2 metaclass"@en ;
+    rdfs:comment "Name of the metaclass of the SysML v2 abstract syntax that instances of the term come from."@en .
+
+# Classes
+
+dtc:Artifact a owl:Class ;
+    rdfs:label "Artifact"@en ;
+    rdfs:comment "Any identified engineering artifact of the digital thread."@en .
+
+dtc:Requirement a owl:Class ;
+    rdfs:subClassOf dtc:Artifact , oslc_rm:Requirement ;
+    rdfs:label "Requirement"@en ;
+    rdfs:comment "A statement of need that the system shall meet."@en ;
+    dtc:sysmlMetaclass "RequirementDefinition" .
+
+dtc:ModelElement a owl:Class ;
+    rdfs:subClassOf dtc:Artifact ;
+    rdfs:label "Model element"@en ;
+    rdfs:comment "An element of the SysML v2 logical model of the system."@en ;
+    dtc:sysmlMetaclass "Element" .
+
+dtc:PartDefinition a owl:Class ;
+    rdfs:subClassOf dtc:ModelElement ;
+    rdfs:label "Part definition"@en ;
+    rdfs:comment "A model element that defines a part of the system."@en ;
+    dtc:sysmlMetaclass "PartDefinition" .
+
+dtc:PortDefinition a owl:Class ;
+    rdfs:subClassOf dtc:ModelElement ;
+    rdfs:label "Port definition"@en ;
+    rdfs:comment "A model element that defines an interaction point of a part."@en ;
+    dtc:sysmlMetaclass "PortDefinition" .
+
+dtc:TestCase a owl:Class ;
+    rdfs:subClassOf dtc:Artifact , oslc_qm:TestCase ;
+    rdfs:label "Test case"@en ;
+    rdfs:comment "A procedure with an expected outcome that checks one or more requirements."@en ;
+    dtc:sysmlMetaclass "VerificationCaseDefinition" .
+
+dtc:TestResult a owl:Class ;
+    rdfs:subClassOf dtc:Artifact , oslc_qm:TestResult ;
+    rdfs:label "Test result"@en ;
+    rdfs:comment "The outcome of one execution of a test case."@en .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( dtc:Requirement dtc:ModelElement dtc:TestCase dtc:TestResult ) .
+
+# Verification methods (added 2026-11-21, request of the professor of 2026-11-19 and course topic T4).
+# The four methods of the course verification matrix; the SysML v2 Systems Model Library has the same four kinds
+# (package VerificationCases, enum def VerificationMethodKind: inspect, analyze, demo, test).
+
+dtc:VerificationMethod a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf ( dtc:Inspection dtc:Analysis dtc:Demonstration dtc:Test ) ] ;
+    owl:disjointWith dtc:Artifact ;
+    rdfs:label "Verification method"@en ;
+    rdfs:comment "Technique planned to show that a requirement is met: inspection, analysis, demonstration or test."@en .
+
+dtc:Inspection a owl:NamedIndividual , dtc:VerificationMethod ;
+    rdfs:label "Inspection"@en ;
+    rdfs:comment "Examination of an element, its documents or its code, without operating it."@en .
+
+dtc:Analysis a owl:NamedIndividual , dtc:VerificationMethod ;
+    rdfs:label "Analysis"@en ;
+    rdfs:comment "Calculation, model or simulation that shows compliance when a test is impractical."@en .
+
+dtc:Demonstration a owl:NamedIndividual , dtc:VerificationMethod ;
+    rdfs:label "Demonstration"@en ;
+    rdfs:comment "Operation of the element under observation, without quantitative measurement."@en .
+
+dtc:Test a owl:NamedIndividual , dtc:VerificationMethod ;
+    rdfs:label "Test"@en ;
+    rdfs:comment "Operation of the element under controlled conditions with measured results."@en .
+
+# Object properties
+
+dtc:satisfies a owl:ObjectProperty ;
+    rdfs:domain dtc:ModelElement ;
+    rdfs:range dtc:Requirement ;
+    owl:inverseOf oslc_rm:satisfiedBy ;
+    rdfs:label "satisfies"@en ;
+    rdfs:comment "The model element (subject) satisfies the requirement (object)."@en ;
+    dtc:sysmlMetaclass "SatisfyRequirementUsage" .
+
+dtc:verifies a owl:ObjectProperty ;
+    rdfs:subPropertyOf oslc_qm:validatesRequirement ;
+    rdfs:domain dtc:TestCase ;
+    rdfs:range dtc:Requirement ;
+    owl:inverseOf oslc_rm:validatedBy ;
+    rdfs:label "verifies"@en ;
+    rdfs:comment "The test case (subject) verifies the requirement (object)."@en .
+
+dtc:dependsOn a owl:ObjectProperty ;
+    rdfs:domain dtc:Artifact ;
+    rdfs:range dtc:Artifact ;
+    rdfs:label "depends on"@en ;
+    rdfs:comment "A change of the object may affect the subject. Not transitive by declaration: impact analysis follows it with a property path."@en ;
+    dtc:sysmlMetaclass "Dependency" .
+
+dtc:reportsOn a owl:ObjectProperty ;
+    rdfs:subPropertyOf oslc_qm:reportsOnTestCase ;
+    rdfs:domain dtc:TestResult ;
+    rdfs:range dtc:TestCase ;
+    rdfs:label "reports on"@en ;
+    rdfs:comment "The test result (subject) is the outcome of an execution of the test case (object)."@en .
+
+dtc:hasVerificationMethod a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain dtc:Requirement ;
+    rdfs:range dtc:VerificationMethod ;
+    rdfs:label "has verification method"@en ;
+    rdfs:comment "The requirement (subject) is to be verified by the method (object); one method per requirement, as in the verification matrix."@en .
+
+# Terms reused as they are, without a local copy:
+#   dcterms:identifier   identifier of the artifact, unique in the graph
+#   dcterms:title        short name
+#   dcterms:description  text of the requirement, description of the element
+#   dcterms:source       where the artifact comes from (document, section, identifier)
+#   oslc_qm:status       state of a test result: "passed", "failed" or "not-run"

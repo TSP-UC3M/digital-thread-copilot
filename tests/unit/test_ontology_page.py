@@ -1,0 +1,27 @@
+"""Unit tests of scripts/ontology_page.py: the page docs/04-ontology.md is up to date (plan step E1)."""
+
+import importlib.util
+import pathlib
+
+SCRIPT = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "ontology_page.py"
+spec = importlib.util.spec_from_file_location("ontology_page", SCRIPT)
+ontology_page = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ontology_page)
+
+
+def test_page_is_up_to_date():
+    assert ontology_page.main(["--check"]) == 0, "run python scripts/ontology_page.py"
+
+
+def test_page_maps_at_least_five_terms_to_oslc():
+    assert len(ontology_page.oslc_mapping(ontology_page.load())) >= 5
+
+
+def test_page_lists_every_competency_question():
+    page = ontology_page.render()
+    assert page.count("```sparql") == len(ontology_page.questions()) == 5
+
+
+def test_unknown_argument_prints_the_usage(capsys):
+    assert ontology_page.main(["--unknown"]) == 2
+    assert "ontology_page.py" in capsys.readouterr().out

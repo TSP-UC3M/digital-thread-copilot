@@ -1,0 +1,6 @@
+# CQ05 (traceability). What is the end-to-end trace of requirement GPCA-R03 (model element, test case, test result)?
+PREFIX dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#>
+PREFIX gpca: <https://tsp-uc3m.github.io/digital-thread-copilot/gpca/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX oslc_qm: <http://open-services.net/ns/qm#>
+SELECT ?element ?test ?result ?status WHERE { ?e dtc:satisfies gpca:GPCA-R03 ; dcterms:identifier ?element . ?t dtc:verifies gpca:GPCA-R03 ; dcterms:identifier ?test . ?res dtc:reportsOn ?t ; dcterms:identifier ?result ; oslc_qm:status ?status } ORDER BY ?element ?test
