@@ -1,10 +1,11 @@
-"""Generate docs/04-ontology.md from the ontology and its competency questions (plan step E1).
+"""Generate docs/04-ontology.md from the ontology, its questions and its SHACL shapes (plan steps E1, E2).
 
     python scripts/ontology_page.py            write docs/04-ontology.md
     python scripts/ontology_page.py --check    exit 1 if docs/04-ontology.md is not up to date
 
-Run it from the repository root. Inputs: ontology/digital-thread.ttl and the SPARQL files of
-ontology/competency-questions/. The page is never edited by hand; a unit test checks that it is up to date.
+Run it from the repository root. Inputs: ontology/digital-thread.ttl, the SPARQL files of
+ontology/competency-questions/ and shapes/digital-thread-shapes.ttl. The page is never edited by hand;
+a unit test checks that it is up to date.
 """
 
 import pathlib
@@ -16,6 +17,8 @@ from rdflib.namespace import OWL, RDF, RDFS
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ONTOLOGY = ROOT / "ontology" / "digital-thread.ttl"
 QUESTIONS = ROOT / "ontology" / "competency-questions"
+SHAPES = ROOT / "shapes" / "digital-thread-shapes.ttl"
+SH = rdflib.Namespace("http://www.w3.org/ns/shacl#")
 OUTPUT = ROOT / "docs" / "04-ontology.md"
 DTC = rdflib.Namespace("https://tsp-uc3m.github.io/digital-thread-copilot/ontology#")
 OSLC = ("http://open-services.net/ns/rm#", "http://open-services.net/ns/qm#")
@@ -75,6 +78,22 @@ def questions() -> list[tuple[str, str]]:
     return result
 
 
+def shape_rules() -> list[tuple[str, str, str]]:
+    """Return (target, path, message) for each property constraint of the SHACL shapes."""
+    graph = rdflib.Graph()
+    graph.parse(SHAPES, format="turtle")
+    rows = []
+    for shape in sorted(graph.subjects(RDF.type, SH.NodeShape)):
+        target = graph.value(shape, SH.targetClass) or graph.value(shape, SH.targetSubjectsOf)
+        label = name(graph, target) if graph.value(shape, SH.targetClass) else f"subjects of {name(graph, target)}"
+        constraints = [
+            (name(graph, graph.value(prop, SH.path)), text(graph, prop, SH.message))
+            for prop in graph.objects(shape, SH.property)
+        ]
+        rows += [(label, path, message) for path, message in sorted(constraints)]
+    return rows
+
+
 def render() -> str:
     """Return the Markdown text of the page."""
     graph = load()
@@ -116,6 +135,18 @@ def render() -> str:
     out += [f"| {ours} | {theirs} | {relation} |" for ours, theirs, relation in oslc_mapping(graph)]
     out += ["", "Terms reused as they are, without a local copy:", "", "| Term | Use |", "| --- | --- |"]
     out += [f"| `{term}` | {use} |" for term, use in REUSED]
+    out += [
+        "",
+        "## SHACL shapes",
+        "",
+        "File `shapes/digital-thread-shapes.ttl`. Validation runs with the ontology as ontology graph and without "
+        "RDFS or OWL inference: with inference, the range of a property would type a missing target and hide a "
+        "dangling link.",
+        "",
+        "| Target | Path | Rule |",
+        "| --- | --- | --- |",
+    ]
+    out += [f"| {target} | {path} | {message} |" for target, path, message in shape_rules()]
     out += ["", "## Competency questions", "", "Each query returns at least one row on the example graph."]
     for title, query in questions():
         out += ["", f"### {title}", "", "```sparql", query, "```"]

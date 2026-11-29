@@ -61,6 +61,27 @@ Terms reused as they are, without a local copy:
 | `dcterms:source` | Where the artifact comes from (document, section, identifier) |
 | `oslc_qm:status` | State of a test result: "passed", "failed" or "not-run" |
 
+## SHACL shapes
+
+File `shapes/digital-thread-shapes.ttl`. Validation runs with the ontology as ontology graph and without RDFS or OWL inference: with inference, the range of a property would type a missing target and hide a dangling link.
+
+| Target | Path | Rule |
+| --- | --- | --- |
+| subjects of `dtc:dependsOn` | `dtc:dependsOn` | depends-on points to an artifact that exists in the graph. |
+| `dtc:ModelElement` | `dcterms:identifier` | An artifact has exactly one identifier made of upper case letters, digits and hyphens. |
+| `dtc:ModelElement` | `dcterms:title` | A model element has exactly one name. |
+| `dtc:ModelElement` | `dtc:satisfies` | satisfies points to a requirement that exists in the graph. |
+| `dtc:Requirement` | `dcterms:description` | A requirement has exactly one text. |
+| `dtc:Requirement` | `dcterms:identifier` | An artifact has exactly one identifier made of upper case letters, digits and hyphens. |
+| `dtc:Requirement` | `dcterms:source` | A requirement names its source (document, section, identifier). |
+| `dtc:Requirement` | `dtc:hasVerificationMethod` | A requirement has at most one verification method: inspection, analysis, demonstration or test. |
+| `dtc:TestCase` | `dcterms:identifier` | An artifact has exactly one identifier made of upper case letters, digits and hyphens. |
+| `dtc:TestCase` | `dtc:verifies` | A test case verifies at least one requirement. |
+| `dtc:TestCase` | `dtc:verifies` | verifies points to a requirement that exists in the graph. |
+| `dtc:TestResult` | `dcterms:identifier` | An artifact has exactly one identifier made of upper case letters, digits and hyphens. |
+| `dtc:TestResult` | `dtc:reportsOn` | A test result reports on exactly one test case of the graph. |
+| `dtc:TestResult` | `oslc_qm:status` | The status of a test result is passed, failed or not-run. |
+
 ## Competency questions
 
 Each query returns at least one row on the example graph.
