@@ -1,0 +1,5 @@
+# Broken fixture, added to the example graph: a test result with a second description. Expected: exactly 1 violation, MaxCountConstraintComponent on dcterms:description.
+@prefix gpca: <https://tsp-uc3m.github.io/digital-thread-copilot/gpca/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+gpca:GPCA-T01-RES dcterms:description "A second reason." .

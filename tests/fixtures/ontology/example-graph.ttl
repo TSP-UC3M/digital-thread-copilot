@@ -1,7 +1,8 @@
 # Example graph of the GPCA case study, for the tests of the ontology (E1) and of the shapes (E2).
 # Test fixture written from the drafts of group 03 (D2 to D5, 2026-11-29): 12 requirements,
 # 18 model elements, 12 test cases and 12 results, with their links. The graph of the system is
-# produced by the ingestion (block G); its check against the shapes is step G3.
+# produced by the ingestion (block G); its check against the shapes is step G3. The 12 results are skipped
+# in the JUnit XML of D4 and carry their reason as description (decision G3-SKIP).
 @prefix dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#> .
 @prefix gpca: <https://tsp-uc3m.github.io/digital-thread-copilot/gpca/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
@@ -176,6 +177,7 @@ gpca:GPCA-T01 a dtc:TestCase ;
 gpca:GPCA-T01-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T01-RES" ;
     dtc:reportsOn gpca:GPCA-T01 ;
+    dcterms:description "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)" ;
     oslc_qm:status "not-run" .
 
 gpca:GPCA-T02 a dtc:TestCase ;
@@ -185,6 +187,7 @@ gpca:GPCA-T02 a dtc:TestCase ;
 gpca:GPCA-T02-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T02-RES" ;
     dtc:reportsOn gpca:GPCA-T02 ;
+    dcterms:description "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)" ;
     oslc_qm:status "not-run" .
 
 gpca:GPCA-T03 a dtc:TestCase ;
@@ -194,6 +197,7 @@ gpca:GPCA-T03 a dtc:TestCase ;
 gpca:GPCA-T03-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T03-RES" ;
     dtc:reportsOn gpca:GPCA-T03 ;
+    dcterms:description "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)" ;
     oslc_qm:status "not-run" .
 
 gpca:GPCA-T04 a dtc:TestCase ;
@@ -203,6 +207,7 @@ gpca:GPCA-T04 a dtc:TestCase ;
 gpca:GPCA-T04-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T04-RES" ;
     dtc:reportsOn gpca:GPCA-T04 ;
+    dcterms:description "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)" ;
     oslc_qm:status "not-run" .
 
 gpca:GPCA-T05 a dtc:TestCase ;
@@ -212,6 +217,7 @@ gpca:GPCA-T05 a dtc:TestCase ;
 gpca:GPCA-T05-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T05-RES" ;
     dtc:reportsOn gpca:GPCA-T05 ;
+    dcterms:description "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)" ;
     oslc_qm:status "not-run" .
 
 gpca:GPCA-T06 a dtc:TestCase ;
@@ -221,6 +227,7 @@ gpca:GPCA-T06 a dtc:TestCase ;
 gpca:GPCA-T06-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T06-RES" ;
     dtc:reportsOn gpca:GPCA-T06 ;
+    dcterms:description "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)" ;
     oslc_qm:status "not-run" .
 
 gpca:GPCA-T07 a dtc:TestCase ;
@@ -230,6 +237,7 @@ gpca:GPCA-T07 a dtc:TestCase ;
 gpca:GPCA-T07-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T07-RES" ;
     dtc:reportsOn gpca:GPCA-T07 ;
+    dcterms:description "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)" ;
     oslc_qm:status "not-run" .
 
 gpca:GPCA-T08 a dtc:TestCase ;
@@ -239,6 +247,7 @@ gpca:GPCA-T08 a dtc:TestCase ;
 gpca:GPCA-T08-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T08-RES" ;
     dtc:reportsOn gpca:GPCA-T08 ;
+    dcterms:description "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)" ;
     oslc_qm:status "not-run" .
 
 gpca:GPCA-T09 a dtc:TestCase ;
@@ -248,6 +257,7 @@ gpca:GPCA-T09 a dtc:TestCase ;
 gpca:GPCA-T09-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T09-RES" ;
     dtc:reportsOn gpca:GPCA-T09 ;
+    dcterms:description "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)" ;
     oslc_qm:status "not-run" .
 
 gpca:GPCA-T10 a dtc:TestCase ;
@@ -257,6 +267,7 @@ gpca:GPCA-T10 a dtc:TestCase ;
 gpca:GPCA-T10-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T10-RES" ;
     dtc:reportsOn gpca:GPCA-T10 ;
+    dcterms:description "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)" ;
     oslc_qm:status "not-run" .
 
 gpca:GPCA-T11 a dtc:TestCase ;
@@ -266,6 +277,7 @@ gpca:GPCA-T11 a dtc:TestCase ;
 gpca:GPCA-T11-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T11-RES" ;
     dtc:reportsOn gpca:GPCA-T11 ;
+    dcterms:description "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)" ;
     oslc_qm:status "not-run" .
 
 gpca:GPCA-T12 a dtc:TestCase ;
@@ -275,6 +287,7 @@ gpca:GPCA-T12 a dtc:TestCase ;
 gpca:GPCA-T12-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T12-RES" ;
     dtc:reportsOn gpca:GPCA-T12 ;
+    dcterms:description "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)" ;
     oslc_qm:status "not-run" .
 
 gpca:GPCA-ME02 dtc:dependsOn gpca:GPCA-ME12 .
