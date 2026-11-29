@@ -19,7 +19,7 @@ How the team plans, builds and reviews the project. The planning objects live on
 | Sprint | Dates | Focus | Record |
 | --- | --- | --- | --- |
 | 1 | 2026-11-16 to 2026-11-22 | Problem statement and state of the art, process setup, code skeleton and continuous integration, decision records | [Sprint 1](sprint-1.md) |
-| 2 | 2026-11-23 to 2026-11-29 | Case study data, ontology and shapes, ingestion, deterministic tools, reference questions | to be added at the sprint review |
+| 2 | 2026-11-23 to 2026-11-29 | Case study data, ontology and shapes, ingestion, deterministic tools, reference questions | [Sprint 2](sprint-2.md) |
 | 3 | 2026-11-30 to 2026-12-06 | Copilot, guardrails, web chat, packaging, evaluation runs; feature freeze on 2026-12-06 | to be added at the sprint review |
 | 4 | 2026-12-07 to 2026-12-10 | Evaluation verdict, verification report, rehearsal on a clean machine, delivery and defense | to be added at the sprint review |
 
@@ -51,3 +51,4 @@ A step of the plan is done when its measurable criterion is met and shown (commi
 | Roles and responsibilities | [Team](../team.md) |
 | Export of issues, milestones and sprints | `docs/process/`, exported by script before the delivery |
 | Plan of the defense | [Defense plan](../defense/slide-plan.md) |
+| Improvements left for a version 2 | [Improvements after the defense](v2-after-defense.md) |

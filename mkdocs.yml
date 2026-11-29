@@ -114,6 +114,8 @@ nav:
   - Project:
       - Process: process/index.md
       - Sprint 1: process/sprint-1.md
+      - Sprint 2: process/sprint-2.md
+      - Improvements after the defense: process/v2-after-defense.md
       - Team: team.md
       - Defense plan: defense/slide-plan.md
       - AI usage: ai-usage.md
