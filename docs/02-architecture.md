@@ -173,7 +173,7 @@ The identifier `GPCA-R03` is an example from the draft of step D2.
 | Reference traces | CSV | `data/gpca/gold-links.csv` | |
 | Ontology | OWL 2, Turtle | `ontology/digital-thread.ttl` | [ADR-0003](adr/0003-graph-store-rdflib.md) |
 | Integrity rules | SHACL (W3C), Turtle | `shapes/digital-thread-shapes.ttl` | [ADR-0003](adr/0003-graph-store-rdflib.md) |
-| Queries | SPARQL 1.1 | `ontology/competency-questions/cq01.rq` to `cq10.rq` | [ADR-0003](adr/0003-graph-store-rdflib.md) |
+| Queries | SPARQL 1.1 | `ontology/competency-questions/cq01.rq` to `cq05.rq` | [ADR-0003](adr/0003-graph-store-rdflib.md) |
 | Tool interfaces | JSON Schema, one per tool | `src/digital_thread_copilot/core/tools/` | [ADR-0002](adr/0002-agent-stack-github-copilot-sdk.md) |
 | Verification matrix | Markdown and CSV, in the four blocks of the course matrix | `reports/vcrm.md`, `reports/vcrm.csv` (generated in CI) | |
 | Decision records | MADR 4.0.0 | `docs/adr/` | [ADR-0000](adr/0000-use-madr.md) |
@@ -184,7 +184,7 @@ The identifier `GPCA-R03` is an example from the draft of step D2.
 | --- | --- |
 | What does it model? | The digital thread of a system: the classes Requirement, ModelElement (with PartDefinition and PortDefinition), TestCase and TestResult, all subclasses of Artifact and pairwise disjoint; the relations satisfies (model element to requirement), verifies (test case to requirement), dependsOn (artifact to artifact, followed with a property path for impact) and reportsOn (test result to test case). Identifier, title, text and source come from Dublin Core terms (`dcterms`). |
 | In which language? | OWL 2, written in Turtle. Terms are aligned with OSLC Requirements Management 2.1 and Quality Management 2.1 (for example, verifies is a subproperty of `oslc_qm:validatesRequirement`), and each term carries the name of the SysML v2 metaclass it comes from. Integrity rules in SHACL: 5 node shapes. |
-| In which file? | `ontology/digital-thread.ttl` (namespace `https://tsp-uc3m.github.io/digital-thread-copilot/ontology#`, prefix `dtc`), `shapes/digital-thread-shapes.ttl` and its negative fixtures, `ontology/competency-questions/` (10 SPARQL queries the ontology must answer). The page `docs/04-ontology.md` is generated from the ontology file. |
+| In which file? | `ontology/digital-thread.ttl` (namespace `https://tsp-uc3m.github.io/digital-thread-copilot/ontology#`, prefix `dtc`), `shapes/digital-thread-shapes.ttl` and its negative fixtures, `ontology/competency-questions/` (5 SPARQL queries the ontology must answer, fallback E). The page `docs/04-ontology.md` is generated from the ontology file. |
 | With which tools? | rdflib (graph and SPARQL 1.1), pySHACL (validation), in the ingestion pipeline and in CI. |
 | Verification methods | VerificationMethod, a closed class of four individuals (Inspection, Analysis, Demonstration, Test, the methods of the verification matrix and of the SysML v2 library `VerificationCases::VerificationMethodKind`), and the property hasVerificationMethod from a requirement to at most one method, checked by SHACL. In the draft of step E1 since 2026-11-21. |
 

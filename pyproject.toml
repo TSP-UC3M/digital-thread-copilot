@@ -38,6 +38,27 @@ branch = true
 fail_under = 80
 show_missing = true
 
+[tool.importlinter]
+# Dependency rule of ADR-0017 ("May import" column), checked by `python scripts/dev.py lint`.
+# import-linter refuses a module that does not exist, so each contract lists the packages on main
+# only; a package is added to the contracts when its first code is merged (export, copilot, llm, ui).
+root_package = "digital_thread_copilot"
+
+[[tool.importlinter.contracts]]
+name = "core imports nothing of the project"
+type = "forbidden"
+source_modules = ["digital_thread_copilot.core"]
+forbidden_modules = [
+    "digital_thread_copilot.ingest",
+    "digital_thread_copilot.__main__",
+]
+
+[[tool.importlinter.contracts]]
+name = "ingest imports core only"
+type = "forbidden"
+source_modules = ["digital_thread_copilot.ingest"]
+forbidden_modules = ["digital_thread_copilot.__main__"]
+
 [tool.ruff]
 line-length = 120
 src = ["src", "tests", "scripts"]

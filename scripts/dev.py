@@ -2,7 +2,7 @@
 
     python scripts/dev.py all          install, then lint and all tests (fresh clone)
     python scripts/dev.py install      install the pinned tools and the package
-    python scripts/dev.py lint         static checks and formatting check
+    python scripts/dev.py lint         static checks, formatting check and import contracts
     python scripts/dev.py unit         unit tests with the coverage threshold
     python scripts/dev.py functional   functional tests
     python scripts/dev.py quality      unit tests, then docs/quality.md
@@ -25,6 +25,8 @@ TASKS = {
     "lint": [
         [*PYTHON, "ruff", "check", "src", "tests", "scripts"],
         [*PYTHON, "ruff", "format", "--check", "src", "tests", "scripts/dev.py", "scripts/quality_report.py"],
+        # import-linter has no `python -m` entry point: its console script is called through Python.
+        [sys.executable, "-c", "from importlinter.cli import lint_imports_command; lint_imports_command()"],
     ],
     "unit": [
         [*PYTHON, "pytest", "tests/unit", "--cov", "--cov-report=term-missing", "--cov-report=xml"],
