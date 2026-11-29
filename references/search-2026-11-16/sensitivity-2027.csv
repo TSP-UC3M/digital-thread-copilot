@@ -1,0 +1,4 @@
+id,doi,available_online,volume_date,screener_1,decision_1,screener_2,decision_2,final_decision,agreement
+R23,10.1016/j.jss.2026.113081,2026-08-25,2027-02 (Volume 244),Ferdinand Lacroix,include,Séléné Colle Conte,include,include,yes
+R24,10.1016/j.aei.2026.105349,2026-10-07,"2027-01 (Volume 77, Part 2)",Ferdinand Lacroix,include,Séléné Colle Conte,include,include,yes
+R29,10.1016/j.eswa.2026.134923,2026-10-30,"2027-02-01 (Volume 334, Part G)",Ferdinand Lacroix,doubt,Séléné Colle Conte,doubt,include (doubt counts as include),yes
