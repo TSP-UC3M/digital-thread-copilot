@@ -1,4 +1,4 @@
-"""Unit tests of scripts/ontology_page.py: the page docs/04-ontology.md is up to date (plan step E1)."""
+"""Unit tests of scripts/ontology_page.py: the page docs/04-ontology.md is up to date (plan steps E1, E2)."""
 
 import importlib.util
 import pathlib
@@ -25,3 +25,8 @@ def test_page_lists_every_competency_question():
 def test_unknown_argument_prints_the_usage(capsys):
     assert ontology_page.main(["--unknown"]) == 2
     assert "ontology_page.py" in capsys.readouterr().out
+
+
+def test_page_lists_a_rule_for_each_shape_target():
+    targets = {target for target, _, _ in ontology_page.shape_rules()}
+    assert {"`dtc:Requirement`", "`dtc:ModelElement`", "`dtc:TestCase`", "`dtc:TestResult`"} <= targets

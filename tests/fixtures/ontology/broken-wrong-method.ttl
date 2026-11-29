@@ -1,0 +1,6 @@
+# Broken fixture, added to the example graph: a requirement with a verification method outside the four of the verification matrix.
+# Expected: exactly 1 violation, InConstraintComponent on dtc:hasVerificationMethod.
+@prefix dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#> .
+@prefix gpca: <https://tsp-uc3m.github.io/digital-thread-copilot/gpca/> .
+
+gpca:GPCA-R01 dtc:hasVerificationMethod dtc:Review .

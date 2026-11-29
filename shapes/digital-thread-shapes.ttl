@@ -1,0 +1,60 @@
+# SHACL shapes of the digital thread graph (plan step E2).
+# Class targets rely on rdfs:subClassOf: validate with the ontology given as ontology graph (pyshacl ont_graph),
+# and WITHOUT RDFS or OWL inference: the domains and ranges of the ontology would type a dangling or wrong target
+# and hide the error (finding of 2026-11-17, checked by tests/unit/test_shapes_validate.py).
+# Not covered: uniqueness of an identifier across the graph, and requirements satisfied by no element (a coverage
+# question, not an integrity rule).
+@prefix dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#> .
+@prefix dtcsh: <https://tsp-uc3m.github.io/digital-thread-copilot/shapes#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix oslc_qm: <http://open-services.net/ns/qm#> .
+
+dtcsh:IdentifierShape a sh:PropertyShape ;
+    sh:path dcterms:identifier ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:pattern "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)+$" ;
+    sh:message "An artifact has exactly one identifier made of upper case letters, digits and hyphens." .
+
+dtcsh:RequirementShape a sh:NodeShape ;
+    sh:targetClass dtc:Requirement ;
+    sh:property dtcsh:IdentifierShape ;
+    sh:property [ sh:path dcterms:description ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+                  sh:message "A requirement has exactly one text." ] ;
+    sh:property [ sh:path dcterms:source ; sh:minCount 1 ;
+                  sh:message "A requirement names its source (document, section, identifier)." ] ;
+    sh:property [ sh:path dtc:hasVerificationMethod ; sh:maxCount 1 ;
+                  sh:in ( dtc:Inspection dtc:Analysis dtc:Demonstration dtc:Test ) ;
+                  sh:message "A requirement has at most one verification method: inspection, analysis, demonstration or test." ] .
+
+dtcsh:ModelElementShape a sh:NodeShape ;
+    sh:targetClass dtc:ModelElement ;
+    sh:property dtcsh:IdentifierShape ;
+    sh:property [ sh:path dcterms:title ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "A model element has exactly one name." ] ;
+    sh:property [ sh:path dtc:satisfies ; sh:class dtc:Requirement ;
+                  sh:message "satisfies points to a requirement that exists in the graph." ] .
+
+dtcsh:TestCaseShape a sh:NodeShape ;
+    sh:targetClass dtc:TestCase ;
+    sh:property dtcsh:IdentifierShape ;
+    sh:property [ sh:path dtc:verifies ; sh:minCount 1 ;
+                  sh:message "A test case verifies at least one requirement." ] ;
+    sh:property [ sh:path dtc:verifies ; sh:class dtc:Requirement ;
+                  sh:message "verifies points to a requirement that exists in the graph." ] .
+
+dtcsh:TestResultShape a sh:NodeShape ;
+    sh:targetClass dtc:TestResult ;
+    sh:property dtcsh:IdentifierShape ;
+    sh:property [ sh:path dtc:reportsOn ; sh:minCount 1 ; sh:maxCount 1 ; sh:class dtc:TestCase ;
+                  sh:message "A test result reports on exactly one test case of the graph." ] ;
+    sh:property [ sh:path oslc_qm:status ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "passed" "failed" "not-run" ) ;
+                  sh:message "The status of a test result is passed, failed or not-run." ] .
+
+dtcsh:DependsOnShape a sh:NodeShape ;
+    sh:targetSubjectsOf dtc:dependsOn ;
+    sh:property [ sh:path dtc:dependsOn ; sh:class dtc:Artifact ;
+                  sh:message "depends-on points to an artifact that exists in the graph." ] .
