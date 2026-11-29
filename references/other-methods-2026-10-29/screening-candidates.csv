@@ -1,0 +1,25 @@
+id,title,link,screener,date,decision,criterion,doubt
+C03,LiSSA: Toward Generic Traceability Link Recovery through Retrieval-Augmented Generation,https://doi.org/10.1109/ICSE55347.2025.00186,Ferdinand Lacroix,2026-11-29,include,,no
+C04,Unifying Large Language Models and Knowledge Graphs: A Roadmap,https://doi.org/10.1109/TKDE.2024.3352100,Ferdinand Lacroix,2026-11-29,exclude,EC1,no
+C05,A Survey on Hallucination in Large Language Models,https://doi.org/10.1145/3703155,Ferdinand Lacroix,2026-11-29,exclude,EC1,no
+C06,ReAct: Synergizing Reasoning and Acting in Language Models,https://iclr.cc/virtual/2023/oral/12647,Ferdinand Lacroix,2026-11-29,exclude,IC1,no
+C07,Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,https://papers.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html,Ferdinand Lacroix,2026-11-29,exclude,IC1,no
+C08,Enriching standards-based digital thread by fusing as-designed and as-inspected data using knowledge graphs,https://doi.org/10.1016/j.aei.2020.101102,Ferdinand Lacroix,2026-11-29,exclude,IC1,no
+C09,Engineering Design with Digital Thread,https://doi.org/10.2514/1.J057255,Ferdinand Lacroix,2026-11-29,exclude,IC3,no
+C10,Conceptualizing the digital thread for smart manufacturing: a systematic literature review,https://doi.org/10.1007/s10845-024-02407-1,Ferdinand Lacroix,2026-11-29,exclude,EC1,no
+C11,Trust at Your Own Peril: ... Large Language Models to Generate Expert-Like Systems Engineering Artifacts and a Characterization of Failure Modes,https://doi.org/10.1002/sys.21810,Ferdinand Lacroix,2026-11-29,include,,yes
+C12,"Digital thread in engineering: Concept, state of art, and enabling framework",https://doi.org/10.1016/j.aei.2025.103258,Ferdinand Lacroix,2026-11-29,exclude,EC1,no
+C13,Ensuring Semantic Consistency in SysML v2 Models Through Metamodel-Driven Validation,https://doi.org/10.1109/ACCESS.2025.3587786,Ferdinand Lacroix,2026-11-29,exclude,IC1,no
+C14,Requirements Traceability Link Recovery via Retrieval-Augmented Generation,https://doi.org/10.1007/978-3-031-88531-0_27,Ferdinand Lacroix,2026-11-29,include,,no
+C15,Establishing Traceability Between Natural Language Requirements and Software Artifacts by Combining RAG and LLMs,https://doi.org/10.1007/978-3-031-75872-0_16,Ferdinand Lacroix,2026-11-29,include,,no
+C16,Artificial Intelligence Enabled Systems Engineering Modeling With Retrieval Augmented Generation,https://doi.org/10.1002/sys.70032,Ferdinand Lacroix,2026-11-29,include,,yes
+C18,System Architects Are not Alone Anymore: Automatic System Modeling with AI,https://doi.org/10.5220/0012320100003645,Ferdinand Lacroix,2026-11-29,include,,yes
+C19,Enhancing Model-Based Systems Engineering with Large Language Models,https://doi.org/10.1002/iis2.70067,Ferdinand Lacroix,2026-11-29,include,,no
+C20,Generating SysML Behavior Models via Large Language Models: an Empirical Study,https://doi.org/10.1145/3755881.3755926,Ferdinand Lacroix,2026-11-29,include,,no
+C21,Prompt-Strategy-Driven SysML-v2 Artefact Generation Using Large Language Models for MBSE,https://doi.org/10.3390/ai7080274,Ferdinand Lacroix,2026-11-29,include,,no
+C22,A System Model Generation Benchmark from Natural Language Requirements,https://arxiv.org/abs/2508.03215,Ferdinand Lacroix,2026-11-29,include,,no
+C23,From Local to Global: A GraphRAG Approach to Query-Focused Summarization,https://arxiv.org/abs/2404.16130,Ferdinand Lacroix,2026-11-29,exclude,IC1,no
+C24,Large Language Models for Requirements Engineering: A Systematic Literature Review,https://arxiv.org/abs/2509.11446,Ferdinand Lacroix,2026-11-29,exclude,EC1,no
+C25,Leveraging Generative AI to Modify and Query MBSE Models,https://dair.nps.edu/handle/123456789/5113,Ferdinand Lacroix,2026-11-29,include,,no
+C26,Discovering traces between textual requirements and logical models in the functional design of Printed Circuit Boards,https://doi.org/10.1109/ICPS51978.2022.9816910,Ferdinand Lacroix,2026-11-29,exclude,IC1,no
+C27,Semantic Graph Unification for Industrial Digital Threads,https://arxiv.org/abs/2608.24918,Ferdinand Lacroix,2026-11-29,include,,yes

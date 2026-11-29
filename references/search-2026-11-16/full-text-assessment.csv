@@ -1,0 +1,28 @@
+id,reader,year,doubt_at_screening,date,full_text_found,decision,criterion,answers_a,answers_b,answers_c,verdict,minutes,second_reader,arbiter
+R12,Séléné Colle Conte,2025,yes,2026-11-23,yes,doubt,,yes,no,no,,15,,
+R13,Séléné Colle Conte,2024,no,2026-11-23,yes,exclude,IC2,yes,no,yes,,21,,
+R14,Elio Bonnenfant,2026,yes,2026-11-23,yes,include,,yes,yes,yes,Adequate,15,Ferdinand Lacroix,Séléné Colle Conte
+R15,Séléné Colle Conte,2026,yes,2026-11-23,yes,exclude,EC1,no,no,no,,15,Ferdinand Lacroix,Elio Bonnenfant
+R20,Ferdinand Lacroix,2025,yes,2026-11-23,yes,include,,yes,yes,no,Weak,15,Séléné Colle Conte,
+R25,Elio Bonnenfant,2026,yes,2026-11-23,yes,include,,yes,yes,yes,Strong,15,Ferdinand Lacroix,Séléné Colle Conte
+R26,Ferdinand Lacroix,2026,no,2026-11-17,no,exclude,EC3,,,,,,,
+R27,Ferdinand Lacroix,2025,yes,2026-11-23,yes,include,,yes,yes,yes,Weak,21,,
+R28,Séléné Colle Conte,2026,no,2026-11-28,yes,include,,yes,yes,yes,Strong,21,,
+R30,Séléné Colle Conte,2026,no,2026-11-23,yes,include,,yes,yes,yes,Weak,21,,
+R31,Ferdinand Lacroix,2026,yes,2026-11-28,no,exclude,EC3,,,,,5,,
+R32,Elio Bonnenfant,2025,no,2026-11-28,yes,include,,yes,yes,yes,Adequate,21,,
+R33,Ferdinand Lacroix,2025,no,2026-11-23,yes,include,,yes,yes,yes,Adequate,21,,
+R34,Séléné Colle Conte,2025,yes,2026-11-23,yes,exclude,IC2,yes,yes,yes,,21,,
+R35,Séléné Colle Conte,2026,yes,2026-11-23,yes,include,,yes,yes,yes,Adequate,21,,
+R36,Ferdinand Lacroix,2026,no,2026-11-23,yes,include,,yes,yes,yes,Strong,21,,
+R38,Ferdinand Lacroix,2025,yes,2026-11-28,no,exclude,EC3,,,,,5,,
+R40,Ferdinand Lacroix,2025,no,2026-11-23,yes,include,,yes,yes,yes,Adequate,21,,
+R42,Elio Bonnenfant,2025,yes,2026-11-28,yes,exclude,IC1,yes,yes,yes,,10,,
+R43,Séléné Colle Conte,2026,no,2026-11-23,yes,include,,yes,yes,yes,Weak,21,,
+R45,Elio Bonnenfant,2023,no,2026-11-28,yes,include,,yes,yes,yes,Adequate,21,,
+R46,Elio Bonnenfant,2026,yes,2026-11-23,yes,exclude,IC1,yes,yes,no,,10,,
+R47,Ferdinand Lacroix,2025,yes,2026-11-23,yes,include,,yes,yes,yes,Adequate,21,,
+R48,Elio Bonnenfant,2026,yes,2026-11-23,yes,include,,yes,yes,no,Weak,21,,
+R49,Ferdinand Lacroix,2025,no,2026-11-23,yes,include,,yes,yes,no,Weak,15,Séléné Colle Conte,
+R50,Séléné Colle Conte,2026,no,2026-11-23,yes,include,,yes,yes,no,Weak,21,,
+R51,Ferdinand Lacroix,2026,no,2026-11-23,yes,include,,yes,yes,yes,Adequate,21,,

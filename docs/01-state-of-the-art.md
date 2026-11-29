@@ -1,7 +1,7 @@
 # Preliminary state of the art
 
 !!! warning "Draft"
-    Candidate list prepared for group selection from a web search, before the search protocol below was fixed. The group still has to (1) run the search in the two bibliographic databases of the protocol, (2) select the works to keep, (3) read the three closest works in full, and (4) update citation counts from Google Scholar.
+    Search, screening, full-text assessment and selection of the works are done (plan steps A4 and A3). Remaining: the reading notes of the 3 closest works (plan step A5), a run of `scripts/check_references.py` with no unexplained failure (A3), and steps S2 to S6 of the sensitivity screening of R23, R24 and R29 (decision A4-ZS).
 
 ## Search protocol
 
@@ -138,8 +138,6 @@ Database records, screened on 2026-11-16. Decisions per record: `references/sear
 | of which exclusion criterion 4 | 1 |
 | Records sent to full-text assessment (14 are flagged as doubtful) | 27 |
 
-Full-text assessment and the works found by other methods are not reported yet.
-
 Agreement on the double screening sample (11 records, screened without AI by Ferdinand Lacroix and Séléné Colle Conte):
 
 | | Screener 2: include | Screener 2: exclude |
@@ -155,9 +153,99 @@ Of the 26 exclusions, 6 belong to the sample, 13 follow mechanically from the ty
 
 Sensitivity to the period. Three articles (R23, R24, R29) are dated 2027 by Scopus while their DOI carries the year 2026, which suggests that they were online in 2026; we did not check the publisher pages. They are excluded under inclusion criterion 3, as fixed before the screening, and we did not change this reading after seeing the results. Counting them by their online date would move 3 records out of the exclusions (23 instead of 26) and into the screening on the other criteria. If one of them proves essential, it can only come back through snowballing from a work kept, and is then counted under other methods.
 
+### Result of the full-text assessment
+
+Full texts assessed from 2026-11-23 to 2026-11-29. Decisions per record: `references/search-2026-11-16/full-text-assessment.csv`.
+
+| Stage | Count |
+| --- | --- |
+| Full texts assessed | 27 |
+| Full text not accessible through UC3M (exclusion criterion 3: R26, ASME; R31 and R38, AIAA) | 3 |
+| Full texts excluded after reading | 5 |
+| of which inclusion criterion 1 (R42, 3D CAD geometry; R46) | 2 |
+| of which exclusion criterion 1 (R15, no demonstration on a set of artifacts) | 1 |
+| of which inclusion criterion 2 (R13, R34: generation without validation of the generated artifacts, under the reading fixed on 2026-11-29) | 2 |
+| Not assessed within the time box (R12, sixth doubt beyond the ceiling of 5 second readings) | 1 |
+| Works included | 18 |
+| of which verdict Strong / Adequate / Weak | 3 / 8 / 7 |
+
+How the assessment was done, as applied:
+
+- One reader per text, from the split of `phase-1/full-text/assignment.md` (9 texts per member). Elio Bonnenfant read 7 of his 9 texts; the full texts of the other 2 (R31 and R38, AIAA) were searched by Ferdinand Lacroix and not found.
+- Generative AI: the members read the articles on the PDF and wrote their notes; Gemini (Google) and Claude (Anthropic) then reworded and summarised the notes and proposed additions. No PDF and no full text was given to an AI service; the members' notes, publisher abstracts and short excerpts were. See [AI usage](ai-usage.md).
+- Doubts: 6 texts ended in doubt after the first reading. Five were read a second time by another member (R14, R15, R20, R25, R49); R12, the sixth, is reported as not assessed within the time box.
+- Verdicts follow the scale of the quality criteria below; a text without any quantitative result is Weak at most.
+
+Deviations from the protocol:
+
+- Minutes are estimated per category, not measured; 16 of the 27 texts exceeded the 15-minute limit of the protocol.
+- The protocol required the second reader to decide before reading the first sheet. In practice the second readers had seen the first decisions: the second readings were not blind.
+- The protocol required the two readers to decide together in case of disagreement. R14 and R15, and the verdict of R25, were instead arbitrated by the third member from the two sheets (R14 and R25 by Séléné Colle Conte, R15 by Elio Bonnenfant), who could open the PDF on the cited page only.
+- The rule on AI services (no PDF and no full text) was specified on 2026-11-28, after the use described above.
+- The verdicts of the 12 candidates of other methods were decided by the three members together, not by each reader alone.
+- The candidates of other methods were first left unassessed except OM1; they were assessed on 2026-11-29 (decision A4-OM). The reading of inclusion criterion 2 for "generation of artifacts with validation" was written down on that day, after their full texts: the validation must bear on the generated artifact and be done by a parser, rules or a tool; a comparison with a reference (similarity, F1, LLM-as-a-judge) is not a validation. It was then applied to the 27 database records: it changed R13 and R34 from include to exclude; R27 stays included, since its generated requirements pass rule-based tests.
+
+### Works found by other methods
+
+| Id | Work or tool | Origin | Decision | Verdict |
+| --- | --- | --- | --- | --- |
+| OM1 | E. Cibrián, J. Olivert-Iserte, J. Llorens, J. M. Álvarez-Rodríguez, "An agent-based approach for the automatic generation of valid SysMLv2 Models in industrial contexts", *Computers in Industry*, vol. 172, 104350, 2025, doi: [10.1016/j.compind.2025.104350](https://doi.org/10.1016/j.compind.2025.104350) | Candidate list of 2026-10-29 | include | Adequate |
+| T1 | OSLC Core 3.0, Requirements Management 2.1 and Quality Management 2.1, OASIS Standards (2021, 2021, 2022) | Tool list below | tool, not screened by the criteria | Strong |
+
+The 24 other candidates of 2026-10-29 that the databases do not return were assessed with the same criteria (decision A4-OM of 2026-11-29). Title and abstract, by Ferdinand Lacroix: 12 excluded (exclusion criterion 1: 5; inclusion criterion 1: 6; inclusion criterion 3: 1) and 12 included; a 20 % sample (5 records, seed 20261129) screened by Séléné Colle Conte gave the same decision on 5 of 5 (`screening-sample.csv`; her criteria were not recorded). Full text: 4 excluded (inclusion criterion 2: C11, C19, C22; exclusion criterion 2: C27) and 8 included. Decisions per record: `references/other-methods-2026-10-29/`.
+
+| Id | Work | Venue | Verdict |
+| --- | --- | --- | --- |
+| OM2 (C03) | Fuchß et al. (2025), LiSSA, traceability link recovery with RAG | ICSE 2025 | Strong |
+| OM3 (C14) | Hey et al. (2025), requirements traceability link recovery with RAG | REFSQ 2025 | Adequate |
+| OM4 (C15) | Ali, Naganathan and Bork (2024), requirements-to-code traceability with RAG and a knowledge-graph index | ER 2024 | Adequate |
+| OM5 (C16) | Esho et al. (2026), SysML modeling through the Cameo API with RAG | *Systems Engineering* | Weak |
+| OM6 (C18) | Apvrille and Sultan (2024), SysML generation checked by TTool rules | MODELSWARD 2024 | Adequate |
+| OM7 (C20) | Wang et al. (2025), SysML behaviour models with model-checking rules | Internetware 2025 | Adequate |
+| OM8 (C21) | Stein et al. (2026), SysML v2 generation validated by import in Cameo | *AI* (MDPI) | Adequate |
+| OM9 (C25) | Longshore, Bell and Madachy (2024), creating, modifying and querying SysML v2 models | NPS Acquisition Research Symposium | Weak |
+
+### Selection flow (PRISMA 2020)
+
+| Stage | Databases (IEEE Xplore, Scopus) | Other methods (candidate list of 2026-10-29) |
+| --- | --- | --- |
+| Records identified | 64 (IEEE Xplore 14, Scopus 50) | 25 not returned by the databases (OM1 and 24 others) |
+| Duplicates removed | 11 | 0 |
+| Records screened (title and abstract) | 53 | 24 (OM1 assessed directly on full text) |
+| Records excluded | 26 | 12 |
+| Reports sought for retrieval | 27 | 13 (12 and OM1) |
+| Reports not retrieved (exclusion criterion 3) | 3 | 0 |
+| Reports assessed (full text) | 24 | 13 |
+| Reports excluded, with reasons | 5 (inclusion criterion 1: 2; inclusion criterion 2: 2; exclusion criterion 1: 1) | 4 (inclusion criterion 2: 3; exclusion criterion 2: 1) |
+| Not assessed within the time box | 1 | 0 |
+| Works included | 18 | 9 (OM1 to OM9) |
+| Tools (not screened by the criteria) | | 1 (T1, OSLC) |
+| Works selected | 6 | 3 (OM1, OM2, T1) |
+
+### Selection of the works
+
+Six works from the database search, ranked by the rule of the protocol (verdict, then reading points answered, then year), cut without a tie; one work and one tool from other methods (decision A4-SEL of 2026-11-28). The slot for one work from other methods was decided on 2026-11-28, after the verdicts of the database records; at that date OM1 was the only candidate of other methods assessed. Under decision A4-OM, each candidate of other methods rated Strong at full text is added, at most 2: OM2 is added, for 9 works in all. The other included works stay in the flow as included.
+
+| Rank | Id | Work | Origin | Type | Citations: Google Scholar (date read); Scopus (read 2026-11-29) | Venue quality (source, year of the ranking, date read) | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | R25 | Nyambe et al. (2026), *Future Internet* | Scopus | Journal article | 0 (2026-11-28); 0. Published 2026-09-24 | SJR 2025 (scimagojr.com, 2026-11-28): Q1, Computer Networks and Communications | Strong |
+| 2 | R28 | Ferreira et al. (2026), SIMULTECH 2026 | Scopus | Conference paper | 2 (2026-11-28); 1 | ICORE2026: C (SIMULTECH, portal.core.edu.au, 2026-11-29); SJR 2025: 0.156, no quartile (conference proceedings) | Strong |
+| 3 | R36 | Quast et al. (2026), *Systems* | Scopus | Journal article | 7 (2026-11-29; a duplicate entry is not counted); 6 | SJR 2025 (scimagojr.com, 2026-11-29): Q2, best quartile | Strong |
+| 4 | R14 | Huang, Fung and DeLaurentis (2026), *Systems Engineering* | Scopus | Journal article | 12 (2026-11-28); 5 | SJR 2025 (scimagojr.com, 2026-11-28): Q2, best quartile | Adequate |
+| 5 | R35 | Rahn, Majumder and Kirchner (2026), *Proceedings of the Design Society* | Scopus | Conference paper | 0 (2026-11-29); 0 | SJR 2025 (scimagojr.com, 2026-11-28): 0.343, no quartile (conference proceedings) | Adequate |
+| 6 | R51 | May et al. (2026), IEEE ISSE 2026 | IEEE Xplore | Conference paper | 0 (2026-11-29); not indexed in Scopus | Not ranked by CORE (ICORE2026, portal.core.edu.au, 2026-11-29); SJR lists ISSE for the 2015 to 2018 editions only | Adequate |
+| | OM1 | Cibrián et al. (2025), *Computers in Industry* | Other method | Journal article | 46 (2026-11-29); 25 | SJR 2025 (scimagojr.com, 2026-11-29): Q1, Engineering (miscellaneous) | Adequate |
+| | OM2 | Fuchß et al. (2025), ICSE 2025 | Other method | Conference paper | 88 (2026-11-29); 41 | ICORE2026: A* (ICSE, portal.core.edu.au, 2026-11-29) | Strong |
+| | T1 | OSLC Core 3.0, RM 2.1, QM 2.1 (OASIS) | Other method | Open standard | Not applicable | OASIS Standard (status read on the specifications, 2026-11-29) | Strong |
+
+The 3 closest works, read in full: see [Closest works](#closest-works-read-in-full-plan-step-a5).
+
 ### Threats to validity
 
-- Two databases and two strings: relevant works indexed elsewhere are found only through other methods. Only 2 of the 20 works with a DOI in the candidate list of 2026-10-29 are returned by the two databases.
+- The selection rule for the candidates of other methods (A4-OM) was fixed after their title and abstract screening, knowing which 12 candidates were included, but before their full texts were read.
+- The second readings were not blind: a second reader who had seen the first decision may have been influenced by it. The 5 second readings and the 3 arbitrations (R14, R15, verdict of R25) carry this risk.
+- A close work was missed by both strings: Cibrián et al. (2025), found by other methods (OM1), is indexed in Scopus (query `DOI(10.1016/j.compind.2025.104350)`: 1 document on 2026-11-29), but string S2 combined with this DOI returns 0 document, and S2 without its third group (traceability, knowledge graph, impact analysis, question answering) returns 1. The third group, which targets question answering and traceability, excludes works on the generation of system models. This check was run on one record only; it adds no record to the flow.
+- Two databases and two strings: relevant works indexed elsewhere are found only through other methods. Of the 11 works of the candidate list of 2026-10-29 included at full text, 2 were returned by the databases.
 - The Scopus strings set no upper bound on the year, so records dated 2027 were returned and had to be excluded at screening.
 - Recent field: many relevant works are preprints, which our quality criteria grade Weak.
 - Screening mostly by one person; the 20 % double screening only estimates the agreement, and on a small sample Cohen's kappa is unstable.
@@ -181,52 +269,18 @@ Checked on 2026-11-16; rankings of M5 and M6 and Google Scholar count of M2 read
 
 ## Quality criteria
 
-Each work is assessed with the group's bibliography rule: citation count (Crossref, date of retrieval), venue quality (SJR quartile for journals, CORE rank for conferences), type of publication (peer-reviewed or preprint) and relevance to our problem. Verdict scale: **Strong** (can support an architecture decision), **Adequate** (complement or example), **Weak** (context only, never alone).
+Each work is assessed with the group's bibliography rule: citation count (Google Scholar, and Scopus where the work is indexed, with the date read; Crossref and Google Scholar for the methodological references), venue quality (SJR quartile for journals, CORE rank for conferences), type of publication (peer-reviewed or preprint) and relevance to our problem. Verdict scale: **Strong** (can support an architecture decision), **Adequate** (complement or example), **Weak** (context only, never alone).
 
-!!! note
-    Citation counts come from Crossref on 2026-10-29 and are usually lower than Google Scholar. Quartiles and CORE ranks marked *approx.* are indicative and must be checked on SJR and the CORE portal.
 
-## Closest works (to be read in full)
+## Closest works (read in full, plan step A5)
 
-| # | Work | Approach | Standards | Limitation with respect to our problem | Reference |
+The 3 closest works are taken among the selected works, by closeness of their task to ours, not by verdict. R36 and OM1 were already the closest works named on this page before the search, and both are among the 8. R25 was added as the only selected work that compares the same model with and without graph evidence, which is our primary criterion. R28, also Strong, was not chosen: it validates LLM answers against an ontology for the design of engineering experiments, a task further from ours.
+
+| Id | Work | Approach | Standards | Limitation with respect to our problem | Reference |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Quast, Jacobs, Dehn, Höpfner (2026). *Enabling Humans and AI Systems to Retrieve Information from System Architectures in MBSE*. Systems 14(1):83 | Multi-agent LLM system with GraphRAG that answers questions on a SysML v2 architecture converted into a Neo4j graph; 93 % correct answers on 100 questions | SysML v2, property graph (Neo4j) | Read-only question answering on architecture models; no requirements-to-test traceability, no actions on artifacts, no comparison with manual work | [10.3390/systems14010083](https://doi.org/10.3390/systems14010083) |
-| 2 | Cibrián Sánchez, Olivert Iserte, Llorens Morillo, Álvarez Rodríguez (2025). *An agent-based approach for the automatic generation of valid SysMLv2 models in industrial contexts*. Computers in Industry 172:104350 | LLM agents with retrieval of curated SysML v2 examples and iterative validation against the official grammar | SysML v2 (ANTLR grammar) | Focused on model generation from requirements; does not exploit a digital thread across requirements, models and tests | [10.1016/j.compind.2025.104350](https://doi.org/10.1016/j.compind.2025.104350) |
-| 3 | Fuchß, Hey, Keim, Liu, Ewald, Thirolf, Koziolek (2025). *LiSSA: Toward Generic Traceability Link Recovery through Retrieval-Augmented Generation*. ICSE 2025, pp. 1396-1408 | RAG pipeline that recovers trace links between documentation, architecture and code | None specific (text and code) | Recovers missing links in software projects; does not reason over an existing graph nor answer impact questions | [10.1109/ICSE55347.2025.00186](https://doi.org/10.1109/ICSE55347.2025.00186) |
-
-## Candidate works
-
-Sorted by verdict, then by relevance.
-
-| # | Work | Venue and type | Citations (Crossref) | Quartile / rank | Verdict | Use in the project |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | Quast et al. (2026), see above | Systems (MDPI), journal | 5 | Q2 *approx.* | Strong | Closest work; baseline for our design |
-| 2 | Cibrián Sánchez et al. (2025), see above | Computers in Industry (Elsevier), journal | 24 | Q1 *approx.* | Strong | Validation loop for generated SysML v2 |
-| 3 | Fuchß et al. (2025), see above | ICSE, conference | 33 | CORE A* *approx.* | Strong | RAG for traceability |
-| 4 | Pan, Luo, Wang, Chen, Wang, Wu (2024). *Unifying Large Language Models and Knowledge Graphs: A Roadmap*. IEEE TKDE 36(7):3580-3599. [10.1109/TKDE.2024.3352100](https://doi.org/10.1109/TKDE.2024.3352100) | Journal | 1167 | Q1 *approx.* | Strong | Theoretical frame for LLM + KG coupling |
-| 5 | Huang et al. (2025). *A Survey on Hallucination in Large Language Models*. ACM TOIS 43(2). [10.1145/3703155](https://doi.org/10.1145/3703155) | Journal | 1959 | Q1 *approx.* | Strong | Definition of the hallucination metric |
-| 6 | Yao et al. (2023). *ReAct: Synergizing Reasoning and Acting in Language Models*. ICLR 2023. [iclr.cc](https://iclr.cc/virtual/2023/oral/12647) | Conference | Not in Crossref | CORE A* *approx.* | Strong | Agent pattern for tool calling |
-| 7 | Lewis et al. (2020). *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks*. NeurIPS 2020. [papers.nips.cc](https://papers.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html) | Conference | Not in Crossref | CORE A* *approx.* | Strong | Origin of RAG |
-| 8 | Kwon, Monnier, Barbau, Bernstein (2020). *Enriching standards-based digital thread by fusing as-designed and as-inspected data using knowledge graphs*. Advanced Engineering Informatics 46:101102. [10.1016/j.aei.2020.101102](https://doi.org/10.1016/j.aei.2020.101102) | Journal | 90 | Q1 *approx.* | Strong | Digital thread as a standards-based knowledge graph |
-| 9 | Singh, Willcox (2018). *Engineering Design with Digital Thread*. AIAA Journal 56(11):4515-4528. [10.2514/1.J057255](https://doi.org/10.2514/1.J057255) | Journal | 135 | Q1 *approx.* | Strong | Foundational definition of the digital thread |
-| 10 | Abdel-Aty, Negri (2024). *Conceptualizing the digital thread for smart manufacturing: a systematic literature review*. Journal of Intelligent Manufacturing 35:3629-3653. [10.1007/s10845-024-02407-1](https://doi.org/10.1007/s10845-024-02407-1) | Journal, open access | 60 | Q1 *approx.* | Strong | Traceability as a core function of the digital thread |
-| 11 | Topcu, Husain, Ofsa, Wach (2025). *Trust at Your Own Peril: ... Large Language Models to Generate Expert-Like Systems Engineering Artifacts and a Characterization of Failure Modes*. Systems Engineering 28(5). [10.1002/sys.21810](https://doi.org/10.1002/sys.21810) | Journal (INCOSE) | 7 | Q1-Q2 *approx.* | Strong | Evidence that ungrounded LLMs fail in SE: motivates the cause |
-| 12 | Wu, Wang, Lu, Yan, Gong, Dong, Kiritsis (2025). *Digital thread in engineering: Concept, state of art, and enabling framework*. Advanced Engineering Informatics 65:103258. [10.1016/j.aei.2025.103258](https://doi.org/10.1016/j.aei.2025.103258) | Journal | 13 | Q1 *approx.* | Strong | Recent review and reference architecture |
-| 13 | Cibrián, Olivert-Iserte, Díez-Fenoy, Mendieta, Llorens, Álvarez-Rodríguez (2025). *Ensuring Semantic Consistency in SysML v2 Models Through Metamodel-Driven Validation*. IEEE Access 13:121444-121457. [10.1109/ACCESS.2025.3587786](https://doi.org/10.1109/ACCESS.2025.3587786) | Journal, open access | 12 | Q1 SJR / Q2 JCR *approx.* | Adequate | Semantic validation of generated SysML v2 |
-| 14 | Hey, Fuchß, Keim, Koziolek (2025). *Requirements Traceability Link Recovery via Retrieval-Augmented Generation*. REFSQ 2025, LNCS, pp. 381-397. [10.1007/978-3-031-88531-0_27](https://doi.org/10.1007/978-3-031-88531-0_27) | Conference | 17 | CORE rank to check | Adequate | Requirement-to-requirement trace links with LLMs |
-| 15 | Ali, Naganathan, Bork (2024). *Establishing Traceability Between Natural Language Requirements and Software Artifacts by Combining RAG and LLMs*. ER 2024, LNCS, pp. 295-314. [10.1007/978-3-031-75872-0_16](https://doi.org/10.1007/978-3-031-75872-0_16) | Conference | 17 | CORE A *approx.* | Adequate | Combines a knowledge-graph index with RAG |
-| 16 | Esho, Hoyt, Marshall, Gadewadikar (2026). *Artificial Intelligence Enabled Systems Engineering Modeling With Retrieval Augmented Generation*. Systems Engineering 29(3), pp. 444-457. [10.1002/sys.70032](https://doi.org/10.1002/sys.70032) | Journal (INCOSE) | 3 | Q1-Q2 *approx.* | Adequate | RAG applied to SE modeling |
-| 17 | Wang, Wang, Zhang, Ma, Shao, Chang (2025). *Automated Identification and Representation of System Requirements Based on LLMs and Knowledge Graphs*. Applied Sciences 15(7):3502. [10.3390/app15073502](https://doi.org/10.3390/app15073502) | Journal, open access | 13 | Q2 *approx.* | Adequate | Building a requirements knowledge graph with an LLM |
-| 18 | Apvrille, Sultan (2024). *System Architects Are not Alone Anymore: Automatic System Modeling with AI*. MODELSWARD 2024, pp. 27-38. [10.5220/0012320100003645](https://doi.org/10.5220/0012320100003645) | Conference | 29 | CORE rank to check | Adequate | LLM-generated SysML with a knowledge base and feedback loop |
-| 19 | Rafique, Shah, Dalecke, Grimm (2025). *Enhancing Model-Based Systems Engineering with Large Language Models*. INCOSE International Symposium 35(1). [10.1002/iis2.70067](https://doi.org/10.1002/iis2.70067) | Conference (INCOSE) | 9 | Not ranked in CORE | Adequate | SysML v2 generation, GPT-4 vs fine-tuned model |
-| 20 | Wang, Ge, Liu, Cao, Chen, Hu (2025). *Generating SysML Behavior Models via Large Language Models: an Empirical Study*. Internetware 2025, pp. 366-377. [10.1145/3755881.3755926](https://doi.org/10.1145/3755881.3755926) | Conference | 6 | CORE rank to check | Adequate | Hallucinations in generated SysML models |
-| 21 | Stein et al. (2026). *Prompt-Strategy-Driven SysML-v2 Artefact Generation Using Large Language Models for MBSE*. AI (MDPI) 7(8):274. [10.3390/ai7080274](https://doi.org/10.3390/ai7080274) | Journal, open access | 0 (July 2026) | Quartile to check | Weak | Prompt strategies for SysML v2 |
-| 22 | Jin et al. (2025). *A System Model Generation Benchmark from Natural Language Requirements* (SysMBench). [arXiv:2508.03215](https://arxiv.org/abs/2508.03215) | Preprint | n/a | n/a | Weak | Benchmark design for OE5 |
-| 23 | Edge et al. (2024). *From Local to Global: A GraphRAG Approach to Query-Focused Summarization*. Microsoft Research. [arXiv:2404.16130](https://arxiv.org/abs/2404.16130) | Preprint | n/a | n/a | Weak as a paper, see tool T4 | GraphRAG method |
-| 24 | Zadenoori, Dąbrowski, Alhoshan, Zhao, Ferrari (2025). *Large Language Models for Requirements Engineering: A Systematic Literature Review*. [arXiv:2509.11446](https://arxiv.org/abs/2509.11446) | Preprint | n/a | n/a | Weak | Overview of LLM use in RE |
-| 25 | Longshore, Bell, Madachy (2024). *Leveraging Generative AI to Modify and Query MBSE Models*. NPS Acquisition Research Symposium, SYM-AM-24-048. [dair.nps.edu](https://dair.nps.edu/handle/123456789/5113) | Grey literature | n/a | n/a | Weak | Querying SysML v2 with RAG |
-| 26 | Cibrián, Álvarez-Rodríguez, Mendieta, Llorens (2022). *Discovering traces between textual requirements and logical models in the functional design of Printed Circuit Boards*. IEEE ICPS 2022. [10.1109/ICPS51978.2022.9816910](https://doi.org/10.1109/ICPS51978.2022.9816910) | Conference | 1 | Not ranked *approx.* | Weak | Requirements-to-logical-model traces |
-| 27 | Chethan (2026). *Semantic Graph Unification for Industrial Digital Threads*. [arXiv:2608.24918](https://arxiv.org/abs/2608.24918) | Preprint, single author | n/a | n/a | Weak | RDF digital thread exposed to agents through MCP tools |
+| R36 | Quast, Jacobs, Dehn, Höpfner (2026). *Enabling Humans and AI Systems to Retrieve Information from System Architectures in Model-Based Systems Engineering*. Systems 14(1):83 | SysML v2 architecture parsed into a Neo4j graph; a supervisor agent resolves entities by semantic search and a query agent writes Cypher queries; 100 hand-written questions | SysML v2, property graph (Neo4j, Cypher) | No baseline without the graph; one synthetic model; read-only; no requirements-to-test links | [10.3390/systems14010083](https://doi.org/10.3390/systems14010083) |
+| OM1 | Cibrián, Olivert-Iserte, Llorens, Álvarez-Rodríguez (2025). *An agent-based approach for the automatic generation of valid SysMLv2 Models in industrial contexts*. Computers in Industry 172:104350 | Agent that retrieves official SysML v2 examples and repairs the generated model until the official grammar accepts it; 20 prompts, baselines and ablations | SysML v2 (official ANTLR grammar) | Model generated from one prompt, not linked to requirements or tests; validity measured as parseability; one rater | [10.1016/j.compind.2025.104350](https://doi.org/10.1016/j.compind.2025.104350) |
+| R25 | Nyambe, Rudder, Rayno, Daily (2026). *A Model-Based Reference Architecture Toward Trustworthy AI-Assisted SBOM Lifecycle Governance in Safety-Critical Cyber–Physical Systems*. Future Internet 18(10):506 | OWL 2 knowledge graph validated with SHACL; evidence retrieved by SPARQL is given to a local LLM that must cite it; 80 cases, 7 configurations including the same LLM without the graph | SysML, OWL 2, RDF, SHACL, SPARQL, SPDX | The graph links software components and vulnerabilities to functions, not requirements, models and tests; fixed query templates; the configuration without the graph also lacked the decisive evidence | [10.3390/fi18100506](https://doi.org/10.3390/fi18100506) |
 
 ## Tools and industrial or open-source solutions
 
@@ -241,4 +295,38 @@ Sorted by verdict, then by relevance.
 
 ## Positioning
 
-No work found combines the three elements of our proposal: (1) a digital thread linking requirements, SysML v2 model and tests in a standards-based graph, (2) an LLM agent restricted to deterministic tools on that graph, with mandatory citations, and (3) an evaluation against manual analysis on traceability and impact questions. The closest work (Quast et al., 2026) covers question answering on architecture models only.
+Among the 9 selected works, none combines the three elements of our proposal: (1) a digital thread linking requirements, a SysML v2 model and tests in a standards-based graph; (2) an LLM restricted to deterministic tools on that graph, with mandatory citations; (3) an evaluation against the same LLM given the artifacts as text, without graph or tools. R36 answers questions over a SysML v2 graph, without requirements-to-test links and without a baseline without the graph. R25 keeps deterministic graph evidence authoritative, makes the LLM cite it and compares the same model with and without graph evidence, but its graph links software components and vulnerabilities rather than requirements, models and tests. OSLC (T1) links lifecycle artifacts across tools without natural-language access.
+
+## Annex. Candidate list of 2026-10-29
+
+Prepared from a web search before the search protocol was fixed (AI usage, October 2026). It is kept because it is the source of the works found by other methods (OM1 to OM9). Quality data of this list are not given: they were not read on the source and are replaced by the assessment above.
+
+| # | Reference | Outcome |
+| --- | --- | --- |
+| 1 | Quast, Jacobs, Dehn, Höpfner (2026). *Enabling Humans and AI Systems to Retrieve Information from System Architectures in MBSE*. Systems 14(1):83. [10.3390/systems14010083](https://doi.org/10.3390/systems14010083) | Returned by the search (R36); included; selected; read in full |
+| 2 | Cibrián, Olivert-Iserte, Llorens, Álvarez-Rodríguez (2025). *An agent-based approach for the automatic generation of valid SysMLv2 models in industrial contexts*. Computers in Industry 172:104350. [10.1016/j.compind.2025.104350](https://doi.org/10.1016/j.compind.2025.104350) | Not returned by the search; assessed as OM1 (other methods); included; selected; read in full |
+| 3 | Fuchß, Hey, Keim, Liu, Ewald, Thirolf, Koziolek (2025). *LiSSA: Toward Generic Traceability Link Recovery through Retrieval-Augmented Generation*. ICSE 2025, pp. 1396-1408. [10.1109/ICSE55347.2025.00186](https://doi.org/10.1109/ICSE55347.2025.00186) | Not returned by the search; included at full text as OM2, verdict Strong; selected (decision A4-OM) |
+| 4 | Pan, Luo, Wang, Chen, Wang, Wu (2024). *Unifying Large Language Models and Knowledge Graphs: A Roadmap*. IEEE TKDE 36(7):3580-3599. [10.1109/TKDE.2024.3352100](https://doi.org/10.1109/TKDE.2024.3352100) | Not returned by the search; excluded on title and abstract (EC1) |
+| 5 | Huang et al. (2025). *A Survey on Hallucination in Large Language Models*. ACM TOIS 43(2). [10.1145/3703155](https://doi.org/10.1145/3703155) | Not returned by the search; excluded on title and abstract (EC1) |
+| 6 | Yao et al. (2023). *ReAct: Synergizing Reasoning and Acting in Language Models*. ICLR 2023. [iclr.cc](https://iclr.cc/virtual/2023/oral/12647) | Not returned by the search; excluded on title and abstract (IC1) |
+| 7 | Lewis et al. (2020). *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks*. NeurIPS 2020. [papers.nips.cc](https://papers.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html) | Not returned by the search; excluded on title and abstract (IC1) |
+| 8 | Kwon, Monnier, Barbau, Bernstein (2020). *Enriching standards-based digital thread by fusing as-designed and as-inspected data using knowledge graphs*. Advanced Engineering Informatics 46:101102. [10.1016/j.aei.2020.101102](https://doi.org/10.1016/j.aei.2020.101102) | Not returned by the search; excluded on title and abstract (IC1) |
+| 9 | Singh, Willcox (2018). *Engineering Design with Digital Thread*. AIAA Journal 56(11):4515-4528. [10.2514/1.J057255](https://doi.org/10.2514/1.J057255) | Not returned by the search; excluded on title and abstract (IC3) |
+| 10 | Abdel-Aty, Negri (2024). *Conceptualizing the digital thread for smart manufacturing: a systematic literature review*. Journal of Intelligent Manufacturing 35:3629-3653. [10.1007/s10845-024-02407-1](https://doi.org/10.1007/s10845-024-02407-1) | Not returned by the search; excluded on title and abstract (EC1) |
+| 11 | Topcu, Husain, Ofsa, Wach (2025). *Trust at Your Own Peril: ... Large Language Models to Generate Expert-Like Systems Engineering Artifacts and a Characterization of Failure Modes*. Systems Engineering 28(5). [10.1002/sys.21810](https://doi.org/10.1002/sys.21810) | Not returned by the search; excluded at full text (IC2) |
+| 12 | Wu, Wang, Lu, Yan, Gong, Dong, Kiritsis (2025). *Digital thread in engineering: Concept, state of art, and enabling framework*. Advanced Engineering Informatics 65:103258. [10.1016/j.aei.2025.103258](https://doi.org/10.1016/j.aei.2025.103258) | Not returned by the search; excluded on title and abstract (EC1) |
+| 13 | Cibrián, Olivert-Iserte, Díez-Fenoy, Mendieta, Llorens, Álvarez-Rodríguez (2025). *Ensuring Semantic Consistency in SysML v2 Models Through Metamodel-Driven Validation*. IEEE Access 13:121444-121457. [10.1109/ACCESS.2025.3587786](https://doi.org/10.1109/ACCESS.2025.3587786) | Not returned by the search; excluded on title and abstract (IC1) |
+| 14 | Hey, Fuchß, Keim, Koziolek (2025). *Requirements Traceability Link Recovery via Retrieval-Augmented Generation*. REFSQ 2025, LNCS, pp. 381-397. [10.1007/978-3-031-88531-0_27](https://doi.org/10.1007/978-3-031-88531-0_27) | Not returned by the search; included at full text as OM3, verdict Adequate |
+| 15 | Ali, Naganathan, Bork (2024). *Establishing Traceability Between Natural Language Requirements and Software Artifacts by Combining RAG and LLMs*. ER 2024, LNCS, pp. 295-314. [10.1007/978-3-031-75872-0_16](https://doi.org/10.1007/978-3-031-75872-0_16) | Not returned by the search; included at full text as OM4, verdict Adequate |
+| 16 | Esho, Hoyt, Marshall, Gadewadikar (2026). *Artificial Intelligence Enabled Systems Engineering Modeling With Retrieval Augmented Generation*. Systems Engineering 29(3), pp. 444-457. [10.1002/sys.70032](https://doi.org/10.1002/sys.70032) | Not returned by the search; included at full text as OM5, verdict Weak |
+| 17 | Wang, Wang, Zhang, Ma, Shao, Chang (2025). *Automated Identification and Representation of System Requirements Based on LLMs and Knowledge Graphs*. Applied Sciences 15(7):3502. [10.3390/app15073502](https://doi.org/10.3390/app15073502) | Returned by the search (R33); included; not selected |
+| 18 | Apvrille, Sultan (2024). *System Architects Are not Alone Anymore: Automatic System Modeling with AI*. MODELSWARD 2024, pp. 27-38. [10.5220/0012320100003645](https://doi.org/10.5220/0012320100003645) | Not returned by the search; included at full text as OM6, verdict Adequate |
+| 19 | Rafique, Shah, Dalecke, Grimm (2025). *Enhancing Model-Based Systems Engineering with Large Language Models*. INCOSE International Symposium 35(1). [10.1002/iis2.70067](https://doi.org/10.1002/iis2.70067) | Not returned by the search; excluded at full text (IC2) |
+| 20 | Wang, Ge, Liu, Cao, Chen, Hu (2025). *Generating SysML Behavior Models via Large Language Models: an Empirical Study*. Internetware 2025, pp. 366-377. [10.1145/3755881.3755926](https://doi.org/10.1145/3755881.3755926) | Not returned by the search; included at full text as OM7, verdict Adequate |
+| 21 | Stein et al. (2026). *Prompt-Strategy-Driven SysML-v2 Artefact Generation Using Large Language Models for MBSE*. AI (MDPI) 7(8):274. [10.3390/ai7080274](https://doi.org/10.3390/ai7080274) | Not returned by the search; included at full text as OM8, verdict Adequate |
+| 22 | Jin et al. (2025). *A System Model Generation Benchmark from Natural Language Requirements* (SysMBench). [arXiv:2508.03215](https://arxiv.org/abs/2508.03215) | Not returned by the search; excluded at full text (IC2) |
+| 23 | Edge et al. (2024). *From Local to Global: A GraphRAG Approach to Query-Focused Summarization*. Microsoft Research. [arXiv:2404.16130](https://arxiv.org/abs/2404.16130) | Not returned by the search; excluded on title and abstract (IC1) |
+| 24 | Zadenoori, Dąbrowski, Alhoshan, Zhao, Ferrari (2025). *Large Language Models for Requirements Engineering: A Systematic Literature Review*. [arXiv:2509.11446](https://arxiv.org/abs/2509.11446) | Not returned by the search; excluded on title and abstract (EC1) |
+| 25 | Longshore, Bell, Madachy (2024). *Leveraging Generative AI to Modify and Query MBSE Models*. NPS Acquisition Research Symposium, SYM-AM-24-048. [dair.nps.edu](https://dair.nps.edu/handle/123456789/5113) | Not returned by the search; included at full text as OM9, verdict Weak |
+| 26 | Cibrián, Álvarez-Rodríguez, Mendieta, Llorens (2022). *Discovering traces between textual requirements and logical models in the functional design of Printed Circuit Boards*. IEEE ICPS 2022. [10.1109/ICPS51978.2022.9816910](https://doi.org/10.1109/ICPS51978.2022.9816910) | Not returned by the search; excluded on title and abstract (IC1) |
+| 27 | Chethan (2026). *Semantic Graph Unification for Industrial Digital Threads*. [arXiv:2608.24918](https://arxiv.org/abs/2608.24918) | Not returned by the search; excluded at full text (EC2) |

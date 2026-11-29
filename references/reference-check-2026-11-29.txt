@@ -1,0 +1,54 @@
+Reference check of 2026-11-29
+ok     200 doi 10.1002/iis2.70067
+ok     200 doi 10.1002/sys.21810
+ok     200 doi 10.1002/sys.70012
+ok     200 doi 10.1002/sys.70032
+ok     200 doi 10.1007/978-3-031-75872-0_16
+ok     200 doi 10.1007/978-3-031-88531-0_27
+ok     200 doi 10.1007/978-3-642-29044-2
+ok     200 doi 10.1007/s10664-008-9102-8
+ok     200 doi 10.1007/s10845-024-02407-1
+ok     200 doi 10.1016/j.aei.2020.101102
+ok     200 doi 10.1016/j.aei.2025.103258
+ok     200 doi 10.1016/j.compind.2025.104350
+ok     200 doi 10.1017/pds.2026.10643
+ok     200 doi 10.1109/ACCESS.2025.3587786
+ok     200 doi 10.1109/ICPS51978.2022.9816910
+ok     200 doi 10.1109/ICSE55347.2025.00186
+ok     200 doi 10.1109/ISSE70179.2026.11763126
+ok     200 doi 10.1109/TKDE.2024.3352100
+ok     200 doi 10.1136/bmj.n71
+ok     200 doi 10.1145/2601248.2601268
+ok     200 doi 10.1145/3703155
+ok     200 doi 10.1145/3755881.3755926
+ok     200 doi 10.1177/001316446002000104
+ok     200 doi 10.2307/3001968
+ok     200 doi 10.2466/11.IT.3.1
+ok     200 doi 10.2514/1.J057255
+ok     200 doi 10.3390/ai7080274
+ok     200 doi 10.3390/app15073502
+ok     200 doi 10.3390/fi18100506
+ok     200 doi 10.3390/systems14010083
+ok     200 doi 10.5220/0012320100003645
+ok     200 doi 10.5220/0015234400004094
+ok     200 url https://arxiv.org/abs/2005.14165
+ok     200 url https://arxiv.org/abs/2404.16130
+ok     200 url https://arxiv.org/abs/2508.03215
+ok     200 url https://arxiv.org/abs/2509.11446
+ok     200 url https://arxiv.org/abs/2608.24918
+ok     200 url https://community.ibm.com/community/user/sustainability/blogs/daniel-moul/2025/02/13/requirements-ai-assistant-for-doors-next
+ok     200 url https://dair.nps.edu/handle/123456789/5113
+manual     url https://docs.oasis-open-projects.org/oslc-op/core/v3.0/os/oslc-core.html (checked by hand on 2026-11-29)
+manual     url https://docs.oasis-open-projects.org/oslc-op/qm/v2.1/os/quality-management-spec.html (checked by hand on 2026-11-29)
+manual     url https://docs.oasis-open-projects.org/oslc-op/rm/v2.1/os/requirements-management-spec.html (checked by hand on 2026-11-29)
+ok     200 url https://github.blog/changelog/2026-04-02-copilot-sdk-in-public-preview/
+ok     200 url https://github.com/Systems-Modeling/SysML-v2-Pilot-Implementation
+ok     200 url https://iclr.cc/virtual/2023/oral/12647
+ok     200 url https://intercax.atlassian.net/wiki/spaces/SYN36/overview
+manual     url https://open-services.net/files/2023/Tutorial_-_Digital_Threads_with_OSLC.pdf (checked by hand on 2026-11-29)
+ok     200 url https://papers.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html
+ok     200 url https://pypi.org/p/graphrag
+ok     200 url https://www.elsevier.com/__data/promis_misc/525444systematicreviewsguide.pdf
+ok     200 url https://www.jstor.org/stable/4615733
+
+32 DOIs, 19 URLs, 0 unexplained failure(s)
