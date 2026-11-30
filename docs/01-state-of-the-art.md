@@ -169,7 +169,7 @@ Full texts assessed from 2026-11-23 to 2026-11-29. Decisions per record: `refere
 How the assessment was done, as applied:
 
 - One reader per text, from the split of `phase-1/full-text/assignment.md` (9 texts per member). Elio Bonnenfant read 7 of his 9 texts; the full texts of the other 2 (R31 and R38, AIAA) were searched by Ferdinand Lacroix and not found.
-- Generative AI: the members read the articles on the PDF and wrote their notes; Gemini (Google) and Claude (Anthropic) then reworded and summarised the notes and proposed additions. No PDF and no full text was given to an AI service; the members' notes, publisher abstracts and short excerpts were. See [AI usage](ai-usage.md).
+- Generative AI: the members read the articles on the PDF and wrote their notes; Gemini (Google) and Claude (Anthropic) then reworded and summarised the notes and proposed additions. Publisher abstracts and short excerpts were given to AI.
 - Doubts: 6 texts ended in doubt after the first reading. Five were read a second time by another member (R14, R15, R20, R25, R49); R12, the sixth, is reported as not assessed within the time box.
 - Verdicts follow the scale of the quality criteria below; a text without any quantitative result is Weak at most.
 
@@ -202,28 +202,101 @@ The 24 other candidates of 2026-10-29 that the databases do not return were asse
 | OM8 (C21) | Stein et al. (2026), SysML v2 generation validated by import in Cameo | *AI* (MDPI) | Adequate |
 | OM9 (C25) | Longshore, Bell and Madachy (2024), creating, modifying and querying SysML v2 models | NPS Acquisition Research Symposium | Weak |
 
-Snowballing. A one-level backward and forward snowballing from the 8 selected works (T1 has no reference list) was screened on titles and abstracts: 133 records, 76 excluded, 57 kept for full text. The first screening was made by an AI assistant (row of 2026-11-29 on the snowballing in [AI usage](ai-usage.md)); the re-reading of its exclusions and a blind sample by members are pending, and so is the full-text step. Its result, if any, will be reported in a later version of this page.
+### Snowballing and web search of 2026-11-30
+
+One level of backward and forward snowballing [M2] from the 8 selected works (T1 has no reference list), stopped after the first screening (decision SB-STOP), resumed (SB-GO) and closed for this version on 2026-11-30 (SB-DONE). Backward: about 354 references read (R25 35, R28 14, R35 21, R14 47, R51 58, OM1 about 71, R36 51, OM2 57). Forward: 134 citing works listed by OpenAlex (consulted on 2026-11-29) and 15 seen only in Google Scholar, collected by Ferdinand Lacroix. Of the 164 records noted on the title, 11 already known to the review and 5 internal duplicates were removed, which leaves 148 records (SB001 to SB148). A web search of 2026-11-30 found 4 other candidates (WEB01 to WEB04), counted apart.
+
+Rules of the snowballing:
+
+- SB-1, fixed before any full text: a work rated Strong at full text is added to the selection, at most 2 in all; it replaces none of the 8.
+- SB-2: inclusion criterion 3 is read on the year of the volume, as for the databases. A work online in 2026 in a volume dated 2027 is excluded.
+- SB-4: exclusion criterion 4 (code only) does not exclude a work that links requirements or documentation to code, as OM2 does.
+- SB-5: a non-generative encoder (BERT, NoRBERT, SimCSE, embedding models alone) is not a large language model for inclusion criterion 1; a work that combines an encoder and a language model passes through the language model.
+- SB-6: an included work that brings a point absent from the 8 selected works is a context work: cited in the discussion, not selected, not ranked.
+
+How it was done:
+
+- The 148 records were screened on title and abstract by Claude (Anthropic); the members re-read its decisions (information and reasons). A 20 % sample (27 records, seed 20261129) was screened blind by a second AI, independent of the first, instead of a member, for lack of time.
+- Claude proposed a decision and a verdict for each record kept after the screening and for the 4 web search records. The members checked these proposals.
+- 13 records on which Claude's proposal left a doubt were read in full by a member: mostly whether the work could be rated Strong (the 11 works closest to Strong), and for SB129 and SB141 whether it should be included. The member decided the inclusion and the verdict with the definitions of the protocol; these readings are not blind (the members had Claude's proposal):
+
+| Id | Reader | Decision | Verdict |
+| --- | --- | --- | --- |
+| SB129 | Séléné Colle Conte | Excluded (inclusion criterion 2) | |
+| SB141 | Séléné Colle Conte | Included | Weak |
+| SB147 | Séléné Colle Conte | Included | Adequate |
+| SB119 | Séléné Colle Conte | Included | Adequate |
+| SB058 | Séléné Colle Conte | Included | Adequate |
+| SB106 | Séléné Colle Conte | Included | Adequate |
+| SB137 | Séléné Colle Conte | Included | Weak |
+| SB134 | Ferdinand Lacroix | Included | Adequate |
+| SB115 | Ferdinand Lacroix | Included | Adequate |
+| SB015 | Ferdinand Lacroix | Included | Weak |
+| SB097 | Ferdinand Lacroix | Included | Adequate |
+| SB136 | Ferdinand Lacroix | Included | Adequate |
+| SB116 | Ferdinand Lacroix | Excluded (inclusion criterion 3, volume dated 2027) | |
+
+- For the other records, the decision and the verdict are those proposed by Claude and checked by the members, without a full reading by a member. They are provisional: the full-text assessment of these records is left for a version 2 of this review. The 44 works included in this way (43 of the snowballing and WEB04) have the verdicts 23 Adequate and 21 Weak, none Strong. According to Claude's sheets, 40 of them answer the three reading points (a) to (c) and 4 answer two; 25 bring a point absent from the 8 selected works (SB-6), for example agentic exploration instead of a fixed top-k retrieval, measuring whether the context, the tools or the prompt really help, evaluating the citations of grounded answers, formal verification as an oracle of a generated model, or requirements-to-tests traceability and coverage gaps; the 19 others repeat a point already covered, most often traceability by retrieval-augmented generation as in OM2 (7) or generation validated by a grammar as in OM1 (4).
+
+| Stage | Count |
+| --- | --- |
+| Records screened (title and abstract) | 148 |
+| Records excluded | 80 |
+| of which inclusion criterion 1 / exclusion criterion 1 / exclusion criterion 3 / inclusion criterion 2 / inclusion criterion 3 / exclusion criterion 4 | 29 / 24 / 11 / 8 / 7 / 1 |
+| Records kept (24 flagged as doubtful), and 2 excluded on the title alone kept after the second screening (SB004, SB041) | 70 |
+| Full text not retrieved (SB118, SB004; exclusion criterion 3) | 2 |
+| Records read in full by a member | 13 |
+| of which included: Strong / Adequate / Weak | 0 / 8 / 3 |
+| of which excluded (SB129, SB116) | 2 |
+| Records with a provisional decision and verdict (proposed by Claude, checked by the members) | 55 |
+| of which included: Strong / Adequate / Weak | 0 / 23 / 20 |
+| of which excluded (inclusion criterion 1: 3; inclusion criterion 2: 3; exclusion criterion 1: 4; inclusion criterion 3: 2) | 12 |
+| Works added to the selection (SB-1) | 0 |
+
+Web search of 2026-11-30: 4 candidates, all with a provisional decision; 3 excluded (inclusion criterion 1: 2, of which WEB01 under SB-5; exclusion criterion 1: 1); 1 included (WEB04, Weak); 0 added to the selection.
+
+Second screening, decisions in two classes (kept, or excluded):
+
+| | Second screening: keep | Second screening: exclude |
+| --- | --- | --- |
+| First screening: keep | 9 | 2 |
+| First screening: exclude | 4 | 12 |
+
+Observed agreement 0.778, expected agreement 0.503, Cohen's kappa 0.55 [M5]; in three classes (include, doubt, exclude), 0.704 and 0.51. Of the 6 disagreements, SB004 and SB041, excluded by the first screening on the title alone, were kept (SB004 not retrieved, SB041 excluded); the decision of the first screening was kept for SB006 and SB031; SB062 and SB099 were excluded later. This agreement is between two AI screenings.
+
+Result: no work is added. SB-1 requires a verdict Strong at full text; none of the 13 records read in full by a member was rated Strong, and none of the provisional verdicts is Strong. The selection stays the 8 works and the tool T1. Under SB-6, 31 included works (30 of the snowballing and WEB04) are context works; the point that each one adds to the 8 is listed in `complements-sb6.csv` of the snowballing dossier, a working file of the team that is not published.
+
+Deviations from the protocol, for the snowballing:
+
+- The first screening was made by an AI and re-read by the members; the second screening of the sample was made by a second AI, not by a member. Abstracts were read in OpenAlex, on arXiv or on publisher pages; when none was found, the decision rests on the title.
+- Google Scholar refuses automated access: the citing works come from OpenAlex. The Google Scholar lists of R14, R36, OM1 and OM2, collected by hand by Ferdinand Lacroix, were compared with OpenAlex on 2026-11-30 and the 15 citing works seen only there were added (SB134 to SB148).
+- 7 references of OM1 could not be found and are excluded under exclusion criterion 3; 2 incomplete references of OM1 match works cited by R36 and were merged with them.
+- Bachelor and master theses are excluded by no criterion and were kept.
+- The protocol has every kept record read in full and graded by its reader (steps 3 and 4). Only 13 were read in full by a member; for the 55 others, the decision and the verdict proposed by Claude were checked by the members without a full reading, and the check was not recorded work by work. Their full-text assessment is left for a version 2. SB141 was read in part (pages 403 to 406 and 410 to 411).
+- The 10 sheets of the members on the works closest to Strong were corrected by the team after a check of their figures by the AI: they are not independent blind readings. A verdict rule added by mistake to the header of these sheets (Weak in case of a major bias, a data leak or an inconclusive validation) was removed and the verdicts judged again with the definition of the protocol: SB119, SB115 and SB136 go from Weak to Adequate.
+- Quality criteria: citations (Google Scholar, Scopus) and venue quality were read by Ferdinand Lacroix and Séléné Colle Conte for the 11 works closest to Strong (the 10 read in full by members and SB116); for the other included works, the Scopus citations only, in a grouped search.
+- SB-4 was applied from the screening but written after it; SB-5 was written after the screening; SB-6 was written after the verdicts were known, which is a deviation from SB-1 (PRISMA 2020, item 24c).
 
 ### Selection flow (PRISMA 2020)
 
-| Stage | Databases (IEEE Xplore, Scopus) | Other methods (candidate list of 2026-10-29) |
-| --- | --- | --- |
-| Records identified | 64 (IEEE Xplore 14, Scopus 50) | 25 not returned by the databases (OM1 and 24 others) |
-| Duplicates removed | 11 | 0 |
-| Records screened (title and abstract) | 53 | 24 (OM1 assessed directly on full text) |
-| Records excluded | 26 | 12 |
-| Reports sought for retrieval | 27 | 13 (12 and OM1) |
-| Reports not retrieved (exclusion criterion 3) | 3 | 0 |
-| Reports assessed (full text) | 24 | 13 |
-| Reports excluded, with reasons | 5 (inclusion criterion 1: 2; inclusion criterion 2: 2; exclusion criterion 1: 1) | 4 (inclusion criterion 2: 3; exclusion criterion 2: 1) |
-| Not assessed within the time box | 1 | 0 |
-| Works included | 18 | 9 (OM1 to OM9) |
-| Tools (not screened by the criteria) | | 1 (T1, OSLC) |
-| Works selected | 6 | 3 (OM1, OM2, T1) |
+| Stage | Databases (IEEE Xplore, Scopus) | Other methods: candidate list of 2026-10-29 | Other methods: snowballing, one level | Other methods: web search of 2026-11-30 |
+| --- | --- | --- | --- | --- |
+| Records identified | 64 (IEEE Xplore 14, Scopus 50) | 25 not returned by the databases (OM1 and 24 others) | 164 noted on the title (about 354 references, 149 citing works) | 4 |
+| Duplicates removed | 11 | 0 | 16 (11 already known, 5 internal) | 0 |
+| Records screened (title and abstract) | 53 | 24 (OM1 assessed directly on full text) | 148 | 0 |
+| Records excluded | 26 | 12 | 80 | 0 |
+| Reports sought for retrieval | 27 | 13 (12 and OM1) | 70 | 4 |
+| Reports not retrieved (exclusion criterion 3) | 3 | 0 | 2 (SB118, SB004) | 0 |
+| Reports assessed (full text) | 24 | 13 | 13 read in full by a member; 55 provisional (version 2) | 4 provisional (version 2) |
+| Reports excluded, with reasons | 5 (inclusion criterion 1: 2; inclusion criterion 2: 2; exclusion criterion 1: 1) | 4 (inclusion criterion 2: 3; exclusion criterion 2: 1) | 14 (inclusion criterion 1: 3; inclusion criterion 2: 4; exclusion criterion 1: 4; inclusion criterion 3: 3), of which 12 provisional | 3 provisional (inclusion criterion 1: 2; exclusion criterion 1: 1) |
+| Not assessed within the time box | 1 | 0 | 0 | 0 |
+| Works included | 18 | 9 (OM1 to OM9) | 54 (11 read in full by a member, 43 provisional) | 1 (provisional) |
+| Tools (not screened by the criteria) | | 1 (T1, OSLC) | | |
+| Works selected | 6 | 3 (OM1, OM2, T1) | 0 | 0 |
 
 ### Selection of the works
 
-Six works from the database search, ranked by the rule of the protocol (verdict, then reading points answered, then year), cut without a tie; one work and one tool from other methods (decision A4-SEL of 2026-11-28). The slot for one work from other methods was decided on 2026-11-28, after the verdicts of the database records; at that date OM1 was the only candidate of other methods assessed. Under decision A4-OM, each candidate of other methods rated Strong at full text is added, at most 2: OM2 is added, for 9 works in all. The other included works stay in the flow as included.
+Six works from the database search, ranked by the rule of the protocol (verdict, then reading points answered, then year), cut without a tie; one work and one tool from other methods (decision A4-SEL of 2026-11-28). The slot for one work from other methods was decided on 2026-11-28, after the verdicts of the database records; at that date OM1 was the only candidate of other methods assessed. Under decision A4-OM, each candidate of other methods rated Strong at full text is added, at most 2: OM2 is added, for 9 works in all. The snowballing and the web search of 2026-11-30 add none (SB-1: no work rated Strong). The other included works stay in the flow as included.
 
 | Rank | Id | Work | Origin | Type | Citations: Google Scholar (date read); Scopus (read 2026-11-29) | Venue quality (source, year of the ranking, date read) | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -269,6 +342,12 @@ Each cell comes from the reading sheets or the reading notes of the members who 
 - The candidate list of 2026-10-29 was seen before this protocol was written, which can bias the criteria.
 - Citation counts and rankings are read on a given date and change.
 - Only the sample of 11 records was screened without AI. The 42 other records were screened with an AI assistant and then verified by the members, to a varying depth. An inclusion made in error is caught at the full-text stage; an exclusion made in error is not, which is why the 7 exclusions that rest on a judgement were re-read.
+- Snowballing and web search: only 13 records were read in full by a member; the decisions and verdicts of the 59 others are provisional, proposed by Claude and checked by the members without a full reading. A close work may have been underestimated; the selection does not depend on it, since no verdict is Strong. Their full-text assessment is left for a version 2.
+- The second screening of the snowballing was made by a second AI: a kappa of 0.55 between two AI screenings is probably overestimated, and its blinding was imperfect.
+- Inclusion criterion 3 read on the year of the volume (SB-2) excludes seven recent works online in 2026 in volumes dated 2027: R23, R29, SB112 and SB125 at screening, SB060, SB128 and SB116 later. The state of the art may miss recent works. SB128 is the journal extension of OM7: exclusion criterion 3 would normally keep it, but it is excluded under inclusion criterion 3, so OM7 stays as it is.
+- Access: SB118 and SB004 were not found, SB141 was read in part, and 7 references of OM1 could not be found.
+- Forward search: OpenAlex completed by hand with Google Scholar; recent citing works may be missing from both.
+- Rules SB-4, SB-5 and SB-6 were written after they were applied or after the verdicts were known; the selection rule SB-1 was fixed before and did not change.
 
 ### Methodological references
 
@@ -311,7 +390,7 @@ The 3 closest works are taken among the selected works, by closeness of their ta
 
 ## Positioning
 
-Among the 9 selected works, none combines the three elements of our proposal: (1) a digital thread linking requirements, a SysML v2 model and tests in a standards-based graph; (2) an LLM restricted to deterministic tools on that graph, with mandatory citations; (3) an evaluation against the same LLM given the artifacts as text, without graph or tools. R36 answers questions over a SysML v2 graph, without requirements-to-test links and without a baseline without the graph. R25 keeps deterministic graph evidence authoritative, makes the LLM cite it and compares the same model with and without graph evidence, but its graph links software components and vulnerabilities rather than requirements, models and tests. OSLC (T1) links lifecycle artifacts across tools without natural-language access.
+Among the 9 selected works, none combines the three elements of our proposal: (1) a digital thread linking requirements, a SysML v2 model and tests in a standards-based graph; (2) an LLM restricted to deterministic tools on that graph, with mandatory citations; (3) an evaluation against the same LLM given the artifacts as text, without graph or tools. R36 answers questions over a SysML v2 graph, without requirements-to-test links and without a baseline without the graph. R25 keeps deterministic graph evidence authoritative, makes the LLM cite it and compares the same model with and without graph evidence, but its graph links software components and vulnerabilities rather than requirements, models and tests. OSLC (T1) links lifecycle artifacts across tools without natural-language access. The snowballing and the web search of 2026-11-30 do not change this positioning: no work was rated Strong. None of the 13 works read in full by a member combines the three elements; Claude's sheets of the other works do not report one either.
 
 ## Annex. Candidate list of 2026-10-29
 
