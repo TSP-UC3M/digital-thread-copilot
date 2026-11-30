@@ -1,0 +1,13 @@
+id,authors,title,year,venue,doi_or_link,final_decision
+T1,OASIS Open Services for Lifecycle Collaboration,"OSLC Core 3.0, Requirements Management 2.1 and Quality Management 2.1","2021, 2022",OASIS Standard,https://docs.oasis-open-projects.org/oslc-op/core/v3.0/os/oslc-core.html,"Tool, not screened; Strong; selected"
+T2,Intercax,Syndeia,,Product documentation,https://intercax.atlassian.net/wiki/spaces/SYN36/overview,"Tool, not screened"
+T3,IBM,DOORS Next Requirements AI assistant,2025,IBM community post,https://community.ibm.com/community/user/sustainability/blogs/daniel-moul/2025/02/13/requirements-ai-assistant-for-doors-next,"Tool, not screened"
+T4,Microsoft,GraphRAG,2024,Open-source project,https://pypi.org/p/graphrag,"Tool, not screened"
+T5,OMG Systems Modeling Community,SysML v2 Pilot Implementation,,Open-source project,https://github.com/Systems-Modeling/SysML-v2-Pilot-Implementation,"Tool, not screened"
+T6,GitHub,GitHub Copilot SDK,2026,GitHub changelog,https://github.blog/changelog/2026-04-02-copilot-sdk-in-public-preview/,"Tool, not screened"
+M1,M. J. Page et al.,The PRISMA 2020 statement: an updated guideline for reporting systematic reviews,2021,BMJ 372,https://doi.org/10.1136/bmj.n71,Methodological reference; Strong
+M2,C. Wohlin,Guidelines for snowballing in systematic literature studies and a replication in software engineering,2014,EASE '14,https://doi.org/10.1145/2601248.2601268,Methodological reference; Strong
+M3,B. Kitchenham; S. Charters,Guidelines for performing systematic literature reviews in software engineering,2007,"EBSE Tech. Rep. EBSE-2007-01, Keele University and University of Durham",https://www.elsevier.com/__data/promis_misc/525444systematicreviewsguide.pdf,Methodological reference; Adequate
+M4,B. A. Kitchenham; D. Budgen; P. Brereton,Evidence-Based Software Engineering and Systematic Reviews,2016,CRC Press (book),,Methodological reference; Adequate
+M5,J. Cohen,A coefficient of agreement for nominal scales,1960,Educational and Psychological Measurement 20(1),https://doi.org/10.1177/001316446002000104,Methodological reference; Strong
+M6,T. B. Brown et al.,Language models are few-shot learners,2020,NeurIPS 2020,https://arxiv.org/abs/2005.14165,Methodological reference; Strong

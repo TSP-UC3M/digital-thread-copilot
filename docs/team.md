@@ -18,7 +18,7 @@ Each block has one owner, who answers for its deliverables, and one reviewer, wh
 
 | Block | Content | Owner | Reviewer | Folders (code owners) |
 | --- | --- | --- | --- | --- |
-| A | Problem statement and state of the art | Ferdinand Lacroix | Elio Bonnenfant | `docs/00-planteamiento*`, `docs/01-state-of-the-art.md`, `docs/reading-notes/`, `references/` |
+| A | Problem statement and state of the art | Ferdinand Lacroix | Elio Bonnenfant | `docs/00-planteamiento*`, `docs/01-state-of-the-art/`, `docs/reading-notes/`, `references/` |
 | B | Scrum process on GitHub | Séléné Colle Conte | Ferdinand Lacroix | `docs/process/`, `.github/` |
 | C | Requirements, decisions, architecture | Ferdinand Lacroix | Elio Bonnenfant | `docs/adr/`, `docs/02-architecture.md`; `requirements/` (C1) |
 | D | Case study data | Elio Bonnenfant | Ferdinand Lacroix | `data/`, `src/digital_thread_copilot/export/` |

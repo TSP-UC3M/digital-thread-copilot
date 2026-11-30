@@ -1,6 +1,6 @@
 # Database search of 2026-11-16
 
-Records returned by the queries of the search protocol in `docs/01-state-of-the-art.md`, run by Ferdinand Lacroix on 2026-11-16 after the protocol was merged.
+Records returned by the queries of the search protocol in `docs/01-state-of-the-art/index.md`, run by Ferdinand Lacroix on 2026-11-16 after the protocol was merged.
 
 | File | Content | Rows |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ Scopus, string S1, returned no record, so it has no file.
 
 ## Why these files are reduced
 
-Each file keeps six fields only: title, year, source, type, DOI and origin. The full exports of the databases, which include the abstracts, are not published here: this repository is public and we have not established that the terms of use of Scopus and IEEE Xplore allow the redistribution of full exports. The full exports are kept by the team and can be shown to the teaching staff on request. This is a deviation from the protocol, which said that the exports would be kept in the repository; it is recorded in `docs/01-state-of-the-art.md`.
+Each file keeps six fields only: title, year, source, type, DOI and origin. The full exports of the databases, which include the abstracts, are not published here: this repository is public and we have not established that the terms of use of Scopus and IEEE Xplore allow the redistribution of full exports. The full exports are kept by the team and can be shown to the teaching staff on request. This is a deviation from the protocol, which said that the exports would be kept in the repository; it is recorded in `docs/01-state-of-the-art/index.md`.
 
 The reduced files are enough to recompute the counts of the search record: number of records per query, and number of unique records.
 
@@ -29,4 +29,4 @@ A random 20 % of the unique records (11 of 53) is screened independently by a se
 
 ## Screening files
 
-`screening-decisions.csv` and `screening-sample.csv` are written by `scripts/screening_flow.py` from the screening sheets of the team, which also computes the counts of the flow and Cohen's kappa reported in `docs/01-state-of-the-art.md`. The sheets themselves hold the abstracts and the screeners' notes and are not published, for the reason given above. The reduced files are enough to recount the exclusions per criterion and to recompute the agreement on the sample. The criterion of R37 is the one counted in the flow (exclusion criterion 1), not the one first written by the first screener (inclusion criterion 1); the page explains why.
+`screening-decisions.csv` and `screening-sample.csv` are written by `scripts/screening_flow.py` from the screening sheets of the team, which also computes the counts of the flow and Cohen's kappa reported in `docs/01-state-of-the-art/index.md`. The sheets themselves hold the abstracts and the screeners' notes and are not published, for the reason given above. The reduced files are enough to recount the exclusions per criterion and to recompute the agreement on the sample. The criterion of R37 is the one counted in the flow (exclusion criterion 1), not the one first written by the first screener (inclusion criterion 1); the page explains why.
