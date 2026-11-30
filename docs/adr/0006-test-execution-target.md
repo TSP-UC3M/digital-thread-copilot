@@ -34,6 +34,16 @@ Chosen option: "Small executable reference model of the pump behaviour", because
 
 Step D4: one command runs the 12 test cases. Fallback by the trigger of block D on 2026-11-27: recorded results only. This record is accepted when the pull request that adds it is approved by the decision-makers.
 
+### Update of 2026-11-29: fallback applied
+
+The trigger of block D was true at its check (decision T1-FD of the working log): no executable model
+was written. Step D4 therefore records the results only (option "Test cases with recorded results
+only"): `data/gpca/tests/test-cases.yaml` holds the 12 test cases, and
+`data/gpca/tests/results/results-2026-11-29.xml` (JUnit XML) records each of them as skipped, with the
+reason, the member who recorded it and the date. No result is invented, so the case study has no passed
+or failed test; the test execution tool of the copilot reads recorded results and does not compute them.
+An executable reference model is listed among the improvements after the defense.
+
 ## Pros and Cons of the Options
 
 ### Small executable reference model of the pump behaviour
