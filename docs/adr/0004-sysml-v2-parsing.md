@@ -36,6 +36,23 @@ Chosen option: "Existing Python parser for the subset used, version pinned", bec
 
 The model of step D3 parses with 0 error in CI. If the trial fails for both parsers: fallback to the third option, with a test that compares the model file and its export. This record is accepted when the pull request that adds it is approved by the decision-makers.
 
+### Update of 2026-11-29: result of the trial
+
+The trial was run on 2026-11-29 by Ferdinand Lacroix (Windows, Python 3.12) on the draft model, with a
+script written by an AI assistant (decision T5-TRIAL of the working log). sysmlpy 0.106.1 read the
+model with no syntax error, and its regenerated text holds the same counts (14 part, 4 port and 12
+requirement definitions, 23 satisfy, 16 dependencies): the trial passes, and sysmlpy is pinned (#101).
+tree-sitter-sysml 0.1.0 was not tried further: it has no package for Windows and needs Microsoft C++
+Build Tools. The model merged in step D3 (#111) holds 24 satisfy relationships and 17 dependencies,
+after the review of the reference links.
+
+Limitation found (decision D3-SAT): the semantic analyser of sysmlpy (`analyze()`) does not resolve a
+satisfy relationship whose target is a feature chain such as `pump.modeController`, which is valid
+SysML v2. The model keeps its hierarchy; `tests/unit/test_gpca_model.py` uses the parser for the
+syntax only (the model parses, a broken model is refused) and reads the satisfy relationships and the
+dependencies from the text of the model. For the ingestion (step G2), requirement definitions, usages
+and satisfy relationships are read with `model.find_all(sysmlpy.Requirement)`.
+
 ## Pros and Cons of the Options
 
 ### Official Pilot Implementation (Java)

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GPCA case study, recorded results (plan step D4, ADR-0006 as updated on 2026-11-29).
+     No test case was executed: no executable model of the pump exists. Every result is recorded as
+     skipped with its reason; no result is invented. -->
+<testsuites name="GPCA case study" tests="12" failures="0" errors="0" skipped="12">
+  <testsuite name="gpca" tests="12" failures="0" errors="0" skipped="12" timestamp="2026-11-29T22:30:00+01:00">
+    <properties>
+      <property name="recorded_by" value="Ferdinand Lacroix"/>
+      <property name="recorded_on" value="2026-11-29"/>
+      <property name="decision" value="T1-FD"/>
+    </properties>
+    <testcase classname="gpca" name="GPCA-T01" time="0">
+      <properties>
+        <property name="title" value="No flow in OFF mode"/>
+        <property name="verifies" value="GPCA-R01"/>
+      </properties>
+      <skipped message="not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"/>
+    </testcase>
+    <testcase classname="gpca" name="GPCA-T02" time="0">
+      <properties>
+        <property name="title" value="No flow in IDLE mode"/>
+        <property name="verifies" value="GPCA-R02"/>
+      </properties>
+      <skipped message="not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"/>
+    </testcase>
+    <testcase classname="gpca" name="GPCA-T03" time="0">
+      <properties>
+        <property name="title" value="Basal flow at the programmed rate"/>
+        <property name="verifies" value="GPCA-R03"/>
+      </properties>
+      <skipped message="not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"/>
+    </testcase>
+    <testcase classname="gpca" name="GPCA-T04" time="0">
+      <properties>
+        <property name="title" value="Basal flow at the limit of the tolerance"/>
+        <property name="verifies" value="GPCA-R06"/>
+      </properties>
+      <skipped message="not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"/>
+    </testcase>
+    <testcase classname="gpca" name="GPCA-T05" time="0">
+      <properties>
+        <property name="title" value="Patient bolus at the programmed rate"/>
+        <property name="verifies" value="GPCA-R04"/>
+      </properties>
+      <skipped message="not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"/>
+    </testcase>
+    <testcase classname="gpca" name="GPCA-T06" time="0">
+      <properties>
+        <property name="title" value="Bolus request ignored during the lockout period"/>
+        <property name="verifies" value="GPCA-R05"/>
+      </properties>
+      <skipped message="not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"/>
+    </testcase>
+    <testcase classname="gpca" name="GPCA-T07" time="0">
+      <properties>
+        <property name="title" value="Bolus request granted after the lockout period"/>
+        <property name="verifies" value="GPCA-R04"/>
+      </properties>
+      <skipped message="not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"/>
+    </testcase>
+    <testcase classname="gpca" name="GPCA-T08" time="0">
+      <properties>
+        <property name="title" value="Over-infusion pauses the infusion"/>
+        <property name="verifies" value="GPCA-R06"/>
+      </properties>
+      <skipped message="not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"/>
+    </testcase>
+    <testcase classname="gpca" name="GPCA-T09" time="0">
+      <properties>
+        <property name="title" value="Under-infusion raises a notification and the infusion continues"/>
+        <property name="verifies" value="GPCA-R07"/>
+      </properties>
+      <skipped message="not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"/>
+    </testcase>
+    <testcase classname="gpca" name="GPCA-T10" time="0">
+      <properties>
+        <property name="title" value="Empty reservoir pauses the infusion"/>
+        <property name="verifies" value="GPCA-R08"/>
+      </properties>
+      <skipped message="not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"/>
+    </testcase>
+    <testcase classname="gpca" name="GPCA-T11" time="0">
+      <properties>
+        <property name="title" value="Air in the line pauses the infusion"/>
+        <property name="verifies" value="GPCA-R09"/>
+      </properties>
+      <skipped message="not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"/>
+    </testcase>
+    <testcase classname="gpca" name="GPCA-T12" time="0">
+      <properties>
+        <property name="title" value="Prescription outside the drug limits is not saved"/>
+        <property name="verifies" value="GPCA-R11"/>
+      </properties>
+      <skipped message="not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"/>
+    </testcase>
+  </testsuite>
+</testsuites>
