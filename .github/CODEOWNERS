@@ -10,7 +10,7 @@
 /compose.yaml                          @Selen-e
 /docs/                                 @Froostiez @Selen-e @ebonnenfant
 /docs/00-planteamiento*                @Froostiez
-/docs/01-state-of-the-art.md           @Froostiez
+/docs/01-state-of-the-art/            @Froostiez
 /docs/reading-notes/                   @Froostiez
 /docs/02-architecture.md               @Froostiez
 /docs/adr/                             @Froostiez

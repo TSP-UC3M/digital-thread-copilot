@@ -1,8 +1,11 @@
 """Generate docs/adr/index.md from the decision records of docs/adr/.
 
+Also checks that every record is in the navigation of mkdocs.yml (section Design, Decisions):
+a record missing from nav would be built without any warning but would not appear in the menu.
+
 Usage:
-    python scripts/build_adr_index.py           write the index
-    python scripts/build_adr_index.py --check   exit 1 if the index is out of date
+    python scripts/build_adr_index.py           write the index, list the records missing from nav
+    python scripts/build_adr_index.py --check   exit 1 if the index is out of date or a record is missing from nav
 """
 
 import pathlib
@@ -11,6 +14,7 @@ import sys
 
 ADR_DIR = pathlib.Path("docs/adr")
 INDEX = ADR_DIR / "index.md"
+MKDOCS = pathlib.Path("mkdocs.yml")
 HEADER = """# Decision records
 
 Architecture and method decisions of the project, in the MADR 4.0.0 format ([ADR-0000](0000-use-madr.md)).
@@ -35,14 +39,25 @@ def build() -> str:
     return HEADER + "\n".join(rows) + "\n"
 
 
+def missing_from_nav() -> list[str]:
+    """Decision records that the nav of mkdocs.yml does not list."""
+    nav = MKDOCS.read_text(encoding="utf-8")
+    return [path.name for path in sorted(ADR_DIR.glob("[0-9][0-9][0-9][0-9]-*.md")) if f"adr/{path.name}" not in nav]
+
+
 def main(argv: list[str]) -> int:
     content = build()
+    missing = missing_from_nav()
+    for name in missing:
+        print(f"{name} is missing from the nav of mkdocs.yml (section Design, Decisions): add it there")
     if "--check" in argv:
         current = INDEX.read_text(encoding="utf-8") if INDEX.exists() else ""
         if current != content:
             print("docs/adr/index.md is out of date: run python scripts/build_adr_index.py")
             return 1
-        print("docs/adr/index.md is up to date.")
+        if missing:
+            return 1
+        print("docs/adr/index.md is up to date and every record is in the nav.")
         return 0
     INDEX.write_text(content, encoding="utf-8", newline="\n")
     print(f"wrote {INDEX}")

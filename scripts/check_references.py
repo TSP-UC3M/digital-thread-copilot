@@ -10,7 +10,7 @@ URLs are checked with an HTTP GET; arXiv identifiers are checked as URLs.
 
 Inputs
   docs/references.bib            fields doi and url
-  docs/01-state-of-the-art.md    links https://doi.org/... and other https:// links
+  docs/01-state-of-the-art/index.md    links https://doi.org/... and other https:// links
 
 Usage (PowerShell, from the root of the repository):
   python scripts/check_references.py
@@ -35,7 +35,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BIB = ROOT / "docs" / "references.bib"
-PAGE = ROOT / "docs" / "01-state-of-the-art.md"
+PAGE = ROOT / "docs" / "01-state-of-the-art" / "index.md"
 
 DOI_IN_BIB = re.compile(r"^\s*doi\s*=\s*\{([^}]+)\}", re.MULTILINE)
 URL_IN_BIB = re.compile(r"^\s*url\s*=\s*\{([^}]+)\}", re.MULTILINE)

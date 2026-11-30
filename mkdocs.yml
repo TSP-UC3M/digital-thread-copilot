@@ -6,7 +6,7 @@ theme:
   name: material
   language: en
   features:
-    - navigation.sections
+    - navigation.indexes
     - content.code.copy
   palette:
     - scheme: default
@@ -38,6 +38,8 @@ plugins:
             Home: Accueil
             Problem statement: Énoncé du problème
             State of the art: État de l'art
+            Index of identifiers: Index des identifiants
+            Reading notes: Fiches de lecture
             AI usage: Usage de l'IA
             Requirements: Exigences
             Design: Conception
@@ -64,6 +66,8 @@ plugins:
             Home: Inicio
             Problem statement: Planteamiento
             State of the art: Estado de la cuestión
+            Index of identifiers: Índice de identificadores
+            Reading notes: Fichas de lectura
             AI usage: Uso de la IA
             Requirements: Requisitos
             Design: Diseño
@@ -83,6 +87,8 @@ plugins:
             Process: Proceso
             Team: Equipo
             Defense plan: Plan de la defensa
+hooks:
+  - scripts/sota_links_hook.py
 markdown_extensions:
   - tables
   - admonition
@@ -96,23 +102,56 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Problem statement: 00-planteamiento.md
-  - State of the art: 01-state-of-the-art.md
+  - State of the art:
+      - 01-state-of-the-art/index.md
+      - Index of identifiers: 01-state-of-the-art/identifiers.md
+      - Reading notes:
+          - reading-notes/index.md
+          - R36: reading-notes/R36.md
+          - OM1: reading-notes/OM1.md
+          - R25: reading-notes/R25.md
   - Requirements: 03-requirements.md
   - Design:
+      - design/index.md
       - Architecture: 02-architecture.md
-      - Decisions: adr/index.md
+      - Decisions:
+          - adr/index.md
+          - "ADR-0000 Use MADR": adr/0000-use-madr.md
+          - "ADR-0001 Project framing": adr/0001-project-framing.md
+          - "ADR-0002 Agent stack": adr/0002-agent-stack-github-copilot-sdk.md
+          - "ADR-0003 Graph store": adr/0003-graph-store-rdflib.md
+          - "ADR-0004 SysML v2 parsing": adr/0004-sysml-v2-parsing.md
+          - "ADR-0005 Requirements format": adr/0005-requirements-format.md
+          - "ADR-0006 Test execution": adr/0006-test-execution-target.md
+          - "ADR-0007 User interface": adr/0007-user-interface-chat-framework.md
+          - "ADR-0008 Manual baseline": adr/0008-manual-baseline-design.md
+          - "ADR-0009 Translations": adr/0009-translations-scope.md
+          - "ADR-0010 LLM access": adr/0010-llm-access-and-replay-mode.md
+          - "ADR-0011 Packaging": adr/0011-packaging-docker-compose.md
+          - "ADR-0012 Team leader and roles": adr/0012-team-leader-and-roles.md
+          - "ADR-0013 Code quality metrics": adr/0013-code-quality-tools.md
+          - "ADR-0014 Secondary case study dropped": adr/0014-secondary-case-study-dropped.md
+          - "ADR-0015 Evaluation model": adr/0015-evaluation-model.md
+          - "ADR-0016 Guardrail against ungrounded identifiers": adr/0016-guardrail-against-ungrounded-identifiers.md
+          - "ADR-0017 Architectural style and patterns": adr/0017-architectural-style-and-design-patterns.md
+          - "ADR-0018 Ontology vocabulary": adr/0018-ontology-vocabulary-oslc-mapping.md
       - Ontology: 04-ontology.md
   - Guides:
+      - guides/index.md
       - User guide: user-guide.md
       - Operations guide: operations.md
   - Evaluation:
+      - evaluation/index.md
       - Evaluation protocol: evaluation-protocol.md
       - Results: 05-evaluation.md
   - Verification:
+      - verification/index.md
       - Traceability: traceability.md
       - Quality: quality.md
   - Project:
-      - Process: process/index.md
+      - project/index.md
+      - Process:
+          - process/index.md
       - Sprint 1: process/sprint-1.md
       - Sprint 2: process/sprint-2.md
       - Improvements after the defense: process/v2-after-defense.md

@@ -1,0 +1,28 @@
+id,annex_number,authors,title,year,venue,doi_or_link,final_decision
+C01,1,Quast; Jacobs; Dehn; Höpfner,Enabling Humans and AI Systems to Retrieve Information from System Architectures in MBSE,2026,Systems 14(1):83,https://doi.org/10.3390/systems14010083,Returned by the database search (R36)
+C02,2,Eduardo Cibrián; Jose Olivert-Iserte; Juan Llorens; Jose María Álvarez-Rodríguez,An agent-based approach for the automatic generation of valid SysMLv2 models in industrial contexts,2025,Computers in Industry 172,https://doi.org/10.1016/j.compind.2025.104350,"Included, Adequate"
+C03,3,Dominik Fuchß; Tobias Hey; Jan Keim; Haoyu Liu; Niklas Ewald; Tobias Thirolf; Anne Koziolek,LiSSA: Toward Generic Traceability Link Recovery through Retrieval-Augmented Generation,2025,ICSE 2025,https://doi.org/10.1109/icse55347.2025.00186,
+C04,4,Pan; Luo; Wang; Chen; Wang; Wu,Unifying Large Language Models and Knowledge Graphs: A Roadmap,2024,IEEE TKDE 36(7):3580-3599,https://doi.org/10.1109/TKDE.2024.3352100,
+C05,5,Huang et al.,A Survey on Hallucination in Large Language Models,2025,ACM TOIS 43(2),https://doi.org/10.1145/3703155,
+C06,6,Yao et al.,ReAct: Synergizing Reasoning and Acting in Language Models,2023,ICLR 2023,https://iclr.cc/virtual/2023/oral/12647,
+C07,7,Lewis et al.,Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,2020,NeurIPS 2020,https://papers.nips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html,
+C08,8,Kwon; Monnier; Barbau; Bernstein,Enriching standards-based digital thread by fusing as-designed and as-inspected data using knowledge graphs,2020,Advanced Engineering Informatics 46:101102,https://doi.org/10.1016/j.aei.2020.101102,
+C09,9,Singh; Willcox,Engineering Design with Digital Thread,2018,AIAA Journal 56(11):4515-4528,https://doi.org/10.2514/1.J057255,
+C10,10,Abdel-Aty; Negri,Conceptualizing the digital thread for smart manufacturing: a systematic literature review,2024,Journal of Intelligent Manufacturing 35:3629-3653,https://doi.org/10.1007/s10845-024-02407-1,
+C11,11,Taylan G. Topcu; Mohammed Husain; Max Ofsa; Paul Wach,Trust at Your Own Peril: ... Large Language Models to Generate Expert-Like Systems Engineering Artifacts and a Characterization of Failure Modes,2025,Systems Engineering 28(5),https://doi.org/10.1002/sys.21810,
+C12,12,Wu; Wang; Lu; Yan; Gong; Dong; Kiritsis,"Digital thread in engineering: Concept, state of art, and enabling framework",2025,Advanced Engineering Informatics 65:103258,https://doi.org/10.1016/j.aei.2025.103258,
+C13,13,Cibrián; Olivert-Iserte; Díez-Fenoy; Mendieta; Llorens; Álvarez-Rodríguez,Ensuring Semantic Consistency in SysML v2 Models Through Metamodel-Driven Validation,2025,IEEE Access 13:121444-121457,https://doi.org/10.1109/ACCESS.2025.3587786,
+C14,14,Tobias Hey; Dominik Fuchß; Jan Keim; Anne Koziolek,Requirements Traceability Link Recovery via Retrieval-Augmented Generation,2025,"REFSQ 2025, LNCS",https://doi.org/10.1007/978-3-031-88531-0_27,
+C15,15,Syed Juned Ali; Varun Naganathan; Dominik Bork,Establishing Traceability Between Natural Language Requirements and Software Artifacts by Combining RAG and LLMs,2024,"ER 2024, LNCS",https://doi.org/10.1007/978-3-031-75872-0_16,
+C16,16,Tomi Esho; Clarissa Hoyt; Jeremy Marshall; Jyotirmay Gadewadikar,Artificial Intelligence Enabled Systems Engineering Modeling With Retrieval Augmented Generation,2026,Systems Engineering 29(3),https://doi.org/10.1002/sys.70032,
+C17,17,Wang; Wang; Zhang; Ma; Shao; Chang,Automated Identification and Representation of System Requirements Based on LLMs and Knowledge Graphs,2025,Applied Sciences 15(7):3502,https://doi.org/10.3390/app15073502,Returned by the database search (R33)
+C18,18,Ludovic Apvrille; Bastien Sultan,System Architects Are not Alone Anymore: Automatic System Modeling with AI,2024,MODELSWARD 2024,https://doi.org/10.5220/0012320100003645,
+C19,19,Khushnood Adil Rafique; Sanan Shah; Šandor Dalecke; Christoph Grimm,Enhancing Model-Based Systems Engineering with Large Language Models,2025,INCOSE International Symposium 35(1),https://doi.org/10.1002/iis2.70067,
+C20,20,Yuan Wang; Ning Ge; Jiangxi Liu; Zhilong Cao; Zheping Chen; Chunming Hu,Generating SysML Behavior Models via Large Language Models: an Empirical Study,2025,Internetware 2025,https://doi.org/10.1145/3755881.3755926,
+C21,21,Armin Stein; Umut Volkan Kizgin; Niklas Waldmann; Bjarne Käberich; Souhaiel Ben Salem; Aaron Dlugosch; Ajay Kumar Thakur; Thomas Vietor,Prompt-Strategy-Driven SysML-v2 Artefact Generation Using Large Language Models for MBSE,2026,AI (MDPI) 7(8),https://doi.org/10.3390/ai7080274,
+C22,22,Dongming Jin; Zhi Jin; Linyu Li; Zheng Fang; Jia Li; Xiaohong Chen; Yixing Luo,A System Model Generation Benchmark from Natural Language Requirements,2025,arXiv preprint,https://arxiv.org/abs/2508.03215,
+C23,23,Edge et al.,From Local to Global: A GraphRAG Approach to Query-Focused Summarization,2024,Microsoft Research,https://arxiv.org/abs/2404.16130,
+C24,24,Zadenoori; Dąbrowski; Alhoshan; Zhao; Ferrari,Large Language Models for Requirements Engineering: A Systematic Literature Review,2025,arXiv preprint,https://arxiv.org/abs/2509.11446,
+C25,25,Ryan Longshore; Ryan Bell; Ray Madachy,Leveraging Generative AI to Modify and Query MBSE Models,2024,NPS Acquisition Research Symposium,https://dair.nps.edu/handle/123456789/5113,
+C26,26,Cibrián; Álvarez-Rodríguez; Mendieta; Llorens,Discovering traces between textual requirements and logical models in the functional design of Printed Circuit Boards,2022,IEEE ICPS 2022,https://doi.org/10.1109/ICPS51978.2022.9816910,
+C27,27,Grama Chethan,Semantic Graph Unification for Industrial Digital Threads,2026,arXiv preprint,https://arxiv.org/abs/2608.24918,
