@@ -87,6 +87,11 @@ plugins:
             Process: Proceso
             Team: Equipo
             Defense plan: Plan de la defensa
+extra:
+  # Status of the decision records (front matter "status:" of MADR), shown on hover in the menu.
+  status:
+    accepted: Accepted decision
+    proposed: Proposed decision, not yet accepted
 hooks:
   - scripts/sota_links_hook.py
 markdown_extensions:
