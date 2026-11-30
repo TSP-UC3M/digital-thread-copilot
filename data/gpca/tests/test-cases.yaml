@@ -1,0 +1,81 @@
+# GPCA case study test cases (plan step D4, ADR-0005 and ADR-0006; schema: test-cases.schema.json).
+# Written by the group from the requirements of D2 (data/gpca/requirements.yaml); the published
+# verification suite (S7 of data/gpca/PROVENANCE.md) is linked, not used. Values such as the maximum
+# flow tolerance or the lockout period are named, not numbered: no executable model exists (fallback of
+# trigger D, decision T1-FD), so the results are recorded in results/ and none is invented.
+schema_version: 1
+case_study: "gpca"
+untested_on_purpose: ["GPCA-R10", "GPCA-R12"]  # needed by step H4 (draft a test for an uncovered requirement)
+test_cases:
+  - id: "GPCA-T01"
+    title: "No flow in OFF mode"
+    verifies: ["GPCA-R01"]
+    given: "The pump is in OFF mode."
+    when: "The output flow is observed for one minute."
+    then: "The output flow rate is zero."
+  - id: "GPCA-T02"
+    title: "No flow in IDLE mode"
+    verifies: ["GPCA-R02"]
+    given: "The pump is in IDLE mode with a saved prescription."
+    when: "The output flow is observed for one minute."
+    then: "The output flow rate is zero."
+  - id: "GPCA-T03"
+    title: "Basal flow at the programmed rate"
+    verifies: ["GPCA-R03"]
+    given: "The pump is in BASAL mode."
+    when: "The output flow rate is measured during the basal infusion."
+    then: "The output flow rate deviates from the programmed basal flow rate by at most the maximum flow tolerance."
+  - id: "GPCA-T04"
+    title: "Basal flow at the limit of the tolerance"
+    verifies: ["GPCA-R06"]
+    given: "The pump is in BASAL mode and the mechanism delivers the programmed basal flow rate plus exactly the maximum flow tolerance."
+    when: "The output flow rate is measured during the basal infusion."
+    then: "No over-infusion alarm is raised and the pump stays in BASAL mode."
+  - id: "GPCA-T05"
+    title: "Patient bolus at the programmed rate"
+    verifies: ["GPCA-R04"]
+    given: "The pump is in PATIENT BOLUS mode."
+    when: "The output flow rate is measured during the patient bolus."
+    then: "The output flow rate deviates from the programmed patient bolus flow rate by at most the maximum flow tolerance."
+  - id: "GPCA-T06"
+    title: "Bolus request ignored during the lockout period"
+    verifies: ["GPCA-R05"]
+    given: "The pump is in BASAL mode and the most recent patient bolus ended less than the lockout period ago."
+    when: "The patient requests a bolus."
+    then: "The request is ignored and the pump stays in BASAL mode."
+  - id: "GPCA-T07"
+    title: "Bolus request granted after the lockout period"
+    verifies: ["GPCA-R04"]
+    given: "The pump is in BASAL mode and the most recent patient bolus ended more than the lockout period ago."
+    when: "The patient requests a bolus."
+    then: "The pump enters PATIENT BOLUS mode and delivers the programmed patient bolus flow rate within the maximum flow tolerance."
+  - id: "GPCA-T08"
+    title: "Over-infusion pauses the infusion"
+    verifies: ["GPCA-R06"]
+    given: "The pump is in BASAL mode."
+    when: "The output flow rate exceeds the programmed basal flow rate by more than the maximum flow tolerance."
+    then: "The pump enters PAUSED mode and a high-priority over-infusion alarm is active."
+  - id: "GPCA-T09"
+    title: "Under-infusion raises a notification and the infusion continues"
+    verifies: ["GPCA-R07"]
+    given: "The pump is in BASAL mode."
+    when: "The output flow rate is lower than the programmed basal flow rate by more than the maximum flow tolerance."
+    then: "A medium-priority under-infusion notification is active and the pump stays in BASAL mode."
+  - id: "GPCA-T10"
+    title: "Empty reservoir pauses the infusion"
+    verifies: ["GPCA-R08"]
+    given: "The pump is in BASAL mode."
+    when: "The volume of drug in the reservoir falls below the empty-reservoir threshold."
+    then: "The pump enters PAUSED mode and a high-priority empty-reservoir alarm is active."
+  - id: "GPCA-T11"
+    title: "Air in the line pauses the infusion"
+    verifies: ["GPCA-R09"]
+    given: "The pump is in BASAL mode."
+    when: "A single air bubble larger than the single-bubble limit passes through the delivery line."
+    then: "The pump enters PAUSED mode and a high-priority air-embolism alarm is active."
+  - id: "GPCA-T12"
+    title: "Prescription outside the drug limits is not saved"
+    verifies: ["GPCA-R11"]
+    given: "The pump is in IDLE mode and the clinician edits the prescription."
+    when: "The clinician initiates the infusion with a basal flow rate above the upper limit of the hospital drug database for the selected drug."
+    then: "The prescription is not saved, the values can be edited again and the pump stays in IDLE mode."
