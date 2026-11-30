@@ -1,6 +1,8 @@
 # Example graph of the GPCA case study, for the tests of the ontology (E1) and of the shapes (E2).
-# Test fixture written from the drafts of group 03 (D2 to D5, 2026-11-29): 12 requirements,
-# 18 model elements, 12 test cases and 12 results, with their links. The graph of the system is
+# Test fixture written from the drafts of group 03 (D2 to D5, 2026-11-29), links and test case
+# titles aligned on 2026-11-30 with data/gpca/model/gpca.sysml (D3) and
+# data/gpca/tests/test-cases.yaml (D4): 12 requirements, 18 model elements, 12 test cases and
+# 12 results, with 24 satisfies, 17 depends-on and 12 verifies links. The graph of the system is
 # produced by the ingestion (block G); its check against the shapes is step G3. The 12 results are skipped
 # in the JUnit XML of D4 and carry their reason as description (decision G3-SKIP).
 @prefix dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#> .
@@ -172,7 +174,7 @@ gpca:GPCA-ME18 a dtc:PortDefinition ;
 
 gpca:GPCA-T01 a dtc:TestCase ;
     dcterms:identifier "GPCA-T01" ;
-    dcterms:title "No flow in off mode" .
+    dcterms:title "No flow in OFF mode" .
 
 gpca:GPCA-T01-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T01-RES" ;
@@ -182,7 +184,7 @@ gpca:GPCA-T01-RES a dtc:TestResult ;
 
 gpca:GPCA-T02 a dtc:TestCase ;
     dcterms:identifier "GPCA-T02" ;
-    dcterms:title "No flow in idle mode" .
+    dcterms:title "No flow in IDLE mode" .
 
 gpca:GPCA-T02-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T02-RES" ;
@@ -192,7 +194,7 @@ gpca:GPCA-T02-RES a dtc:TestResult ;
 
 gpca:GPCA-T03 a dtc:TestCase ;
     dcterms:identifier "GPCA-T03" ;
-    dcterms:title "Basal flow at the prescribed rate" .
+    dcterms:title "Basal flow at the programmed rate" .
 
 gpca:GPCA-T03-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T03-RES" ;
@@ -212,7 +214,7 @@ gpca:GPCA-T04-RES a dtc:TestResult ;
 
 gpca:GPCA-T05 a dtc:TestCase ;
     dcterms:identifier "GPCA-T05" ;
-    dcterms:title "Patient bolus at the prescribed rate" .
+    dcterms:title "Patient bolus at the programmed rate" .
 
 gpca:GPCA-T05-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T05-RES" ;
@@ -222,7 +224,7 @@ gpca:GPCA-T05-RES a dtc:TestResult ;
 
 gpca:GPCA-T06 a dtc:TestCase ;
     dcterms:identifier "GPCA-T06" ;
-    dcterms:title "Patient bolus refused during the lockout period" .
+    dcterms:title "Bolus request ignored during the lockout period" .
 
 gpca:GPCA-T06-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T06-RES" ;
@@ -232,7 +234,7 @@ gpca:GPCA-T06-RES a dtc:TestResult ;
 
 gpca:GPCA-T07 a dtc:TestCase ;
     dcterms:identifier "GPCA-T07" ;
-    dcterms:title "Patient bolus granted after the lockout period" .
+    dcterms:title "Bolus request granted after the lockout period" .
 
 gpca:GPCA-T07-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T07-RES" ;
@@ -242,7 +244,7 @@ gpca:GPCA-T07-RES a dtc:TestResult ;
 
 gpca:GPCA-T08 a dtc:TestCase ;
     dcterms:identifier "GPCA-T08" ;
-    dcterms:title "Over-infusion stops the delivery" .
+    dcterms:title "Over-infusion pauses the infusion" .
 
 gpca:GPCA-T08-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T08-RES" ;
@@ -252,7 +254,7 @@ gpca:GPCA-T08-RES a dtc:TestResult ;
 
 gpca:GPCA-T09 a dtc:TestCase ;
     dcterms:identifier "GPCA-T09" ;
-    dcterms:title "Under-infusion raises a warning" .
+    dcterms:title "Under-infusion raises a notification and the infusion continues" .
 
 gpca:GPCA-T09-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T09-RES" ;
@@ -262,7 +264,7 @@ gpca:GPCA-T09-RES a dtc:TestResult ;
 
 gpca:GPCA-T10 a dtc:TestCase ;
     dcterms:identifier "GPCA-T10" ;
-    dcterms:title "Empty reservoir stops the delivery" .
+    dcterms:title "Empty reservoir pauses the infusion" .
 
 gpca:GPCA-T10-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T10-RES" ;
@@ -272,7 +274,7 @@ gpca:GPCA-T10-RES a dtc:TestResult ;
 
 gpca:GPCA-T11 a dtc:TestCase ;
     dcterms:identifier "GPCA-T11" ;
-    dcterms:title "Air in line stops the delivery" .
+    dcterms:title "Air in the line pauses the infusion" .
 
 gpca:GPCA-T11-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T11-RES" ;
@@ -282,7 +284,7 @@ gpca:GPCA-T11-RES a dtc:TestResult ;
 
 gpca:GPCA-T12 a dtc:TestCase ;
     dcterms:identifier "GPCA-T12" ;
-    dcterms:title "Prescription outside the drug limits is rejected" .
+    dcterms:title "Prescription outside the drug limits is not saved" .
 
 gpca:GPCA-T12-RES a dtc:TestResult ;
     dcterms:identifier "GPCA-T12-RES" ;
@@ -292,6 +294,8 @@ gpca:GPCA-T12-RES a dtc:TestResult ;
 
 gpca:GPCA-ME02 dtc:dependsOn gpca:GPCA-ME12 .
 gpca:GPCA-ME03 dtc:dependsOn gpca:GPCA-ME02 .
+gpca:GPCA-ME03 dtc:dependsOn gpca:GPCA-ME05 .
+gpca:GPCA-ME03 dtc:dependsOn gpca:GPCA-ME06 .
 gpca:GPCA-ME03 dtc:dependsOn gpca:GPCA-ME08 .
 gpca:GPCA-ME03 dtc:dependsOn gpca:GPCA-ME09 .
 gpca:GPCA-ME04 dtc:dependsOn gpca:GPCA-ME06 .
@@ -302,8 +306,7 @@ gpca:GPCA-ME05 dtc:dependsOn gpca:GPCA-ME11 .
 gpca:GPCA-ME06 dtc:dependsOn gpca:GPCA-ME07 .
 gpca:GPCA-ME06 dtc:dependsOn gpca:GPCA-ME12 .
 gpca:GPCA-ME14 dtc:dependsOn gpca:GPCA-ME05 .
-gpca:GPCA-R06 dtc:dependsOn gpca:GPCA-R03 .
-gpca:GPCA-R07 dtc:dependsOn gpca:GPCA-R03 .
+gpca:GPCA-R12 dtc:dependsOn gpca:GPCA-R06 .
 gpca:GPCA-R12 dtc:dependsOn gpca:GPCA-R08 .
 gpca:GPCA-R12 dtc:dependsOn gpca:GPCA-R09 .
 gpca:GPCA-ME02 dtc:satisfies gpca:GPCA-R01 .
@@ -325,6 +328,7 @@ gpca:GPCA-ME05 dtc:satisfies gpca:GPCA-R12 .
 gpca:GPCA-ME06 dtc:satisfies gpca:GPCA-R11 .
 gpca:GPCA-ME07 dtc:satisfies gpca:GPCA-R11 .
 gpca:GPCA-ME09 dtc:satisfies gpca:GPCA-R03 .
+gpca:GPCA-ME09 dtc:satisfies gpca:GPCA-R06 .
 gpca:GPCA-ME09 dtc:satisfies gpca:GPCA-R07 .
 gpca:GPCA-ME10 dtc:satisfies gpca:GPCA-R09 .
 gpca:GPCA-ME11 dtc:satisfies gpca:GPCA-R08 .
@@ -332,11 +336,10 @@ gpca:GPCA-ME14 dtc:satisfies gpca:GPCA-R12 .
 gpca:GPCA-T01 dtc:verifies gpca:GPCA-R01 .
 gpca:GPCA-T02 dtc:verifies gpca:GPCA-R02 .
 gpca:GPCA-T03 dtc:verifies gpca:GPCA-R03 .
-gpca:GPCA-T04 dtc:verifies gpca:GPCA-R03 .
+gpca:GPCA-T04 dtc:verifies gpca:GPCA-R06 .
 gpca:GPCA-T05 dtc:verifies gpca:GPCA-R04 .
 gpca:GPCA-T06 dtc:verifies gpca:GPCA-R05 .
 gpca:GPCA-T07 dtc:verifies gpca:GPCA-R04 .
-gpca:GPCA-T07 dtc:verifies gpca:GPCA-R05 .
 gpca:GPCA-T08 dtc:verifies gpca:GPCA-R06 .
 gpca:GPCA-T09 dtc:verifies gpca:GPCA-R07 .
 gpca:GPCA-T10 dtc:verifies gpca:GPCA-R08 .

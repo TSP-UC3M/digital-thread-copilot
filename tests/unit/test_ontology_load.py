@@ -60,7 +60,7 @@ def test_competency_question_returns_at_least_one_row(path):
     assert len(graph.query(path.read_text(encoding="utf-8"))) >= 1
 
 
-def test_example_graph_has_the_counts_of_the_case_study_drafts():
+def test_example_graph_has_the_counts_of_the_case_study():
     graph = parse(EXAMPLE)
 
     def count(kind: rdflib.URIRef) -> int:
@@ -68,5 +68,6 @@ def test_example_graph_has_the_counts_of_the_case_study_drafts():
 
     assert (count(DTC.Requirement), count(DTC.TestCase), count(DTC.TestResult)) == (12, 12, 12)
     assert count(DTC.PartDefinition) + count(DTC.PortDefinition) == 18
-    assert len(list(graph.triples((None, DTC.satisfies, None)))) == 23
-    assert len(list(graph.triples((None, DTC.verifies, None)))) == 13
+    assert len(list(graph.triples((None, DTC.satisfies, None)))) == 24
+    assert len(list(graph.triples((None, DTC.dependsOn, None)))) == 17
+    assert len(list(graph.triples((None, DTC.verifies, None)))) == 12
