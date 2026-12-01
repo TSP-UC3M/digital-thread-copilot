@@ -56,7 +56,9 @@ jobs:
 
   vcrm:
     # Verification matrix (plan step F7): every test is run once, the requirements it verifies are
-    # recorded, and the matrix is published in the run summary even when a test fails.
+    # recorded, and the matrix is published in the run summary even when a test fails. The job fails
+    # when a must requirement verified by test has no test or a test cites an unknown identifier;
+    # a skipped placeholder of tests/unit/planned/ counts as a test (decision PAR-2).
     name: Verification matrix (VCRM)
     runs-on: ubuntu-latest
     steps:
@@ -71,7 +73,7 @@ jobs:
         run: python -m pytest tests --req-evidence=reports/evidence.json --junitxml=reports/junit.xml
       - name: Generate the verification matrix
         if: always()
-        run: python scripts/vcrm.py --summary "$GITHUB_STEP_SUMMARY"
+        run: python scripts/vcrm.py --fail-on coverage --summary "$GITHUB_STEP_SUMMARY"
       - name: Keep the reports
         if: always()
         uses: actions/upload-artifact@v4
