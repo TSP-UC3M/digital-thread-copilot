@@ -218,7 +218,7 @@ Extensions outside the committed scope, built only if time allows: re-ingestion 
 
 ## Known limits
 
-- Only the subset of SysML v2 used by the case study is parsed.
+- Only the subset of SysML v2 used by the case study is parsed. The ingestion keeps part definitions, satisfy relationships and dependencies (fallback G, T1-FG): ports and requirement usages are not in the graph, and the parser sysmlpy 0.106.1 gives the short names of parts through its grammar tree only.
 - The graph lives in memory: nothing is claimed about large models.
 - The reference model that executes the tests is written by the team, not taken from the published artifacts.
 - The agent's own instructions come with the SDK and cannot be fully replaced; their effect is part of what the evaluation measures.
