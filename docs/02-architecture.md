@@ -93,7 +93,6 @@ flowchart LR
     subgraph core [Core]
         tools[core.tools<br/>search, trace, impact,<br/>coverage gaps, test execution,<br/>draft test case]
         repo_obj[core.graph<br/>repository, SPARQL]
-        runner[core.runner<br/>reference model of the pump]
     end
     subgraph adapters_out [Driven adapters]
         ingest[ingest<br/>read, map, validate, load]
@@ -107,7 +106,6 @@ flowchart LR
     agent --> llm
     commands --> tools
     tools --> repo_obj
-    tools --> runner
     ingest --> repo_obj
     export --> repo_obj
 ```
@@ -117,7 +115,6 @@ flowchart LR
 | `ingest` | Reads each artifact format and loads nodes and links into the graph; fails on malformed input or SHACL violation | Pipes and Filters, Adapter | [ADR-0004](adr/0004-sysml-v2-parsing.md), [ADR-0005](adr/0005-requirements-format.md) | G1 to G3 |
 | `core.graph` | Holds the digital thread; the only code that runs SPARQL | Repository | [ADR-0003](adr/0003-graph-store-rdflib.md) | E1, E2 |
 | `core.tools` | Deterministic functions with a declared JSON Schema; the only way for the agent to read or act | | [ADR-0002](adr/0002-agent-stack-github-copilot-sdk.md) | H1, H4 |
-| `core.runner` | Runs the case study test cases against the reference model and writes JUnit XML results | | [ADR-0006](adr/0006-test-execution-target.md) | D4 |
 | `copilot.agent` | Sends the question to the model with the tool schemas, runs the tool calls, returns a draft answer | ReAct | [ADR-0002](adr/0002-agent-stack-github-copilot-sdk.md) | H2, H6 |
 | `copilot.guardrail` | Blocks an answer whose identifiers are not in the tool results of the turn | Chain of Responsibility | [ADR-0016](adr/0016-guardrail-against-ungrounded-identifiers.md) (proposed) | H3 |
 | `copilot.commands` | Shows each write to the engineer, executes it after confirmation, logs it | Command | [ADR-0017](adr/0017-architectural-style-and-design-patterns.md) | H3, H4 |
@@ -169,7 +166,7 @@ The identifier `GPCA-R03` is an example from the draft of step D2.
 | Case study requirements | YAML, validated by JSON Schema (draft-07); export ReqIF 1.2 (OMG) | `data/gpca/requirements.yaml`, export `data/gpca/requirements.reqif` | [ADR-0005](adr/0005-requirements-format.md) |
 | System model | SysML v2 textual notation (OMG) | `data/gpca/model/gpca.sysml` | [ADR-0004](adr/0004-sysml-v2-parsing.md) |
 | Case study test cases | YAML (given, when, then), validated by JSON Schema | `data/gpca/tests/test-cases.yaml` | [ADR-0005](adr/0005-requirements-format.md), [ADR-0006](adr/0006-test-execution-target.md) |
-| Test results | JUnit XML | `reports/` (generated) | [ADR-0017](adr/0017-architectural-style-and-design-patterns.md) |
+| Test results | JUnit XML, recorded (decision D4-RES) | `data/gpca/tests/results/` | [ADR-0006](adr/0006-test-execution-target.md) |
 | Reference traces | CSV | `data/gpca/gold-links.csv` | |
 | Ontology | OWL 2, Turtle | `ontology/digital-thread.ttl` | [ADR-0003](adr/0003-graph-store-rdflib.md) |
 | Integrity rules | SHACL (W3C), Turtle | `shapes/digital-thread-shapes.ttl` | [ADR-0003](adr/0003-graph-store-rdflib.md) |
@@ -192,17 +189,17 @@ The identifier `GPCA-R03` is an example from the draft of step D2.
 
 Provisional matrix, to regenerate from `requirements/requirements.yaml` once step C1 is in the repository (step F7 generates the full traceability page).
 
-| Requirement | ingest | core.graph | core.tools | core.runner | copilot.agent | copilot.guardrail | copilot.commands | llm | ui | eval |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| FR-ING-01 to FR-ING-03, ingestion of the 3 artifact types | x | x | | | | | | | | |
-| FR-KG-01, FR-KG-02, graph and SHACL validation | x | x | | | | | | | | |
-| FR-TOOL-01 to FR-TOOL-05, deterministic tools | | x | x | x | | | | | | |
-| FR-AGT-01, FR-AGT-02, answers with cited identifiers | | | x | | x | | | x | | |
-| FR-GEN-01 and FR-GEN-04, draft test case validated before being proposed | | | x | | x | | x | | | |
-| FR-GRD-01 to FR-GRD-04 and NFR-SEC-02, grounded answers, confirmed and logged writes | | | | | x | x | x | | | |
-| FR-UI-01, web chat | | | | | | | | | x | |
-| FR-EVAL-01 and NFR-OPS-02, metrics computed automatically | | x | | | x | | | x | | x |
-| NFR-OPS-03, demonstration without credential | | | | | | | | x | | |
+| Requirement | ingest | core.graph | core.tools | copilot.agent | copilot.guardrail | copilot.commands | llm | ui | eval |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| FR-ING-01 to FR-ING-03, ingestion of the 3 artifact types | x | x | | | | | | | |
+| FR-KG-01, FR-KG-02, graph and SHACL validation | x | x | | | | | | | |
+| FR-TOOL-01 to FR-TOOL-05, deterministic tools | | x | x | | | | | | |
+| FR-AGT-01, FR-AGT-02, answers with cited identifiers | | | x | x | | | x | | |
+| FR-GEN-01 and FR-GEN-04, draft test case validated before being proposed | | | x | x | | x | | | |
+| FR-GRD-01 to FR-GRD-04 and NFR-SEC-02, grounded answers, confirmed and logged writes | | | | x | x | x | | | |
+| FR-UI-01, web chat | | | | | | | | x | |
+| FR-EVAL-01 and NFR-OPS-02, metrics computed automatically | | x | | x | | | x | | x |
+| NFR-OPS-03, demonstration without credential | | | | | | | x | | |
 
 Extensions outside the committed scope, built only if time allows: re-ingestion on every change (FR-ING-04), generation of SysML v2 snippets and traceability reports (FR-GEN-02, FR-GEN-03), view of the queried subgraph and of the end-to-end trace (FR-UI-02).
 
@@ -220,6 +217,6 @@ Extensions outside the committed scope, built only if time allows: re-ingestion 
 
 - Only the subset of SysML v2 used by the case study is parsed. The ingestion keeps part definitions, satisfy relationships and dependencies (fallback G, T1-FG): ports and requirement usages are not in the graph, and the parser sysmlpy 0.106.1 gives the short names of parts through its grammar tree only.
 - The graph lives in memory: nothing is claimed about large models.
-- The reference model that executes the tests is written by the team, not taken from the published artifacts.
+- No executable model of the pump (fallback of trigger D, decision D4-RES): the results of the case study test cases are recorded in JUnit XML as skipped, ingested as not-run with their reason (decision G3-SKIP), and returned as recorded by the test execution tool.
 - The agent's own instructions come with the SDK and cannot be fully replaced; their effect is part of what the evaluation measures.
 - Chainlit is community-maintained since May 2025; the version is pinned and the interface layer is kept thin so that it can be replaced ([ADR-0007](adr/0007-user-interface-chat-framework.md)).
