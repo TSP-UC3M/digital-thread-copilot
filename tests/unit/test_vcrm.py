@@ -181,3 +181,15 @@ def test_failed_validation_activity_is_reported_without_failing_the_job(run):
     )
     assert "| VAL-01 | n | Analysis (A) | c | Failed | I4 |" in text
     assert code == 0
+
+
+def test_gate_of_f7_fails_when_a_must_requirement_has_no_test(run, capsys):
+    # Gate of step F7 run in CI: a skipped placeholder counts as a test (decision PAR-2), a missing test does not.
+    baseline = {"requirements": [requirement("R-1"), requirement("R-2")]}
+    placeholder = {"t::p": {"requirements": ["R-1"], "outcome": "skipped"}}
+    both = placeholder | {"t::q": {"requirements": ["R-2"], "outcome": "skipped"}}
+    assert run(baseline, both, "--fail-on", "coverage")[0] == 0
+    code, text, _ = run(baseline, placeholder, "--fail-on", "coverage")
+    assert code == 1
+    assert "R-2: must requirement verified by test has no test" in capsys.readouterr().err
+    assert statuses(text)["R-1"] == "In progress"
