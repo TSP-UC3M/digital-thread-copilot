@@ -9,11 +9,6 @@ A placeholder never passes.
 import pytest
 
 
-@pytest.mark.req("FR-ING-02")
-def test_planned_sysml_model_ingestion():
-    pytest.skip("planned: step G2")
-
-
 @pytest.mark.req("FR-ING-03")
 def test_planned_test_cases_ingestion():
     pytest.skip("planned: step G3")

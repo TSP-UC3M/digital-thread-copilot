@@ -69,7 +69,7 @@ def test_every_must_requirement_verified_by_test_has_a_marked_test(baseline):
 
 def test_placeholders_are_skipped_tests_named_after_their_step():
     marked = traceability.marked_tests(ROOT / "tests")
-    assert "tests/unit/planned/test_planned_block_g.py::test_planned_sysml_model_ingestion" in marked["FR-ING-02"]
+    assert "tests/unit/planned/test_planned_block_g.py::test_planned_test_cases_ingestion" in marked["FR-ING-03"]
     for path in (ROOT / "tests" / "unit" / "planned").glob("test_planned_block_*.py"):
         text = path.read_text(encoding="utf-8")
         assert text.count('pytest.skip("planned: step ') == text.count("@pytest.mark.req(")
