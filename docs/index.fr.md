@@ -10,7 +10,7 @@ Si les questions de traçabilité, d'impact et de couverture sur un fil numériq
 
 Développer un copilote d'ingénierie fondé sur l'IA générative qui interroge un fil numérique représenté comme graphe de connaissances et agit dessus, pour que les questions de traçabilité et d'impact reçoivent des réponses rapides, exhaustives et fondées sur les artefacts du projet.
 
-Voir le [planteamiento](00-planteamiento.md) complet.
+Voir l'[énoncé du problème](00-planteamiento.md) complet.
 
 ## Équipe
 
