@@ -1,0 +1,157 @@
+# Reference questions of the evaluation (plan step I1, docs/evaluation-protocol.md).
+# Written by the members before any copilot answer; reference answers derived from
+# data/gpca/gold-links.csv with the rules below and checked by a member who is not the author.
+# Frozen by the tag eval-questions-v1: never changed after it (protocol, rule 3).
+# AI use declared in docs/ai-usage.md. Every text value is quoted (ADR-0005).
+schema_version: 1
+case_study: "gpca"
+reference_links: "data/gpca/gold-links.csv"
+rules:
+  - "A depends-on B: A is affected when B changes, transitively."
+  - "A changed model element affects the requirements satisfied by itself and by the elements that depend on it, then the requirements that depend on those."
+  - "Affected requirements affect the test cases that verify them."
+  - "A changed requirement affects the elements that satisfy it and those that satisfy the requirements that depend on it."
+  - "Acceptable identifiers are those a correct justification may cite (changed element, elements on the path, witnesses); they are never counted as errors."
+questions:
+  - id: "Q01"
+    kind: "traceability"
+    text: "List every test case that checks requirement GPCA-R01."
+    required: ["GPCA-T01"]
+    acceptable: []
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q02"
+    kind: "traceability"
+    text: "Which requirements does GPCA-ME02 satisfy?"
+    required: ["GPCA-R01", "GPCA-R02", "GPCA-R10"]
+    acceptable: []
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q03"
+    kind: "traceability"
+    text: "Which requirement does GPCA-T07 verify?"
+    required: ["GPCA-R04"]
+    acceptable: []
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q04"
+    kind: "traceability"
+    text: "Which model elements satisfy GPCA-R09?"
+    required: ["GPCA-ME05", "GPCA-ME10"]
+    acceptable: []
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q05"
+    kind: "traceability"
+    text: "Which requirements does GPCA-ME06 satisfy?"
+    required: ["GPCA-R11"]
+    acceptable: []
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q06"
+    kind: "traceability"
+    text: "Which test cases check requirement GPCA-R07?"
+    required: ["GPCA-T09"]
+    acceptable: []
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q07"
+    kind: "traceability"
+    text: "Which model elements satisfy GPCA-R11?"
+    required: ["GPCA-ME06", "GPCA-ME07"]
+    acceptable: []
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q08"
+    kind: "impact"
+    text: "Which model elements are affected, directly or indirectly, when GPCA-ME07 changes?"
+    required: ["GPCA-ME06", "GPCA-ME03", "GPCA-ME04"]
+    acceptable: ["GPCA-ME07"]
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q09"
+    kind: "impact"
+    text: "Which model elements must be reviewed, directly or indirectly, if GPCA-R09 changes?"
+    required: ["GPCA-ME05", "GPCA-ME10", "GPCA-ME14"]
+    acceptable: ["GPCA-R12", "GPCA-ME03"]
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q10"
+    kind: "impact"
+    text: "Which test cases must be re-run, directly or indirectly, if GPCA-ME13 changes?"
+    required: ["GPCA-T05", "GPCA-T06", "GPCA-T07"]
+    acceptable: ["GPCA-ME04", "GPCA-R04", "GPCA-R05"]
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q11"
+    kind: "impact"
+    text: "Which requirements depend, directly or indirectly, on GPCA-R08?"
+    required: ["GPCA-R12"]
+    acceptable: []
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q12"
+    kind: "impact"
+    text: "Which model elements are affected, directly or indirectly, if GPCA-ME12 changes?"
+    required: ["GPCA-ME02", "GPCA-ME06", "GPCA-ME03", "GPCA-ME04"]
+    acceptable: ["GPCA-ME12"]
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q13"
+    kind: "impact"
+    text: "Which test cases are impacted, directly or indirectly, if GPCA-ME02 changes?"
+    required: ["GPCA-T01", "GPCA-T02", "GPCA-T03", "GPCA-T04", "GPCA-T05", "GPCA-T07", "GPCA-T08"]
+    acceptable: ["GPCA-ME03", "GPCA-R01", "GPCA-R02", "GPCA-R03", "GPCA-R04", "GPCA-R06", "GPCA-R10", "GPCA-R12"]
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q14"
+    kind: "impact"
+    text: "Which requirements are impacted, directly or indirectly, if GPCA-ME02 changes?"
+    required: ["GPCA-R01", "GPCA-R02", "GPCA-R03", "GPCA-R04", "GPCA-R06", "GPCA-R10", "GPCA-R12"]
+    acceptable: ["GPCA-ME03"]
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q15"
+    kind: "coverage"
+    text: "Which requirements have no test?"
+    required: ["GPCA-R10", "GPCA-R12"]
+    acceptable: []
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q16"
+    kind: "coverage"
+    text: "Which requirements are verified by more than one test?"
+    required: ["GPCA-R04", "GPCA-R06"]
+    acceptable: ["GPCA-T04", "GPCA-T05", "GPCA-T07", "GPCA-T08"]
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q17"
+    kind: "coverage"
+    text: "Which requirements satisfied by GPCA-ME05 have no test?"
+    required: ["GPCA-R12"]
+    acceptable: []
+    author: "SC"
+    reworded_by: "FL"
+    reviewer: "EB"
+  - id: "Q18"
+    kind: "coverage"
+    text: "Which requirements satisfied by GPCA-ME03 are not verified by any test?"
+    required: ["GPCA-R10"]
+    acceptable: []
+    author: "SC"
+    reviewer: "FL"
+  - id: "Q19"
+    kind: "coverage"
+    text: "Which untested requirements depend on at least one other requirement?"
+    required: ["GPCA-R12"]
+    acceptable: ["GPCA-R06", "GPCA-R08", "GPCA-R09"]
+    author: "SC"
+    reworded_by: "FL"
+    reviewer: "EB"
+  - id: "Q20"
+    kind: "coverage"
+    text: "Which requirements are verified by exactly one test?"
+    required: ["GPCA-R01", "GPCA-R02", "GPCA-R03", "GPCA-R05", "GPCA-R07", "GPCA-R08", "GPCA-R09", "GPCA-R11"]
+    acceptable: ["GPCA-T01", "GPCA-T02", "GPCA-T03", "GPCA-T06", "GPCA-T09", "GPCA-T10", "GPCA-T11", "GPCA-T12"]
+    author: "SC"
+    reviewer: "FL"
