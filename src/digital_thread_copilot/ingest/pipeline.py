@@ -38,18 +38,27 @@ def read(sources: Iterable[Source]) -> rdflib.Graph:
     return staged
 
 
-def validate(graph: rdflib.Graph, shapes: rdflib.Graph) -> None:
-    """Filter 2: check `graph` against the SHACL `shapes`, without inference."""
-    conforms, _, report = pyshacl.validate(graph, shacl_graph=shapes, inference="none")
+def validate(graph: rdflib.Graph, shapes: rdflib.Graph, ontology: rdflib.Graph | None = None) -> None:
+    """Filter 2: check `graph` against the SHACL `shapes`, without inference.
+
+    With `ontology`, its `rdfs:subClassOf` axioms let a class target reach the subclasses (a part definition
+    is a model element), as the shapes of E2 expect; no triple is inferred.
+    """
+    conforms, _, report = pyshacl.validate(graph, shacl_graph=shapes, ont_graph=ontology, inference="none")
     if not conforms:
         raise IngestError(f"SHACL validation failed:\n{report}")
 
 
-def ingest(sources: Iterable[Source], repository: GraphRepository, shapes: rdflib.Graph | None = None) -> int:
+def ingest(
+    sources: Iterable[Source],
+    repository: GraphRepository,
+    shapes: rdflib.Graph | None = None,
+    ontology: rdflib.Graph | None = None,
+) -> int:
     """Read, validate and load `sources` into `repository`; return the number of new triples."""
     staged = read(sources)
     if shapes is not None:
         candidate = repository.snapshot()
         candidate += staged
-        validate(candidate, shapes)
+        validate(candidate, shapes, ontology)
     return repository.load(staged)
