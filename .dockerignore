@@ -1,0 +1,20 @@
+# Kept out of the build context: local environments, caches, build outputs and secrets.
+# The image is built from the files of the repository only, as from an archive of it.
+.git
+.venv
+venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+.import_linter_cache
+.coverage
+coverage.xml
+htmlcov
+*.egg-info
+site
+reports
+node_modules
+.env
+.vscode
+.idea

@@ -1,0 +1,18 @@
+# Single command of the evaluator (plan step F4, ADR-0011), from the root of the repository:
+#   docker compose up --build --wait
+# It builds the image (install, lint, all tests, documentation), starts the service and returns
+# once the health check passes. Stop with: docker compose down
+name: digital-thread-copilot
+services:
+  copilot:
+    build: .
+    image: digital-thread-copilot:local
+    ports:
+      - "8000:8000"
+    healthcheck:
+      # The slim image has no curl: the check uses the Python standard library.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/', timeout=5)"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+      start_period: 5s
