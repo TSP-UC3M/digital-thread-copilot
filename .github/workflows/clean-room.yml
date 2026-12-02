@@ -1,0 +1,84 @@
+name: clean-room
+# Evaluator's path on a clean runner (plan steps F4 and F5, ADR-0011, NFR-OPS-01): from an archive of
+# the repository, the single command builds the image (install, lint, all tests, documentation),
+# starts the service and waits for its health check. On a version tag, the tested image and the built
+# documentation are published as a GitHub Release. No secret is used: the release job uses the token
+# of the run only.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: clean-room-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  SOURCE: ${{ github.workspace }}/../clean/digital-thread-copilot
+jobs:
+  clean-room:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract an archive of the repository outside the checkout
+        # git archive takes the committed files only: no .git, no local environment, no cache.
+        run: |
+          git archive --format=tar.gz --prefix=digital-thread-copilot/ -o ../source.tar.gz HEAD
+          mkdir -p ../clean
+          tar -xzf ../source.tar.gz -C ../clean
+          ls -a "$SOURCE"
+      - name: Build, test, document, deploy and start with the single command
+        working-directory: ${{ env.SOURCE }}
+        run: docker compose up --build --wait --wait-timeout 120
+      - name: Check the health of the service from outside the container
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-connrefused -o /dev/null http://localhost:8000/
+      - name: Show the logs of the service
+        if: failure()
+        working-directory: ${{ env.SOURCE }}
+        run: docker compose logs
+      - name: Keep the image and the documentation for the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          mkdir -p ../dist
+          docker save digital-thread-copilot:local | gzip > "../dist/digital-thread-copilot-image-${GITHUB_REF_NAME}.tar.gz"
+          container=$(docker create digital-thread-copilot:local)
+          docker cp "$container:/app/site" ../site
+          docker rm "$container"
+          (cd .. && zip -qr "dist/digital-thread-copilot-docs-${GITHUB_REF_NAME}.zip" site)
+          mv ../dist dist
+          ls -l dist
+      - name: Stop the service
+        if: always()
+        working-directory: ${{ env.SOURCE }}
+        run: docker compose down
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: release-files
+          path: dist/
+          retention-days: 3
+  release:
+    # Only on a version tag, after the evaluator's path passed on the same commit.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: clean-room
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: dist
+      - name: Publish the GitHub Release
+        # A tag with a hyphen (for example v0.2.0-rc.1) gives a pre-release.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$GITHUB_REF_NAME" --generate-notes $prerelease
