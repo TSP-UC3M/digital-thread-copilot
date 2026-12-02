@@ -12,6 +12,7 @@ from rdflib.term import Node
 
 DTC = rdflib.Namespace("https://tsp-uc3m.github.io/digital-thread-copilot/ontology#")
 GPCA = rdflib.Namespace("https://tsp-uc3m.github.io/digital-thread-copilot/gpca/")
+OSLC_QM = rdflib.Namespace("http://open-services.net/ns/qm#")
 
 
 class GraphRepository:
@@ -19,7 +20,7 @@ class GraphRepository:
 
     def __init__(self) -> None:
         self._graph = rdflib.Graph()
-        for prefix, namespace in (("dtc", DTC), ("gpca", GPCA), ("dcterms", DCTERMS)):
+        for prefix, namespace in (("dtc", DTC), ("gpca", GPCA), ("dcterms", DCTERMS), ("oslc_qm", OSLC_QM)):
             self._graph.bind(prefix, namespace)
 
     def __len__(self) -> int:

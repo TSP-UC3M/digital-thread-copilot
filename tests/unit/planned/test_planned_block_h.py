@@ -10,31 +10,6 @@ A placeholder never passes.
 import pytest
 
 
-@pytest.mark.req("FR-TOOL-01")
-def test_planned_search_tool():
-    pytest.skip("planned: step H1")
-
-
-@pytest.mark.req("FR-TOOL-02")
-def test_planned_trace_tool():
-    pytest.skip("planned: step H1")
-
-
-@pytest.mark.req("FR-TOOL-03")
-def test_planned_impact_tool():
-    pytest.skip("planned: step H1")
-
-
-@pytest.mark.req("FR-TOOL-04")
-def test_planned_test_results_tool():
-    pytest.skip("planned: step H1")
-
-
-@pytest.mark.req("FR-TOOL-05")
-def test_planned_coverage_gaps_tool():
-    pytest.skip("planned: step H1")
-
-
 @pytest.mark.req("FR-AGT-02")
 def test_planned_answers_cite_identifiers():
     pytest.skip("planned: step H2")

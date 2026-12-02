@@ -18,9 +18,8 @@ import rdflib
 import yaml
 from rdflib.namespace import DCTERMS, RDF
 
-from digital_thread_copilot.core.graph import DTC, GPCA
+from digital_thread_copilot.core.graph import DTC, GPCA, OSLC_QM
 
-OSLC_QM = rdflib.Namespace("http://open-services.net/ns/qm#")
 SKIPPED_PREFIX = "Skipped in JUnit XML: "
 
 
