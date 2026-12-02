@@ -10,11 +10,6 @@ A placeholder never passes.
 import pytest
 
 
-@pytest.mark.req("FR-AGT-02")
-def test_planned_answers_cite_identifiers():
-    pytest.skip("planned: step H2")
-
-
 @pytest.mark.req("FR-GRD-01")
 def test_planned_guardrail_blocks_unknown_identifier():
     pytest.skip("planned: step H3")

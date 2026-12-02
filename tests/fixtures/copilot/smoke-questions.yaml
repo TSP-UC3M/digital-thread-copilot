@@ -1,0 +1,34 @@
+# Smoke questions of the copilot (plan step H2, done criterion: 5 questions answered in replay mode
+# with exactly the expected identifiers). Written for H2, not taken from the reference questions of
+# the evaluation (eval/questions.yaml, frozen by eval-questions-v1); S1 and S2 follow the two example
+# queries of the statement (PROYECTO_FINAL.pdf, p. 7) with artifacts that no reference question uses.
+# Expected identifiers derived from data/gpca/gold-links.csv by a script, with the rules of
+# eval/questions.yaml, and reviewed by the approver of the pull request. A required identifier must be
+# cited; an acceptable one may be cited (the subject of the question, an artifact on the path); any
+# other identifier fails the test.
+questions:
+  - id: "S1"
+    kind: "traceability"
+    text: "Component GPCA-ME09: which requirements is it responsible for?"
+    required: ["GPCA-R03", "GPCA-R06", "GPCA-R07"]
+    acceptable: ["GPCA-ME09"]
+  - id: "S2"
+    kind: "impact"
+    text: "If component GPCA-ME04 changes, which test cases are affected?"
+    required: ["GPCA-T05", "GPCA-T06", "GPCA-T07"]
+    acceptable: ["GPCA-ME04", "GPCA-R04", "GPCA-R05"]
+  - id: "S3"
+    kind: "traceability"
+    text: "Which test case verifies GPCA-R05, and what is its last recorded result?"
+    required: ["GPCA-T06"]
+    acceptable: ["GPCA-R05", "GPCA-T06-RES"]
+  - id: "S4"
+    kind: "impact"
+    text: "What does a change of requirement GPCA-R03 affect? List the model elements and the test cases."
+    required: ["GPCA-ME03", "GPCA-ME09", "GPCA-T03"]
+    acceptable: ["GPCA-R03"]
+  - id: "S5"
+    kind: "coverage"
+    text: "Is requirement GPCA-R12 verified by any test case?"
+    required: ["GPCA-R12"]
+    acceptable: ["GPCA-R06", "GPCA-R08", "GPCA-R09", "GPCA-ME05", "GPCA-ME14"]
