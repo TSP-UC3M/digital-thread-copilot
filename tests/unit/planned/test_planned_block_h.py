@@ -35,16 +35,6 @@ def test_planned_artifact_text_is_data():
     pytest.skip("planned: step H3")
 
 
-@pytest.mark.req("FR-GEN-01")
-def test_planned_draft_test_case_for_uncovered_requirement():
-    pytest.skip("planned: step H4")
-
-
-@pytest.mark.req("FR-GEN-04")
-def test_planned_invalid_draft_is_not_proposed():
-    pytest.skip("planned: step H4")
-
-
 @pytest.mark.req("NFR-OPS-03")
 def test_planned_demonstration_without_credential():
     pytest.skip("planned: step H7")

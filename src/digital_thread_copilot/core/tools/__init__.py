@@ -13,10 +13,10 @@ from typing import Any
 import jsonschema
 
 from digital_thread_copilot.core.graph import GraphRepository
-from digital_thread_copilot.core.tools import coverage_gaps, impact, search, test_results, trace
+from digital_thread_copilot.core.tools import coverage_gaps, draft_test_case, impact, search, test_results, trace
 from digital_thread_copilot.core.tools.artifacts import ToolError
 
-__all__ = ["TOOLS", "Tool", "ToolError", "call", "schemas"]
+__all__ = ["TOOLS", "Tool", "ToolError", "call", "generation_tools", "schemas"]
 
 
 @dataclass(frozen=True)
@@ -39,11 +39,27 @@ TOOLS: dict[str, Tool] = {
 }
 
 
-def call(repository: GraphRepository, name: str, arguments: Mapping[str, Any]) -> dict:
-    """Run the tool `name` with `arguments` (a JSON object); raise ToolError on a bad call."""
-    if name not in TOOLS:
-        raise ToolError(f"unknown tool {name!r}; tools: {', '.join(TOOLS)}")
-    tool = TOOLS[name]
+def generation_tools(test_cases_schema: Mapping[str, Any]) -> dict[str, Tool]:
+    """Tools that propose a new artifact (plan step H4), bound to the schema of the test case file.
+
+    Not in `TOOLS` yet: they reach the agent with the confirmed write of `copilot.commands` (plan step H3),
+    which also changes the tools the model sees and so needs new replay recordings.
+    """
+    module = draft_test_case
+    return {
+        module.NAME: Tool(
+            module.NAME, module.DESCRIPTION, module.INPUT_SCHEMA, module.OUTPUT_SCHEMA, module.bind(test_cases_schema)
+        )
+    }
+
+
+def call(
+    repository: GraphRepository, name: str, arguments: Mapping[str, Any], tools: Mapping[str, Tool] = TOOLS
+) -> dict:
+    """Run the tool `name` of `tools` with `arguments` (a JSON object); raise ToolError on a bad call."""
+    if name not in tools:
+        raise ToolError(f"unknown tool {name!r}; tools: {', '.join(tools)}")
+    tool = tools[name]
     if not isinstance(arguments, Mapping):
         raise ToolError(f"{name}: the arguments must be a JSON object, not {type(arguments).__name__}")
     try:
