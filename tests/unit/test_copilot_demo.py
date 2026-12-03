@@ -1,7 +1,7 @@
 """Unit tests of the demonstration scenario of the copilot (plan step H7).
 
 The answers are built by hand here; the run of the scenario on the recorded answers is the functional test
-tests/functional/test_copilot_demo.py.
+tests/functional/test_copilot_demo_without_credential.py.
 """
 
 import asyncio
