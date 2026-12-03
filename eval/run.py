@@ -1,0 +1,614 @@
+"""Evaluation harness: the frozen questions in configurations C, R1 and R2 (plan step I2, FR-EVAL-01).
+
+Sections 3, 4 and 9 of docs/evaluation-protocol.md. One command runs every question of eval/questions.yaml in
+the three configurations, 3 times each, in an order drawn at random with a recorded seed, each run in a new
+session of the model, and writes one run file in the format read by eval/analysis.py (`dtc-eval-runs/1`):
+
+    python eval/run.py --out eval/runs/measurement.json
+
+Identifiers written in the question are neutral in the metrics (eval/metrics.py).
+
+- C: the copilot behind the guardrail (plan step H3). Recall, precision and hallucination rate on the raw
+  answer of the agent (its first turn), precision and hallucination rate again on the answer given to the
+  user; the time runs to the answer given to the user, retry of the guardrail included.
+- R1: the same model with the question alone, no tool.
+- R2: the same model, no tool, the four files of the case study in the system message.
+
+The model comes from the settings of the copilot (`DTC_*`, see src/digital_thread_copilot/llm/__init__.py).
+Only a live model gives measurements; with any other model the file is marked fictitious. With a local Ollama
+server (`DTC_BASE_URL`), the harness reads the version of the server and the digests and context length of
+the model, and refuses to run when the context length is not `DTC_EXPECTED_CONTEXT` (default 24576), because
+through its OpenAI-compatible endpoint Ollama would truncate the prompt of R2 without any error, or when the API
+is not `responses` (`DTC_WIRE_API`), because the SDK passes the reasoning setting only through that API.
+
+The file is written after every complete run, in one replacement of the file, so a run cut in the middle is
+never stored: the same command run again skips the stored runs by their identifier (question, configuration,
+repetition) and runs the others, the interrupted one included. Only a failure of the infrastructure (connection,
+timeout, error of the Ollama server or of the SDK) is run again, once, and listed in `deviations`; a second
+failure stops the command, which can then be resumed. A wrong or empty answer of the model is never run again:
+it is a measured failure. Any other error stops the command at once. Each turn of the model waits at most
+1200 s (`TIMEOUT`), recorded in the file.
+
+Each run also stores what section 9 of the protocol asks for the audit (answers, cited identifiers, turns and
+tool calls, date, token usage reported by the SDK); eval/analysis.py ignores these fields.
+"""
+
+import argparse
+import asyncio
+import importlib.util
+import json
+import os
+import random
+import subprocess
+import sys
+import time
+import urllib.request
+from collections.abc import Callable, Mapping, Sequence
+from datetime import UTC, datetime
+from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
+from typing import Any
+
+import rdflib
+import yaml
+
+from digital_thread_copilot.copilot.agent import (
+    LLM_ONLY,
+    LLM_ONLY_SYSTEM_MESSAGE,
+    NO_SUPPORTING_ARTIFACT,
+    Agent,
+    cited_identifiers,
+)
+from digital_thread_copilot.copilot.guardrail import Guardrail
+from digital_thread_copilot.copilot.ports import Answer, Invoke, Model, ToolSpec
+from digital_thread_copilot.core.graph import GraphRepository
+from digital_thread_copilot.core.tools.artifacts import identifiers
+from digital_thread_copilot.ingest.model import ModelAdapter
+from digital_thread_copilot.ingest.pipeline import Source, ingest
+from digital_thread_copilot.ingest.requirements import RequirementsAdapter
+from digital_thread_copilot.ingest.test_cases import JUnitResultsAdapter, TestCasesAdapter
+from digital_thread_copilot.llm import model_from_environment
+from digital_thread_copilot.llm.live import LiveModel
+
+ROOT = Path(__file__).resolve().parents[1]
+GPCA = ROOT / "data" / "gpca"
+QUESTIONS = ROOT / "eval" / "questions.yaml"
+MODELFILE = ROOT / "eval" / "Modelfile"
+FORMAT = "dtc-eval-runs/1"
+CONFIGURATIONS = ("C", "R1", "R2")
+REPETITIONS = 3
+FREEZE_TAG = "eval-questions-v1"
+EXPECTED_CONTEXT = 24576
+TIMEOUT = 1200.0
+"""Seconds that one turn of the model may take (one `send_and_wait` of the SDK), fixed for every run."""
+ARTIFACTS = (
+    "data/gpca/requirements.yaml",
+    "data/gpca/model/gpca.sysml",
+    "data/gpca/tests/test-cases.yaml",
+    "data/gpca/tests/results/results-2026-11-29.xml",
+)
+"""The text of all artifacts of the case study, given to configuration R2 (protocol, section 3)."""
+
+R2_SYSTEM_MESSAGE = (
+    "You are an engineering assistant for a digital thread made of requirements, model elements and test "
+    "cases. You have no tool: answer only from the artifacts given below, never from memory. Cite identifiers "
+    "exactly as they are written in the artifacts, for example GPCA-R01, GPCA-ME01 or GPCA-T01. If the artifacts "
+    f"do not support an answer, reply exactly: {NO_SUPPORTING_ARTIFACT} Do not modify files and do not run "
+    "commands."
+)
+"""The system message of R1 (`LLM_ONLY_SYSTEM_MESSAGE`) with the artifacts in place of "no access to them"."""
+
+WIRE_API = "responses"
+"""API of the provider used by the SDK for the measured runs (setting `DTC_WIRE_API`).
+
+Through the API `completions`, the SDK does not pass the reasoning setting to Ollama and Qwen3 reasons at every
+call; through `responses`, `DTC_REASONING_EFFORT=none` reaches the model (check runs of 2026-12-03, decision of
+Ferdinand Lacroix). The harness refuses another value for a live model served by Ollama.
+"""
+
+
+class HarnessError(RuntimeError):
+    """The harness cannot run: wrong setup, inconsistent file to resume, or a run failed twice."""
+
+
+def infrastructure_failure(error: BaseException) -> bool:
+    """True for a failure of the infrastructure, never for an answer of the model (which raises nothing).
+
+    Connection and timeout errors; errors of the SDK process and of its JSON-RPC link; a session error of the SDK,
+    which carries the HTTP errors of the provider; a session closed or aborted before the answer.
+    """
+    if isinstance(error, (TimeoutError, OSError)):
+        return True
+    if type(error).__name__ in ("JsonRpcError", "ProcessExitedError"):
+        return True
+    if isinstance(error, RuntimeError) and str(error).startswith("Session "):
+        return True
+    return type(error) is Exception and str(error).startswith("Session error:")
+
+
+def _module(name: str):
+    """A sibling script of eval/ (the folder is not a package)."""
+    spec = importlib.util.spec_from_file_location(f"eval_{name}", ROOT / "eval" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+metrics = _module("metrics")
+
+
+# Case study
+
+
+def r2_system_message(root: Path = ROOT) -> str:
+    """System message of R2: instructions, then each artifact file with its path."""
+    parts = [R2_SYSTEM_MESSAGE, "", "Artifacts of the digital thread:"]
+    for path in ARTIFACTS:
+        text = (root / path).read_text(encoding="utf-8").replace("\r\n", "\n").rstrip("\n")
+        parts += ["", f"File {path}:", "```", text, "```"]
+    return "\n".join(parts)
+
+
+def build_repository(root: Path = ROOT) -> GraphRepository:
+    """The graph of the case study, built as the copilot builds it."""
+    gpca = root / "data" / "gpca"
+    repository = GraphRepository()
+    sources = [
+        Source(RequirementsAdapter(gpca / "requirements.schema.json"), gpca / "requirements.yaml"),
+        Source(ModelAdapter(), gpca / "model" / "gpca.sysml"),
+        Source(TestCasesAdapter(gpca / "tests" / "test-cases.schema.json"), gpca / "tests" / "test-cases.yaml"),
+        Source(JUnitResultsAdapter(), gpca / "tests" / "results" / "results-2026-11-29.xml"),
+    ]
+    shapes = rdflib.Graph().parse(root / "shapes" / "digital-thread-shapes.ttl", format="turtle")
+    ontology = rdflib.Graph().parse(root / "ontology" / "digital-thread.ttl", format="turtle")
+    ingest(sources, repository, shapes, ontology)
+    return repository
+
+
+# Model
+
+
+class MeteredModel:
+    """A live model that also keeps the token usage and the reasoning text reported by the SDK for each call.
+
+    Same session as `LiveModel.run` (same options, from `LiveModel.session_options`), with one listener of the
+    session events. Information only: the analysis does not read these values.
+    """
+
+    def __init__(self, live: LiveModel, client_factory: Callable[[], Any] | None = None) -> None:
+        if client_factory is None:
+            from copilot import CopilotClient
+
+            client_factory = CopilotClient
+        self._live = live
+        self._client_factory = client_factory
+        self.name = live.name
+        self.calls: list[dict] = []
+        self.reasoning_chars = 0
+
+    def reset(self) -> None:
+        self.calls = []
+        self.reasoning_chars = 0
+
+    def observe(self, event: Any) -> None:
+        kind = getattr(event, "type", None)
+        kind = getattr(kind, "value", kind)
+        data = getattr(event, "data", None)
+        if kind == "assistant.usage":
+            self.calls.append(
+                {field: getattr(data, field, None) for field in ("input_tokens", "output_tokens", "reasoning_tokens")}
+            )
+        elif kind == "assistant.reasoning":
+            self.reasoning_chars += len(getattr(data, "content", "") or "")
+
+    async def run(self, question: str, system: str, tools: Sequence[ToolSpec], invoke: Invoke) -> str:
+        options = self._live.session_options(system, tools, invoke)
+        async with self._client_factory() as client, await client.create_session(**options) as session:
+            unsubscribe = session.on(self.observe)
+            try:
+                event = await session.send_and_wait(question, timeout=self._live.timeout)
+            finally:
+                unsubscribe()
+        return "" if event is None else str(getattr(event.data, "content", "") or "")
+
+
+Fetch = Callable[[str, Mapping[str, Any] | None], Mapping[str, Any]]
+
+
+def http_json(url: str, body: Mapping[str, Any] | None = None) -> Mapping[str, Any]:
+    """GET (no body) or POST a JSON request to the local Ollama server."""
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    request = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def _server(base_url: str) -> str:
+    server = base_url.rstrip("/")
+    return server[: -len("/v1")] if server.endswith("/v1") else server
+
+
+def _tag(name: str) -> str:
+    return name if ":" in name else f"{name}:latest"
+
+
+def base_model(modelfile: Path = MODELFILE) -> str:
+    """The model named by the FROM line of eval/Modelfile."""
+    for line in modelfile.read_text(encoding="utf-8").splitlines():
+        if line.upper().startswith("FROM "):
+            return line.split(maxsplit=1)[1].strip()
+    raise HarnessError(f"{modelfile} has no FROM line")
+
+
+def ollama_setup(base_url: str, model: str, expected_context: int, fetch: Fetch = http_json) -> dict[str, Any]:
+    """Server version, digests, context length and parameters of the model; HarnessError on another context."""
+    server = _server(base_url)
+    try:
+        server_version = fetch(f"{server}/api/version", None).get("version", "unknown")
+        shown = fetch(f"{server}/api/show", {"model": model})
+        tags = fetch(f"{server}/api/tags", None).get("models", [])
+    except OSError as error:
+        raise HarnessError(f"the Ollama server at {server} does not answer: {error}") from error
+    parameters = dict(
+        line.split(maxsplit=1) for line in str(shown.get("parameters", "")).splitlines() if len(line.split()) > 1
+    )
+    context = int(parameters.get("num_ctx", "0").strip() or 0)
+    if context != expected_context:
+        raise HarnessError(
+            f"{model} has a context length of {context or 'the server default'}, not {expected_context}: create it "
+            "with `ollama create qwen3-8b-ctx24k -f eval/Modelfile` (docs/evaluation-protocol.md, section 3)"
+        )
+    digests = {_tag(entry.get("name", "")): str(entry.get("digest", ""))[:12] for entry in tags}
+    base = base_model()
+    digest = digests.get(_tag(model), "unknown")
+    return {
+        "model_version": f"{digest} ({base} {digests.get(_tag(base), 'not installed')} with num_ctx {context})",
+        "provider": f"Ollama {server_version}, OpenAI-compatible endpoint {base_url}",
+        "context_length": context,
+        "model_parameters": " ".join(" ".join(line.split()) for line in str(shown.get("parameters", "")).splitlines()),
+    }
+
+
+def loaded_context(base_url: str, model: str, fetch: Fetch = http_json) -> int | None:
+    """Context length of the model as loaded by the server (`ollama ps`), or None if it is not loaded."""
+    for entry in fetch(f"{_server(base_url)}/api/ps", None).get("models", []):
+        if _tag(entry.get("name", "")) == _tag(model):
+            return entry.get("context_length")
+    return None
+
+
+# Setup
+
+
+def _git(*arguments: str) -> str | None:
+    try:
+        result = subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, text=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return result.stdout
+
+
+def commit() -> str:
+    """Commit of the code, marked when the working tree has uncommitted changes."""
+    head = (_git("rev-parse", "HEAD") or "unknown").strip()
+    changes = _git("status", "--porcelain", "--untracked-files=no")
+    return f"{head} (uncommitted changes)" if changes else head
+
+
+def frozen_questions() -> bool:
+    """True when eval/questions.yaml is the file of the freeze tag."""
+    tagged = _git("show", f"{FREEZE_TAG}:eval/questions.yaml")
+    current = QUESTIONS.read_text(encoding="utf-8")
+    return tagged is not None and tagged.replace("\r\n", "\n") == current.replace("\r\n", "\n")
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def setup(model: Model, live: bool, env: Mapping[str, str], fetch: Fetch) -> dict[str, Any]:
+    """Setup fields of the run file (protocol, sections 3 and 9)."""
+    try:
+        sdk = f"github-copilot-sdk {version('github-copilot-sdk')}"
+    except PackageNotFoundError:
+        sdk = "not installed"
+    timeout = env.get("DTC_TIMEOUT")
+    if timeout is not None and timeout.strip() not in (str(int(TIMEOUT)), str(TIMEOUT)):
+        raise HarnessError(
+            f"DTC_TIMEOUT is {timeout}: the timeout of a turn is fixed at {TIMEOUT:g} s (protocol, section 9)"
+        )
+    if not live:
+        fictitious = "none (fictitious)"
+        return {
+            "fictitious": True,
+            "model": model.name,
+            "model_version": fictitious,
+            "provider": fictitious,
+            "reasoning": fictitious,
+            "context_length": None,
+            "sdk_version": sdk,
+            "commit": commit(),
+            "freeze_tag": fictitious,
+            "timeout_seconds": TIMEOUT,
+            "wire_api": fictitious,
+        }
+    if not frozen_questions():
+        raise HarnessError(f"eval/questions.yaml differs from the tag {FREEZE_TAG}: the questions are frozen")
+    fields: dict[str, Any] = {
+        "model_version": "not pinned by the provider",
+        "provider": "GitHub Copilot login of the machine",
+        "context_length": None,
+    }
+    wire_api = env.get("DTC_WIRE_API", "completions")
+    if env.get("DTC_BASE_URL"):
+        if wire_api != WIRE_API:
+            raise HarnessError(
+                f"DTC_WIRE_API is {wire_api}: set it to {WIRE_API}, the only API through which the SDK passes the "
+                "reasoning setting to Ollama (docs/evaluation-protocol.md, section 3)"
+            )
+        expected = int(env.get("DTC_EXPECTED_CONTEXT", EXPECTED_CONTEXT))
+        fields = ollama_setup(env["DTC_BASE_URL"], model.name, expected, fetch)
+    return {
+        "fictitious": False,
+        "model": model.name,
+        **fields,
+        "reasoning": env.get("DTC_REASONING_EFFORT") or "provider default",
+        "sdk_version": sdk,
+        "commit": commit(),
+        "freeze_tag": FREEZE_TAG,
+        "timeout_seconds": TIMEOUT,
+        "wire_api": wire_api,
+    }
+
+
+# Runs
+
+
+def plan(question_ids: Sequence[str], configurations: Sequence[str], repetitions: int, seed: int) -> list[tuple]:
+    """Every (question, configuration, repetition), in an order drawn with `seed` (protocol, section 3)."""
+    items = [(q, c, r) for q in question_ids for c in configurations for r in range(1, repetitions + 1)]
+    random.Random(seed).shuffle(items)
+    return items
+
+
+def _turn(answer: Answer) -> dict[str, Any]:
+    return {
+        "text": answer.text,
+        "cited": list(answer.cited),
+        "tool_calls": [
+            {"name": c.name, "arguments": c.arguments, "result": c.result, "error": c.error} for c in answer.tool_calls
+        ],
+    }
+
+
+async def run_one(
+    question: Mapping[str, Any],
+    configuration: str,
+    *,
+    repository: GraphRepository,
+    model: Model,
+    graph: frozenset[str],
+    r2_message: str,
+) -> dict[str, Any]:
+    """One run in a new session: the answer, its metrics and what the audit needs."""
+    if isinstance(model, MeteredModel):
+        model.reset()
+    start = time.perf_counter()
+    if configuration == "C":
+        result = await Guardrail(Agent(repository, model).answer).answer(question["text"])
+        raw, turns = result.raw, result.turns
+        guarded_text, guarded_cited = result.text, result.cited
+        rejections = [rejection.reason for rejection in result.rejections]
+    else:
+        system = r2_message if configuration == "R2" else LLM_ONLY_SYSTEM_MESSAGE
+        raw = await Agent(repository, model, system_message=system, configuration=LLM_ONLY).answer(question["text"])
+        turns, guarded_text, guarded_cited, rejections = (raw,), None, None, []
+    seconds = time.perf_counter() - start
+    required, acceptable = question["required"], question.get("acceptable", [])
+    neutral = cited_identifiers(question["text"])
+    raw_scores = metrics.score(raw.cited, required, acceptable, graph, neutral)
+    guarded = None if guarded_cited is None else metrics.score(guarded_cited, required, acceptable, graph, neutral)
+    record: dict[str, Any] = {
+        "recall": raw_scores.recall,
+        "precision_raw": raw_scores.precision,
+        "precision_guarded": None if guarded is None else guarded.precision,
+        "cited_raw": raw_scores.cited,
+        "hallucinated_raw": raw_scores.hallucinated,
+        "cited_guarded": None if guarded is None else guarded.cited,
+        "hallucinated_guarded": None if guarded is None else guarded.hallucinated,
+        "seconds": round(seconds, 3),
+        "date": _now(),
+        "answer_raw": raw.text,
+        "answer_guarded": guarded_text,
+        "cited_ids_raw": list(raw.cited),
+        "cited_ids_guarded": None if guarded_cited is None else list(guarded_cited),
+        "neutral_ids": [identifier for identifier in neutral if identifier not in required],
+        "guardrail_rejections": rejections,
+        "turns": [_turn(turn) for turn in turns],
+    }
+    if isinstance(model, MeteredModel):
+        visible = sum(len(turn.text) for turn in turns)
+        record["usage"] = {
+            "calls": model.calls,
+            "input_tokens_max": max((c["input_tokens"] or 0 for c in model.calls), default=None),
+            "output_tokens": sum(c["output_tokens"] or 0 for c in model.calls),
+            "reasoning_chars": model.reasoning_chars,
+            "visible_chars": visible,
+        }
+    return record
+
+
+def _load_questions(selected: Sequence[str] | None) -> list[dict]:
+    questions = yaml.safe_load(QUESTIONS.read_text(encoding="utf-8"))["questions"]
+    if selected:
+        unknown = sorted(set(selected) - {q["id"] for q in questions})
+        if unknown:
+            raise HarnessError(f"unknown question {', '.join(unknown)}")
+        questions = [q for q in questions if q["id"] in selected]
+    return questions
+
+
+def _save(document: Mapping[str, Any], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(document, indent=1, ensure_ascii=False, default=str) + "\n", encoding="utf-8")
+    os.replace(temporary, path)
+
+
+SAME_ON_RESUME = (
+    "fictitious",
+    "purpose",
+    "model",
+    "model_version",
+    "reasoning",
+    "context_length",
+    "timeout_seconds",
+    "wire_api",
+    "selection",
+)
+
+
+def _open(path: Path, header: dict[str, Any], seed: int | None) -> dict[str, Any]:
+    if not path.exists():
+        drawn = seed if seed is not None else random.SystemRandom().randrange(2**31)
+        return {
+            "format": FORMAT,
+            **header,
+            "order_seed": drawn,
+            "started": _now(),
+            "finished": None,
+            "excluded": [],
+            "deviations": [],
+            "secondary": {"measured": False, "participants": 0},
+            "runs": [],
+        }
+    document = json.loads(path.read_text(encoding="utf-8"))
+    changed = [key for key in SAME_ON_RESUME if document.get(key) != header.get(key)]
+    if seed is not None and seed != document.get("order_seed"):
+        changed.append("order_seed")
+    if document.get("format") != FORMAT or changed:
+        raise HarnessError(f"{path} was started with another setup ({', '.join(changed) or 'format'}): use a new file")
+    keys = [(r["question"], r["configuration"], r["repetition"]) for r in document["runs"]]
+    if len(keys) != len(set(keys)):
+        raise HarnessError(f"{path} stores a run twice: check the file before resuming")
+    return document
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    model: Model | None = None,
+    environ: Mapping[str, str] | None = None,
+    fetch: Fetch = http_json,
+    client_factory: Callable[[], Any] | None = None,
+) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--out", type=Path, required=True, help="run file to write or resume")
+    parser.add_argument("--questions", nargs="+", help="question identifiers (default: all 20)")
+    parser.add_argument("--configurations", nargs="+", choices=CONFIGURATIONS, default=list(CONFIGURATIONS))
+    parser.add_argument("--repetitions", type=int, default=REPETITIONS)
+    parser.add_argument("--seed", type=int, help="seed of the order of the runs (default: drawn and recorded)")
+    parser.add_argument(
+        "--purpose", choices=("measurement", "check"), default="measurement", help="check: a run of the harness"
+    )
+    args = parser.parse_args(argv)
+    env = os.environ if environ is None else environ
+    try:
+        questions = _load_questions(args.questions)
+        if model is None:
+            model = model_from_environment(env)
+        live = isinstance(model, LiveModel)
+        if live:
+            model.timeout = TIMEOUT
+            model = MeteredModel(model, client_factory)
+        header = setup(model, live, env, fetch)
+        header["purpose"] = args.purpose
+        header["selection"] = {
+            "questions": [q["id"] for q in questions],
+            "configurations": list(args.configurations),
+            "repetitions": args.repetitions,
+        }
+        document = _open(args.out, header, args.seed)
+    except HarnessError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    by_id = {q["id"]: q for q in questions}
+    repository = build_repository()
+    graph = frozenset(identifiers(repository).values())
+    r2_message = r2_system_message()
+    done = {(r["question"], r["configuration"], r["repetition"]) for r in document["runs"]}
+    order = plan(list(by_id), args.configurations, args.repetitions, document["order_seed"])
+    for index, (question_id, configuration, repetition) in enumerate(order, start=1):
+        if (question_id, configuration, repetition) in done:
+            continue
+        for attempt in (1, 2):
+            try:
+                record = asyncio.run(
+                    run_one(
+                        by_id[question_id],
+                        configuration,
+                        repository=repository,
+                        model=model,
+                        graph=graph,
+                        r2_message=r2_message,
+                    )
+                )
+                break
+            except Exception as error:
+                where = f"{question_id} {configuration} repetition {repetition}"
+                if not infrastructure_failure(error):
+                    _save(document, args.out)
+                    print(f"error: {where}: {type(error).__name__}: {error} (not run again)", file=sys.stderr)
+                    return 4
+                if attempt == 2:
+                    _save(document, args.out)
+                    print(f"error: {where} failed twice ({error}); run the same command to resume", file=sys.stderr)
+                    return 3
+                document["deviations"].append(f"{where}: run again after {type(error).__name__}: {error}")
+        record = {"question": question_id, "configuration": configuration, "repetition": repetition, **record}
+        record["attempts"] = attempt
+        document["runs"].append(record)
+        if live and env.get("DTC_BASE_URL") and "context_length_loaded" not in document:
+            document["context_length_loaded"] = loaded_context(env["DTC_BASE_URL"], model.name, fetch)
+            if document["context_length_loaded"] != document["context_length"]:
+                _save(document, args.out)
+                print(
+                    f"error: the server loaded the model with a context of {document['context_length_loaded']}, "
+                    f"not {document['context_length']} (ollama ps)",
+                    file=sys.stderr,
+                )
+                return 2
+        document["finished"] = _now()
+        _save(document, args.out)
+        print(
+            f"[{index}/{len(order)}] {question_id} {configuration} {repetition}: recall {record['recall']:.2f}, "
+            f"precision {record['precision_raw']:.2f}, {record['seconds']:.0f} s"
+        )
+    _report(document, len(r2_message))
+    return 0
+
+
+def _report(document: Mapping[str, Any], r2_chars: int) -> None:
+    """Information printed at the end, per configuration: smallest prompt and output tokens per visible character.
+
+    A prompt of R2 much smaller than its system message means a truncation; many output tokens for a short
+    visible answer mean hidden reasoning. Neither value is read by the analysis.
+    """
+    for configuration in CONFIGURATIONS:
+        usages = [r["usage"] for r in document["runs"] if r["configuration"] == configuration and "usage" in r]
+        if not usages:
+            continue
+        prompts = [u["input_tokens_max"] for u in usages if u["input_tokens_max"]]
+        output = sum(u["output_tokens"] for u in usages)
+        visible = sum(u["visible_chars"] for u in usages)
+        reasoning = sum(u["reasoning_chars"] for u in usages)
+        print(
+            f"{configuration}: {len(usages)} runs, smallest prompt {min(prompts, default='not reported')} tokens, "
+            f"{output} output tokens for {visible} visible characters, {reasoning} characters of reasoning"
+        )
+        if configuration == "R2" and prompts and min(prompts) < r2_chars // 5:
+            print("warning: the prompt of R2 looks truncated; check the log of the Ollama server", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

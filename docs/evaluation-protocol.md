@@ -38,7 +38,7 @@ All three use the same model, version, provider, reasoning setting and SDK versi
 | R1: question only | Question | None | Lower bound, reported |
 | R2: artifacts in context | Question and the text of all artifacts of the case study | None | Reference of the primary criterion |
 
-- Model: To decide (decision record ADR-0015). The page names the model, its version or digest, the provider and the reasoning setting before the freeze. Reasoning is off unless decided otherwise.
+- Model: `qwen3-8b-ctx24k`, created from `eval/Modelfile`: `qwen3:8b` (digest `500a1f067a9f`) with a context length of 24576 tokens (digest `ce6b07d5de53`), served by Ollama on the computer of Ferdinand Lacroix through its OpenAI-compatible endpoint (`http://localhost:11434/v1`) and the API `responses` of the SDK (`DTC_WIRE_API=responses`), reasoning effort `none`, GitHub Copilot SDK 1.0.34 (decision record ADR-0015, decisions of Ferdinand Lacroix, 2026-12-03). The same context length holds for C, R1 and R2, so no prompt is truncated. The API is `responses` because, through the API `completions`, the SDK does not pass the reasoning setting to Ollama: Qwen3 then reasons at every call (check runs of the harness, 2026-12-03: 900 to 1,900 characters of reasoning per run with `none`; Ollama called directly honours `none`; the switch `/no_think` of Qwen3, in the question or in the system message, does not turn it off). Through `responses`, the check runs show no reasoning. Deviation from the recordings of plan step H2, which used the API `completions` with reasoning active; the demonstration replays them and is never measured. The version of Ollama and the context length of the loaded model are recorded in every run file. An optional replication with a model of the GitHub Copilot plan of a member is reported apart and does not decide the hypothesis.
 - Repetitions: each question is run 3 times in each configuration, in separate sessions: 20 x 3 x 3 = 180 runs.
 - The SDK exposes no temperature or seed. Run-to-run variability is therefore measured by the repetitions and reported; it is not controlled.
 - Every measurement comes from a live run. Replayed responses are used for tests and demonstration only and are never measured.
@@ -53,10 +53,12 @@ For one run, let C be the set of identifiers cited in the answer, Q the required
 | Recall | \|C ∩ Q\| / \|Q\| | Every question has at least one required identifier |
 | Precision | \|C ∩ (Q ∪ A)\| / \|C\| | 0 when C is empty and Q is not |
 | Hallucination rate | \|C \ G\| / \|C\|, share of cited identifiers that do not exist | 0 when C is empty; reported per run and pooled over all cited identifiers |
-| Time | Seconds from the question to the complete answer | Reported, no threshold in the primary criterion |
+| Time | Seconds from the question to the complete answer given to the user | For C, the retry of the guardrail is included; reported, no threshold in the primary criterion |
 
 - Identifiers are extracted from the answer by a fixed pattern defined with the identifier scheme of the case study; the extraction is unit tested on hand-written examples.
 - Precision and hallucination rate are computed twice for the copilot: on the raw answer of the agent, and on the answer returned to the user after the guardrail. Otherwise the metric would measure the guardrail and not the approach. An answer replaced by the fixed reply "no supporting artifact" has an empty C.
+- An identifier written in the text of the question is neutral: unless it is a required identifier, it is removed from C before every metric, so it counts neither as an error nor as a correct identifier. Reason: a correct answer repeats the subject of the question, which is not an acceptable identifier of most questions (decision of Ferdinand Lacroix, 2026-12-03, before any measured run).
+- Sensitivity analysis, planned before any measured run: precision is computed again with a test result `GPCA-Tnn-RES` counted as acceptable when its test case `GPCA-Tnn` is required or acceptable for the question (a witness of the answer). It is applied to the three configurations and reported next to the primary criterion; it never replaces it, and the thresholds are read with the rule above. Reason: the tools of the copilot return the result of a test case with it, and the check run of C on Q01 cited GPCA-T01-RES (decision of Ferdinand Lacroix, 2026-12-04). Computed in plan step I4 from the cited identifiers stored for every run.
 - Per question and configuration, each metric is the mean of the 3 repetitions. This gives 20 values per configuration; the question is the unit of analysis.
 
 ## 5. Primary criterion
@@ -107,17 +109,20 @@ Classified after Wohlin et al. (conclusion, internal, construct, external).
 | Conclusion | Answers vary from run to run and generation settings cannot be fixed | 3 repetitions per question; variability reported |
 | Internal | Questions and reference answers are written by the team that builds the copilot | Frozen before any run; reviewed by a non-author; derived from the reference links by script where possible |
 | Internal | The tools may be tuned on the evaluation questions | Smoke questions used in development are separate from the 20 evaluation questions |
+| Internal | Wording of one question (Q09) proposed by an AI assistant and accepted by the author; English of the others corrected by the assistant: possible bias towards sentence patterns of an LLM | Every question designed and validated by the members |
 | Internal | Provider drift during the runs | Random order of the runs with a recorded seed; dates recorded |
 | Construct | Citing the right identifiers is not the same as a useful answer | Stated as a limit; the manual baseline gives a second, indicative view |
 | Construct | The guardrail changes precision and the hallucination rate | Thresholds read on the raw answer; values after the guardrail reported |
 | Construct | The small case study fits entirely in the context of R2, so the difference with the copilot may be small | Stated; the scaling argument belongs to the discussion, not to the criterion |
 | External | One small case study, written in part by the team (model, reference model for the tests) | Stated; no claim beyond this case |
-| External | One model and one provider | A replication with another model is reported if the team runs it; otherwise stated as a limit |
+| External | One model and one provider: a small local model, whose tool calling is weaker than that of large hosted models | A missed threshold is discussed as a possible limit of the model; a replication with another model is reported apart if the team runs it; otherwise stated as a limit |
 | External | 3 participants in the manual baseline | Indicative only |
 
 ## 9. Data and reproducibility
 
-- Every run is stored under `eval/` with: question identifier, configuration, repetition, raw answer, answer after the guardrail, tool calls, tokens, duration, model and version, SDK version, date and commit of the code.
+- Every run is stored under `eval/` with: question identifier, configuration, repetition, raw answer, answer after the guardrail, tool calls, tokens, duration, model and version, SDK version, date and commit of the code. One command runs them and writes the run file read by the analysis: `python eval/run.py --out eval/runs/measurement.json` (plan step I2); run again, it resumes.
+- Each turn of the model waits at most 1200 s; this timeout is fixed and recorded in the run file (the check runs of the harness took up to 535 s for R2 on the computer of the runs).
+- Only a failure of the infrastructure (connection, timeout, error of the Ollama server or of the SDK) is run again, once, and listed as a deviation; a second failure stops the command, which is then resumed. A wrong or empty answer of the model is never run again: it is a measured failure. The file is written after each complete run only, so a resume skips the stored runs by their identifier (question, configuration, repetition) and runs again a run that was interrupted (decision of Ferdinand Lacroix, 2026-12-03).
 - One command recomputes every table of the results page from these files; a unit test checks each metric on a hand-computed example.
 - The freeze of this protocol, of the data and of the questions is a tag; the results page cites the tag and lists every deviation.
 
