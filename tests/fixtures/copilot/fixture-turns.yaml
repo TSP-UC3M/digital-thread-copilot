@@ -1,0 +1,23 @@
+# FIXTURE, written by hand for the unit tests of copilot.agent (plan step H2).
+# These turns are NOT recordings of a model: recordings of real model answers live in
+# tests/fixtures/replay/ only (ADR-0010). Each turn lists the tool calls a scripted fake model
+# makes, then the answer text it returns.
+turns:
+  - id: "fixture-trace"
+    question: "Fixture: which test cases verify GPCA-R04?"
+    tool_calls:
+      - name: "trace"
+        arguments: {id: "GPCA-R04"}
+    answer: "GPCA-R04 is verified by GPCA-T05 and GPCA-T07 (GPCA-T05 cited twice: GPCA-T05)."
+  - id: "fixture-bad-call"
+    question: "Fixture: a call with an unknown identifier, then a correct call."
+    tool_calls:
+      - name: "trace"
+        arguments: {id: "GPCA-R99"}
+      - name: "search"
+        arguments: {query: "occlusion"}
+    answer: "No supporting artifact found."
+  - id: "fixture-empty"
+    question: "Fixture: the model returns an empty answer."
+    tool_calls: []
+    answer: "   "
