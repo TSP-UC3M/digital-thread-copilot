@@ -10,21 +10,6 @@ A placeholder never passes.
 import pytest
 
 
-@pytest.mark.req("FR-GRD-01")
-def test_planned_guardrail_blocks_unknown_identifier():
-    pytest.skip("planned: step H3")
-
-
-@pytest.mark.req("FR-GRD-02")
-def test_planned_write_needs_confirmation():
-    pytest.skip("planned: step H3")
-
-
-@pytest.mark.req("FR-GRD-03")
-def test_planned_no_supporting_artifact_reply():
-    pytest.skip("planned: step H3")
-
-
 @pytest.mark.req("FR-GRD-04")
 def test_planned_write_is_logged():
     pytest.skip("planned: step H3")
