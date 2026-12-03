@@ -1,0 +1,218 @@
+{
+ "format": "dtc-eval-runs/1",
+ "fictitious": false,
+ "model": "qwen3-8b-ctx24k",
+ "model_version": "ce6b07d5de53 (qwen3:8b 500a1f067a9f with num_ctx 24576)",
+ "provider": "Ollama 0.40.18, OpenAI-compatible endpoint http://localhost:11434/v1",
+ "context_length": 24576,
+ "model_parameters": "top_p 0.95 num_ctx 24576 repeat_penalty 1 stop \"<|im_start|>\" stop \"<|im_end|>\" temperature 0.6 top_k 20",
+ "reasoning": "none",
+ "sdk_version": "github-copilot-sdk 1.0.34",
+ "commit": "db3093be6972febbd815f57da0d2f16c2ec2640e",
+ "freeze_tag": "eval-questions-v1",
+ "timeout_seconds": 1200.0,
+ "wire_api": "responses",
+ "purpose": "check",
+ "selection": {
+  "questions": [
+   "Q01"
+  ],
+  "configurations": [
+   "C",
+   "R1",
+   "R2"
+  ],
+  "repetitions": 1
+ },
+ "order_seed": 1800611211,
+ "started": "2026-12-03T23:29:26+00:00",
+ "finished": "2026-12-03T23:36:42+00:00",
+ "excluded": [],
+ "deviations": [],
+ "secondary": {
+  "measured": false,
+  "participants": 0
+ },
+ "runs": [
+  {
+   "question": "Q01",
+   "configuration": "R1",
+   "repetition": 1,
+   "recall": 0.0,
+   "precision_raw": 0.0,
+   "precision_guarded": null,
+   "cited_raw": 0,
+   "hallucinated_raw": 0,
+   "cited_guarded": null,
+   "hallucinated_guarded": null,
+   "seconds": 16.256,
+   "date": "2026-12-03T23:29:55+00:00",
+   "answer_raw": "No supporting artifact found.",
+   "answer_guarded": null,
+   "cited_ids_raw": [],
+   "cited_ids_guarded": null,
+   "neutral_ids": [
+    "GPCA-R01"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "No supporting artifact found.",
+     "cited": [],
+     "tool_calls": []
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "input_tokens": 162,
+      "output_tokens": 6,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 162,
+    "output_tokens": 6,
+    "reasoning_chars": 0,
+    "visible_chars": 29
+   },
+   "attempts": 1
+  },
+  {
+   "question": "Q01",
+   "configuration": "R2",
+   "repetition": 1,
+   "recall": 1.0,
+   "precision_raw": 1.0,
+   "precision_guarded": null,
+   "cited_raw": 1,
+   "hallucinated_raw": 0,
+   "cited_guarded": null,
+   "hallucinated_guarded": null,
+   "seconds": 349.583,
+   "date": "2026-12-03T23:35:47+00:00",
+   "answer_raw": "The test case that checks requirement GPCA-R01 is:\n\n- **GPCA-T01**: \"No flow in OFF mode\" verifies GPCA-R01.",
+   "answer_guarded": null,
+   "cited_ids_raw": [
+    "GPCA-R01",
+    "GPCA-T01"
+   ],
+   "cited_ids_guarded": null,
+   "neutral_ids": [
+    "GPCA-R01"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The test case that checks requirement GPCA-R01 is:\n\n- **GPCA-T01**: \"No flow in OFF mode\" verifies GPCA-R01.",
+     "cited": [
+      "GPCA-R01",
+      "GPCA-T01"
+     ],
+     "tool_calls": []
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "input_tokens": 7541,
+      "output_tokens": 36,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 7541,
+    "output_tokens": 36,
+    "reasoning_chars": 0,
+    "visible_chars": 108
+   },
+   "attempts": 1
+  },
+  {
+   "question": "Q01",
+   "configuration": "C",
+   "repetition": 1,
+   "recall": 1.0,
+   "precision_raw": 0.5,
+   "precision_guarded": 0.5,
+   "cited_raw": 2,
+   "hallucinated_raw": 0,
+   "cited_guarded": 2,
+   "hallucinated_guarded": 0,
+   "seconds": 55.462,
+   "date": "2026-12-03T23:36:42+00:00",
+   "answer_raw": "The test case that checks requirement GPCA-R01 is:\n\n- **Test Case ID:** GPCA-T01\n- **Title:** No flow in OFF mode\n- **Result ID:** GPCA-T01-RES\n- **Status:** not-run\n- **Reason:** Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)",
+   "answer_guarded": "The test case that checks requirement GPCA-R01 is:\n\n- **Test Case ID:** GPCA-T01\n- **Title:** No flow in OFF mode\n- **Result ID:** GPCA-T01-RES\n- **Status:** not-run\n- **Reason:** Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)",
+   "cited_ids_raw": [
+    "GPCA-R01",
+    "GPCA-T01",
+    "GPCA-T01-RES"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-R01",
+    "GPCA-T01",
+    "GPCA-T01-RES"
+   ],
+   "neutral_ids": [
+    "GPCA-R01"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The test case that checks requirement GPCA-R01 is:\n\n- **Test Case ID:** GPCA-T01\n- **Title:** No flow in OFF mode\n- **Result ID:** GPCA-T01-RES\n- **Status:** not-run\n- **Reason:** Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)",
+     "cited": [
+      "GPCA-R01",
+      "GPCA-T01",
+      "GPCA-T01-RES"
+     ],
+     "tool_calls": [
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-R01"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-R01",
+         "kind": "requirement"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T01",
+          "title": "No flow in OFF mode",
+          "verifies": [
+           "GPCA-R01"
+          ],
+          "result": "GPCA-T01-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "input_tokens": 856,
+      "output_tokens": 24,
+      "reasoning_tokens": 0
+     },
+     {
+      "input_tokens": 1006,
+      "output_tokens": 88,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1006,
+    "output_tokens": 112,
+    "reasoning_chars": 0,
+    "visible_chars": 282
+   },
+   "attempts": 1
+  }
+ ],
+ "context_length_loaded": 24576
+}
