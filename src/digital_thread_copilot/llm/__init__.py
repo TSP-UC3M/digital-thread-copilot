@@ -15,6 +15,10 @@ The provider is chosen by environment settings only:
 | `DTC_REPLAY_DIR` | folder of the recorded turns in replay mode | `tests/fixtures/replay` |
 
 Without `DTC_BASE_URL`, the live model uses the GitHub Copilot login of the machine.
+
+The setting `DTC_CONFIGURATION` (`copilot` or `llm-only`, default `copilot`) is read by
+`copilot.agent.configuration_from_environment`, not here: it changes the tools and the system message given
+to the model, never the model or its parameters (plan step H6).
 """
 
 import os
