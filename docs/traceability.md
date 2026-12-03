@@ -51,7 +51,7 @@ Last test results: not run in this version of the page; the published site shows
 | NFR-PERF-01 | OE5 | Should | analysis | - | - | - | Pending |
 | NFR-OPS-01 | OE4 | Must | test | - | - | `tests/unit/test_ui_clean_room.py::test_clean_room_configuration`<br>`tests/unit/test_ui_clean_room.py::test_clean_room_release_configuration` | Not run here |
 | NFR-OPS-02 | OE5 | Must | inspection | [ADR-0010](adr/0010-llm-access-and-replay-mode.md) | core.graph, copilot.agent, llm, eval | - | Pending |
-| NFR-OPS-03 | OE4 | Must | test | [ADR-0010](adr/0010-llm-access-and-replay-mode.md), [ADR-0017](adr/0017-architectural-style-and-design-patterns.md) | llm | `tests/unit/planned/test_planned_block_h.py::test_planned_demonstration_without_credential` | Not run here |
+| NFR-OPS-03 | OE4 | Must | test | [ADR-0010](adr/0010-llm-access-and-replay-mode.md), [ADR-0017](adr/0017-architectural-style-and-design-patterns.md) | llm | `tests/functional/test_copilot_demo.py::test_the_demonstration_scenario_passes_without_any_credential` | Not run here |
 | NFR-SEC-01 | OE4 | Must | inspection | [ADR-0013](adr/0013-code-quality-tools.md) | - | - | Pending |
 | NFR-SEC-02 | OE4 | Must | test | [ADR-0016](adr/0016-guardrail-against-ungrounded-identifiers.md) | copilot.agent, copilot.guardrail, copilot.commands | `tests/unit/planned/test_planned_block_h.py::test_planned_artifact_text_is_data` | Not run here |
 
