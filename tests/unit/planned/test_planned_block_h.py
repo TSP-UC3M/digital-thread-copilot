@@ -20,11 +20,6 @@ def test_planned_artifact_text_is_data():
     pytest.skip("planned: step H3")
 
 
-@pytest.mark.req("NFR-OPS-03")
-def test_planned_demonstration_without_credential():
-    pytest.skip("planned: step H7")
-
-
 @pytest.mark.req("FR-UI-01")
 def test_planned_web_chat_answers_with_identifier():
     pytest.skip("planned: step H8")
