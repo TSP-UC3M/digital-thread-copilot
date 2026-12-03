@@ -21,6 +21,7 @@ import rdflib
 import yaml
 
 from digital_thread_copilot.copilot.agent import NO_SUPPORTING_ARTIFACT, SYSTEM_MESSAGE, Agent
+from digital_thread_copilot.copilot.guardrail import Guardrail
 from digital_thread_copilot.core.graph import GraphRepository
 from digital_thread_copilot.ingest.model import ModelAdapter
 from digital_thread_copilot.ingest.pipeline import Source, ingest
@@ -81,3 +82,12 @@ def test_answer_cites_exactly_the_expected_identifiers(agent, question):
     assert cited <= set(question["required"]) | set(question["acceptable"]), "unexpected identifiers"
     evidence = json.dumps([call.result for call in answer.tool_calls if call.result is not None])
     assert all(identifier in evidence for identifier in cited), "an identifier is not in the tool results"
+
+
+@pytest.mark.skipif(RECORD, reason="the recordings are being written")
+@pytest.mark.parametrize("question", QUESTIONS, ids=[question["id"] for question in QUESTIONS])
+def test_the_guardrail_accepts_each_recorded_answer_at_the_first_turn(agent, question):
+    result = asyncio.run(Guardrail(agent.answer).answer(question["text"]))
+    assert result.rejections == ()
+    assert len(result.turns) == 1
+    assert result.text == result.raw.text

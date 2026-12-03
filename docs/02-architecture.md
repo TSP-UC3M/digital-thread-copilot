@@ -116,7 +116,7 @@ flowchart LR
 | `core.graph` | Holds the digital thread; the only code that runs SPARQL | Repository | [ADR-0003](adr/0003-graph-store-rdflib.md) | E1, E2 |
 | `core.tools` | Deterministic functions with a declared JSON Schema; the only way for the agent to read or act | | [ADR-0002](adr/0002-agent-stack-github-copilot-sdk.md) | H1, H4 |
 | `copilot.agent` | Sends the question to the model with the tool schemas, runs the tool calls, returns a draft answer | ReAct | [ADR-0002](adr/0002-agent-stack-github-copilot-sdk.md) | H2, H6 |
-| `copilot.guardrail` | Blocks an answer whose identifiers are not in the tool results of the turn | Chain of Responsibility | [ADR-0016](adr/0016-guardrail-against-ungrounded-identifiers.md) (proposed) | H3 |
+| `copilot.guardrail` | Blocks an answer whose identifiers are not in the tool results of the turn | Chain of Responsibility | [ADR-0016](adr/0016-guardrail-against-ungrounded-identifiers.md) | H3 |
 | `copilot.commands` | Shows each write to the engineer, executes it after confirmation, logs it | Command | [ADR-0017](adr/0017-architectural-style-and-design-patterns.md) | H3, H4 |
 | `llm` | Live provider or replay of recorded responses, chosen by environment settings | Strategy | [ADR-0010](adr/0010-llm-access-and-replay-mode.md) | H7 |
 | `ui` | Chat: question in, steps of the agent and grounded answer out; no logic | Adapter | [ADR-0007](adr/0007-user-interface-chat-framework.md) | H8 |
@@ -151,7 +151,7 @@ sequenceDiagram
     alt every cited identifier is in the tool results
         R-->>UI: answer
     else an identifier is not supported
-        R-->>UI: "no supporting artifact" (after one retry, if the team adopts it)
+        R-->>UI: "no supporting artifact" (after one retry)
     end
     UI-->>E: answer with identifiers
 ```

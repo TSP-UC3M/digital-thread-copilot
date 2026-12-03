@@ -1,6 +1,6 @@
 ---
-status: proposed
-date: 2026-11-16
+status: accepted
+date: 2026-12-03
 decision-makers: Ferdinand Lacroix
 consulted: Séléné Colle Conte, Elio Bonnenfant
 ---
@@ -26,15 +26,21 @@ In the spike, an available tool was not always called (1 case in 3 with reasonin
 
 ## Decision Outcome
 
-No option is chosen yet: the team decides before step H3; the assistant's recommendation is (b) combined with (d); owner of the step: Séléné Colle Conte.
+Chosen option: (b) combined with (d) (decision H3-G, Ferdinand Lacroix, 2026-12-02). An answer is accepted only if every identifier it cites appears in the results of the tools called in the same turn; otherwise the agent is asked once more, with an instruction that names the rejected identifiers, and if that answer is rejected too the fixed reply "No supporting artifact found." is returned. An answer must also cite at least one identifier or be the fixed reply (FR-AGT-02), so an out-of-scope question ends with the fixed reply (FR-GRD-03). (a) alone is not kept because it lets an invented identifier through next to a real tool call; (c) is excluded because the local endpoint has no `tool_choice`.
+
+The checks are a chain of validators (Chain of Responsibility, [ADR-0017](0017-architectural-style-and-design-patterns.md)) in `copilot.guardrail`: an answer cites an identifier, then every cited identifier is in the successful tool results of its turn. An identifier returned by a tool exists in the graph, so the chain also enforces FR-GRD-01. The write confirmation is not in this chain: it is the Command pattern of `copilot.commands`.
 
 ### Consequences
 
-To complete when the decision is taken.
+- Good, because an identifier that no tool returned in the turn never reaches the user, whatever the model provider.
+- Good, because the raw answer of every turn is kept, so the evaluation reads precision and hallucination rate before the guardrail and reports them after it.
+- Bad, because a rejected answer costs one more model call; a question with no supporting artifact always costs two.
+- Bad, because an identifier the user wrote in the question and the model repeats is rejected when no tool returned it in the turn.
+- The guardrail applies to the copilot only: the reference configurations of the evaluation have no tool, so their answers are measured raw.
 
 ### Confirmation
 
-The 5 tests of step H3 pass, including: an answer citing a non-existent identifier is blocked, and a question without supporting artifact gets the fixed reply. The status becomes "accepted" in the pull request that records the team's choice.
+Under trigger H (decision H3-T), 3 of the 5 tests of step H3 are written: an answer citing a non-existent identifier is blocked (FR-GRD-01), without confirmation the repository is unchanged (FR-GRD-02), and an out-of-scope question gets the fixed reply (FR-GRD-03). FR-GRD-04 and NFR-SEC-02 stay as placeholders (In progress in the verification matrix). The functional smoke test checks that the 5 recorded answers of step H2 pass the guardrail at the first turn.
 
 ## Pros and Cons of the Options
 
@@ -60,5 +66,5 @@ The 5 tests of step H3 pass, including: an answer citing a non-existent identifi
 
 ## More Information
 
-- Decision identifier in the project plan: H3-G. Submitted to the team on 2026-11-16.
+- Decision identifier in the project plan: H3-G. Submitted to the team on 2026-11-16; decided on 2026-12-02; status set to accepted in the pull request of step H3.
 - Requirements concerned: FR-GRD-01 to FR-GRD-04, NFR-SEC-02. Identifiers are those of the project requirements v3 of Practica 1; they are rebaselined in step C1.
