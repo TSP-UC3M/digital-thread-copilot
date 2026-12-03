@@ -6,14 +6,21 @@ files. Pure Python: no dependency beyond PyYAML, so that the numbers can be rege
 Input: one JSON file of runs (format `dtc-eval-runs/1`), one record per run with the metrics of that run as
 computed by the evaluation command (step I2, FR-EVAL-01):
 
-    {"format": "dtc-eval-runs/1", "fictitious": false, "model": "...", "freeze_tag": "...",
+    {"format": "dtc-eval-runs/1", "fictitious": false,
+     "model": "...", "model_version": "...", "provider": "...", "reasoning": "...", "sdk_version": "...",
+     "commit": "...", "freeze_tag": "...", "order_seed": 1, "started": "...", "finished": "...",
+     "excluded": [{"question": "Q09", "reason": "..."}], "deviations": ["..."],
      "secondary": {"measured": false, "participants": 0},
      "runs": [{"question": "Q01", "configuration": "C", "repetition": 1,
                "recall": 1.0, "precision_raw": 1.0, "precision_guarded": 1.0,
                "cited_raw": 2, "hallucinated_raw": 0, "cited_guarded": 2, "hallucinated_guarded": 0,
                "seconds": 12.3}, ...]}
 
-`precision_guarded`, `cited_guarded` and `hallucinated_guarded` are null outside configuration C.
+`precision_guarded`, `cited_guarded` and `hallucinated_guarded` are null outside configuration C. The setup
+fields from `model_version` to `finished` are required unless `fictitious` is true (protocol, sections 3 and 9).
+`excluded` lists the questions found wrong after the freeze (protocol, section 2, rule 3): their runs are
+dropped from every configuration. `excluded` and `deviations` are optional and listed on the page.
+Other fields (raw answers, tool calls, tokens) may be present and are ignored.
 
 Usage:
     python eval/analysis.py RUNS.json [--out docs/05-evaluation.md] [--check]
@@ -45,6 +52,22 @@ HALLUCINATION_THRESHOLD = 0.05
 BOOTSTRAP_RESAMPLES = 10_000
 BOOTSTRAP_SEED = 20261208
 EPSILON = 1e-12
+SETUP_FIELDS = (
+    "model",
+    "model_version",
+    "provider",
+    "reasoning",
+    "sdk_version",
+    "commit",
+    "freeze_tag",
+    "order_seed",
+    "started",
+    "finished",
+)
+GUARDED_FIELDS = ("precision_guarded", "cited_guarded", "hallucinated_guarded")
+PROPORTION_FIELDS = ("recall", "precision_raw", "precision_guarded")
+COUNT_FIELDS = ("cited_raw", "hallucinated_raw", "cited_guarded", "hallucinated_guarded")
+RUN_FIELDS = ("question", "configuration", "repetition", *PROPORTION_FIELDS, *COUNT_FIELDS, "seconds")
 
 THREATS = (
     (
@@ -67,6 +90,17 @@ THREATS = (
         "Internal",
         "Questions and reference answers are written by the team that builds the copilot.",
         "Frozen by a tag before any run; reviewed by a non-author; derived from the reference links by script.",
+    ),
+    (
+        "Internal",
+        "Wording of one question (Q09) proposed by an AI assistant and accepted by its author; English of the "
+        "others corrected by the assistant: possible bias towards the sentence patterns of an LLM.",
+        "Every question designed and validated by the members; reference answers derived by script.",
+    ),
+    (
+        "Internal",
+        "The tools may be tuned on the evaluation questions.",
+        "Smoke questions used in development are separate from the 20 evaluation questions.",
     ),
     (
         "Internal",
@@ -205,6 +239,11 @@ def format_p(p: float) -> str:
     return "< 0.0001" if p < 0.0001 else f"{p:.4f}"
 
 
+def percent(value: float) -> str:
+    """A rate as a percentage with one decimal and a space before the sign, as in the protocol."""
+    return f"{100 * value:.1f} %"
+
+
 def holm(p_values: list[float]) -> list[float]:
     """Holm step-down adjustment, in the order of `p_values`."""
     m = len(p_values)
@@ -239,14 +278,67 @@ class Summary:
         return statistics.fmean(values.values()) if values else float("nan")
 
 
+def _is_number(value) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def _check_run(run: dict) -> None:
+    """Fields, nulls and ranges of one run; raise AnalysisError."""
+    missing = [field for field in RUN_FIELDS if field not in run]
+    where = f"run {run.get('question')} {run.get('configuration')} {run.get('repetition')}"
+    if missing:
+        raise AnalysisError(f"{where}: missing field {', '.join(missing)}")
+    if run["configuration"] not in CONFIGURATIONS:
+        raise AnalysisError(f"unknown configuration {run['configuration']!r}")
+    guarded = run["configuration"] == "C"
+    for field in GUARDED_FIELDS:
+        if guarded != (run[field] is not None):
+            raise AnalysisError(f"{where}: {field} must be {'given' if guarded else 'null'} in this configuration")
+    for field in PROPORTION_FIELDS:
+        value = run[field]
+        if value is not None and not (_is_number(value) and 0 <= value <= 1):
+            raise AnalysisError(f"{where}: {field} must be between 0 and 1")
+    for field in COUNT_FIELDS:
+        value = run[field]
+        if value is not None and not (isinstance(value, int) and not isinstance(value, bool) and value >= 0):
+            raise AnalysisError(f"{where}: {field} must be a non-negative integer")
+    for kind in ("raw", "guarded"):
+        if (guarded or kind == "raw") and run[f"hallucinated_{kind}"] > run[f"cited_{kind}"]:
+            raise AnalysisError(f"{where}: hallucinated_{kind} is larger than cited_{kind}")
+    if not (_is_number(run["seconds"]) and run["seconds"] >= 0):
+        raise AnalysisError(f"{where}: seconds must be a non-negative number")
+
+
 def load_runs(path: Path, questions: list[dict]) -> dict:
-    """Read and check the run file against the frozen questions; raise AnalysisError."""
+    """Read and check the run file against the frozen questions; raise AnalysisError.
+
+    Returns the document with the runs of the excluded questions removed.
+    """
     document = json.loads(path.read_text(encoding="utf-8"))
     if document.get("format") != FORMAT:
         raise AnalysisError(f"{path}: format must be {FORMAT!r}")
-    ids = [question["id"] for question in questions]
+    if not isinstance(document.get("fictitious"), bool):
+        raise AnalysisError(f"{path}: fictitious must be true or false")
+    if not document["fictitious"]:
+        absent = [field for field in SETUP_FIELDS if document.get(field) in (None, "")]
+        if absent:
+            raise AnalysisError(f"{path}: setup field missing: {', '.join(absent)} (protocol, sections 3 and 9)")
+    all_ids = [question["id"] for question in questions]
+    excluded = document.get("excluded", [])
+    for item in excluded:
+        if item.get("question") not in all_ids or not str(item.get("reason", "")).strip():
+            raise AnalysisError(f"excluded question {item!r} needs a known identifier and a reason")
+    excluded_ids = {item["question"] for item in excluded}
+    ids = [q for q in all_ids if q not in excluded_ids]
+    if not ids:
+        raise AnalysisError("every question is excluded")
     seen = defaultdict(set)
+    kept = []
     for run in document["runs"]:
+        _check_run(run)
+        if run["question"] in excluded_ids:
+            continue
+        kept.append(run)
         if run["question"] not in ids:
             raise AnalysisError(f"unknown question {run['question']!r}")
         if run["configuration"] not in CONFIGURATIONS:
@@ -258,7 +350,7 @@ def load_runs(path: Path, questions: list[dict]) -> dict:
     missing = [f"{q} {c}" for q in ids for c in CONFIGURATIONS if seen[(q, c)] != set(range(1, REPETITIONS + 1))]
     if missing:
         raise AnalysisError(f"runs missing or extra for: {', '.join(missing)}")
-    return document
+    return {**document, "runs": kept}
 
 
 def summarize(runs: list[dict], configuration: str) -> Summary:
@@ -335,8 +427,8 @@ def thresholds(c: Summary, r2: Summary, test: Wilcoxon) -> list[Threshold]:
         ),
         Threshold(
             3,
-            f"Pooled hallucination rate of C, raw answer, at most {HALLUCINATION_THRESHOLD:.0%}",
-            f"{hallucination:.1%}",
+            f"Pooled hallucination rate of C, raw answer, at most {100 * HALLUCINATION_THRESHOLD:g} %",
+            percent(hallucination),
             hallucination <= HALLUCINATION_THRESHOLD,
         ),
         Threshold(
@@ -372,9 +464,20 @@ def render(document: dict, questions: list[dict], source: str) -> str:
     results = thresholds(c, r2, test)
     verdict = decision(results)
     secondary = document.get("secondary", {"measured": False, "participants": 0})
+    excluded = document.get("excluded", [])
+    excluded_ids = {item["question"] for item in excluded}
+    analysed = [question for question in questions if question["id"] not in excluded_ids]
     kinds = defaultdict(int)
-    for question in questions:
+    for question in analysed:
         kinds[question["kind"]] += 1
+    counts = ", ".join(f"{n} {k}" for k, n in sorted(kinds.items()))
+    questions_cell = f"{len(analysed)} ({counts})" + (
+        f"; {len(excluded)} excluded of {len(questions)}, see the deviations" if excluded else ""
+    )
+
+    def setup(field: str) -> str:
+        value = document.get(field)
+        return "not given" if value in (None, "") else str(value)
 
     lines = ["# Evaluation results", ""]
     if document.get("fictitious"):
@@ -392,9 +495,16 @@ def render(document: dict, questions: list[dict], source: str) -> str:
         "",
         "| Item | Value |",
         "| --- | --- |",
-        f"| Model | {document.get('model', 'not given')} |",
-        f"| Freeze tag | {document.get('freeze_tag', 'not given')} |",
-        f"| Questions | {len(questions)} ({', '.join(f'{n} {k}' for k, n in sorted(kinds.items()))}) |",
+        f"| Model | {setup('model')} |",
+        f"| Model version or digest | {setup('model_version')} |",
+        f"| Provider | {setup('provider')} |",
+        f"| Reasoning setting | {setup('reasoning')} |",
+        f"| SDK version | {setup('sdk_version')} |",
+        f"| Commit of the code | {setup('commit')} |",
+        f"| Freeze tag | {setup('freeze_tag')} |",
+        f"| Runs from, to | {setup('started')}, {setup('finished')} |",
+        f"| Seed of the run order | {setup('order_seed')} |",
+        f"| Questions | {questions_cell} |",
         f"| Configurations | {', '.join(CONFIGURATIONS)} |",
         f"| Repetitions per question and configuration | {REPETITIONS} |",
         f"| Runs | {len(runs)} |",
@@ -436,13 +546,13 @@ def render(document: dict, questions: list[dict], source: str) -> str:
     for name, s in summaries.items():
         lines.append(
             f"| {name} | {Summary.mean(s.recall):.3f} | {Summary.mean(s.precision_raw):.3f} | "
-            f"{s.pooled_hallucination_raw:.1%} | {s.mean_seconds:.1f} |"
+            f"{percent(s.pooled_hallucination_raw)} | {s.mean_seconds:.1f} |"
         )
     guarded = c.pooled_hallucination_guarded
     lines += [
         "",
         f"After the guardrail, configuration C: mean precision {Summary.mean(c.precision_guarded):.3f}, pooled "
-        f"hallucination rate {'not given' if guarded is None else f'{guarded:.1%}'}. The thresholds are read "
+        f"hallucination rate {'not given' if guarded is None else percent(guarded)}. The thresholds are read "
         "on the raw answer (protocol, section 5).",
         "",
         "## Secondary comparisons (exploratory)",
@@ -471,6 +581,10 @@ def render(document: dict, questions: list[dict], source: str) -> str:
     ]
     for name, s in summaries.items():
         lines.append(f"| {name} | {s.unstable_questions} | {s.max_recall_range:.3f} |")
+    lines += ["", "## Deviations from the protocol", ""]
+    deviations = [f"{item['question']} excluded from every configuration: {item['reason']}" for item in excluded]
+    deviations += list(document.get("deviations", []))
+    lines += [f"- {text}" for text in deviations] or ["None."]
     lines += ["", "## Secondary criterion: manual baseline", ""]
     if secondary.get("measured"):
         lines.append("See the record of step I3.")

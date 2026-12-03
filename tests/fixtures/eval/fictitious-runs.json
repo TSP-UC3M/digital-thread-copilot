@@ -3,7 +3,17 @@
  "fictitious": true,
  "note": "Fictitious runs written by a script to test eval/analysis.py; not measurements.",
  "model": "fictitious model",
+ "model_version": "none (fictitious)",
+ "provider": "none (fictitious)",
+ "reasoning": "none (fictitious)",
+ "sdk_version": "none (fictitious)",
+ "commit": "none (fictitious)",
  "freeze_tag": "none (fictitious)",
+ "order_seed": 0,
+ "started": "none (fictitious)",
+ "finished": "none (fictitious)",
+ "excluded": [],
+ "deviations": [],
  "secondary": {
   "measured": false,
   "participants": 0

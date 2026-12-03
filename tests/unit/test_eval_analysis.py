@@ -175,6 +175,15 @@ def test_the_fixture_is_marked_fictitious_and_complete(runs, tmp_path):
         (lambda d: d["runs"][0].update(question="Q99"), "unknown question"),
         (lambda d: d["runs"][0].update(configuration="R3"), "unknown configuration"),
         (lambda d: d.update(format="other"), "format"),
+        (lambda d: d["runs"][0].pop("recall"), "missing field recall"),
+        (lambda d: d["runs"][0].update(recall=1.5), "between 0 and 1"),
+        (lambda d: d["runs"][0].update(cited_raw=-1), "non-negative integer"),
+        (lambda d: d["runs"][0].update(hallucinated_raw=9), "larger than cited_raw"),
+        (lambda d: d["runs"][0].update(precision_guarded=None), "must be given"),
+        (lambda d: d["runs"][1].update(cited_guarded=1), "must be null"),
+        (lambda d: d["runs"][0].update(seconds="12"), "seconds"),
+        (lambda d: d.update(fictitious=False, provider=""), "setup field missing: provider"),
+        (lambda d: d.update(excluded=[{"question": "Q09", "reason": ""}]), "needs a known identifier"),
     ],
 )
 def test_an_incomplete_or_inconsistent_run_file_is_refused(runs, tmp_path, change, message):
@@ -223,3 +232,36 @@ def test_the_page_is_regenerated_identically_and_check_mode_detects_a_stale_page
 def test_the_published_page_is_not_generated_from_fictitious_runs():
     page = (ROOT / "docs" / "05-evaluation.md").read_text(encoding="utf-8")
     assert "Fictitious data" not in page
+
+
+def test_an_excluded_question_is_dropped_from_every_configuration_and_listed(runs, tmp_path):
+    # Protocol, section 2, rule 3: a question found wrong after the freeze is excluded, with the reason.
+    changed = copy.deepcopy(runs)
+    changed["excluded"] = [{"question": "Q09", "reason": "fictitious reason"}]
+    changed["deviations"] = ["fictitious deviation"]
+    path = tmp_path / "runs.json"
+    path.write_text(json.dumps(changed), encoding="utf-8")
+    document = analysis.load_runs(path, QUESTIONS)
+    assert len(document["runs"]) == 19 * 3 * 3
+    assert all(run["question"] != "Q09" for run in document["runs"])
+    page = analysis.render(document, QUESTIONS, "runs.json")
+    assert "; 1 excluded of 20, see the deviations |" in page
+    assert "| Questions | 19 |" in page
+    assert "- Q09 excluded from every configuration: fictitious reason" in page
+    assert "- fictitious deviation" in page
+
+
+def test_a_real_run_file_names_its_setup(runs):
+    page = analysis.render(runs, QUESTIONS, "runs.json")
+    for row in (
+        "Model version or digest",
+        "Provider",
+        "Reasoning setting",
+        "SDK version",
+        "Commit of the code",
+        "Runs from, to",
+        "Seed of the run order",
+    ):
+        assert f"| {row} | " in page
+    assert "## Deviations from the protocol\n\nNone." in page
+    assert "at most 5 % |" in page
