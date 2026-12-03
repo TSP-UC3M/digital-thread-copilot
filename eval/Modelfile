@@ -1,0 +1,7 @@
+# Model of the measured evaluation runs (ADR-0015, docs/evaluation-protocol.md section 3).
+# qwen3:8b (digest 500a1f067a9f) with a context length of 24576 tokens, so that the artifacts given to
+# configuration R2 and the tool results of configuration C are never truncated: through its
+# OpenAI-compatible endpoint, Ollama cannot change the context length per request.
+# Create it once: ollama create qwen3-8b-ctx24k -f eval/Modelfile
+FROM qwen3:8b
+PARAMETER num_ctx 24576
