@@ -15,6 +15,7 @@ dependencies = [
     "jsonschema>=4.26",
     "sysmlpy>=0.106.1",
     "github-copilot-sdk>=1.0.34",
+    "chainlit>=2.12.0",
 ]
 
 [project.scripts]
