@@ -361,7 +361,36 @@ def test_a_file_that_stores_a_run_twice_is_not_resumed(tmp_path, capsys):
 def test_the_timeout_of_a_turn_is_fixed_and_recorded(tmp_path, capsys):
     out = tmp_path / "runs.json"
     arguments = ["--out", str(out), "--questions", "Q01", "--repetitions", "1"]
-    assert run.main(arguments, model=ScriptedModel(), environ={"DTC_TIMEOUT": "300"}) == 2
-    assert "fixed at 600 s" in capsys.readouterr().err
-    assert run.main(arguments, model=ScriptedModel(), environ={"DTC_TIMEOUT": "600"}) == 0
-    assert json.loads(out.read_text("utf-8"))["timeout_seconds"] == 600
+    assert run.main(arguments, model=ScriptedModel(), environ={"DTC_TIMEOUT": "600"}) == 2
+    assert "fixed at 1200 s" in capsys.readouterr().err
+    assert run.main(arguments, model=ScriptedModel(), environ={"DTC_TIMEOUT": "1200"}) == 0
+    assert json.loads(out.read_text("utf-8"))["timeout_seconds"] == 1200
+
+
+@pytest.mark.req("FR-EVAL-01")
+def test_every_system_message_ends_with_the_switch_that_turns_reasoning_off(tmp_path):
+    model = ScriptedModel()
+    assert (
+        run.main(
+            ["--out", str(tmp_path / "r.json"), "--questions", "Q01", "--repetitions", "1"], model=model, environ={}
+        )
+        == 0
+    )
+    assert len(model.systems) == 3 and all(system.endswith("\n/no_think") for system in model.systems)
+    assert (
+        json.loads((tmp_path / "r.json").read_text("utf-8"))["reasoning_switch"]
+        == "/no_think at the end of the system message"
+    )
+
+
+def test_the_identifier_of_the_question_is_neutral_in_the_run_file(tmp_path):
+    class Echo(ScriptedModel):
+        async def run(self, question, system, tools, invoke):
+            answer = await super().run(question, system, tools, invoke)
+            return answer if not tools else f"GPCA-R01 {answer}"
+
+    out = tmp_path / "r.json"
+    assert run.main(["--out", str(out), "--questions", "Q01", "--repetitions", "1"], model=Echo(), environ={}) == 0
+    (c,) = [r for r in json.loads(out.read_text("utf-8"))["runs"] if r["configuration"] == "C"]
+    assert c["cited_ids_raw"] == ["GPCA-R01", "GPCA-T01"] and c["neutral_ids"] == ["GPCA-R01"]
+    assert (c["recall"], c["precision_raw"], c["cited_raw"]) == (1.0, 1.0, 1)

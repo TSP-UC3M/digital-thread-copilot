@@ -51,3 +51,17 @@ def test_a_repeated_identifier_counts_once():
 def test_a_question_without_required_identifier_is_refused():
     with pytest.raises(ValueError, match="at least one required"):
         metrics.recall(["GPCA-T01"], [])
+
+
+@pytest.mark.req("FR-EVAL-01")
+def test_an_identifier_of_the_question_is_neutral_unless_required():
+    # Q01 "Which test cases check GPCA-R01?": Q = {T01}. The answer cites R01 (in the question) and T01.
+    assert metrics.score(["GPCA-R01", "GPCA-T01"], ["GPCA-T01"], [], GRAPH, neutral=["GPCA-R01"]) == metrics.Scores(
+        1.0, 1.0, 1, 0
+    )
+    # Without the rule, R01 is an error: precision 1 of 2.
+    assert metrics.score(["GPCA-R01", "GPCA-T01"], ["GPCA-T01"], [], GRAPH).precision == 0.5
+    # A neutral identifier that is required still counts.
+    assert metrics.score(["GPCA-R01"], ["GPCA-R01"], [], GRAPH, neutral=["GPCA-R01"]) == metrics.Scores(1.0, 1.0, 1, 0)
+    # An answer that only repeats the question cites nothing that counts.
+    assert metrics.score(["GPCA-R01"], ["GPCA-T01"], [], GRAPH, neutral=["GPCA-R01"]) == metrics.Scores(0.0, 0.0, 0, 0)

@@ -6,6 +6,9 @@ session of the model, and writes one run file in the format read by eval/analysi
 
     python eval/run.py --out eval/runs/measurement.json
 
+Every system message ends with `/no_think`, the switch of Qwen3 that turns its reasoning off. Identifiers written
+in the question are neutral in the metrics (eval/metrics.py).
+
 - C: the copilot behind the guardrail (plan step H3). Recall, precision and hallucination rate on the raw
   answer of the agent (its first turn), precision and hallucination rate again on the answer given to the
   user; the time runs to the answer given to the user, retry of the guardrail included.
@@ -24,7 +27,7 @@ repetition) and runs the others, the interrupted one included. Only a failure of
 timeout, error of the Ollama server or of the SDK) is run again, once, and listed in `deviations`; a second
 failure stops the command, which can then be resumed. A wrong or empty answer of the model is never run again:
 it is a measured failure. Any other error stops the command at once. Each turn of the model waits at most
-600 s (`TIMEOUT`), recorded in the file.
+1200 s (`TIMEOUT`), recorded in the file.
 
 Each run also stores what section 9 of the protocol asks for the audit (answers, cited identifiers, turns and
 tool calls, date, token usage reported by the SDK); eval/analysis.py ignores these fields.
@@ -49,7 +52,14 @@ from typing import Any
 import rdflib
 import yaml
 
-from digital_thread_copilot.copilot.agent import LLM_ONLY, NO_SUPPORTING_ARTIFACT, Agent
+from digital_thread_copilot.copilot.agent import (
+    LLM_ONLY,
+    LLM_ONLY_SYSTEM_MESSAGE,
+    NO_SUPPORTING_ARTIFACT,
+    SYSTEM_MESSAGE,
+    Agent,
+    cited_identifiers,
+)
 from digital_thread_copilot.copilot.guardrail import Guardrail
 from digital_thread_copilot.copilot.ports import Answer, Invoke, Model, ToolSpec
 from digital_thread_copilot.core.graph import GraphRepository
@@ -70,7 +80,7 @@ CONFIGURATIONS = ("C", "R1", "R2")
 REPETITIONS = 3
 FREEZE_TAG = "eval-questions-v1"
 EXPECTED_CONTEXT = 24576
-TIMEOUT = 600.0
+TIMEOUT = 1200.0
 """Seconds that one turn of the model may take (one `send_and_wait` of the SDK), fixed for every run."""
 ARTIFACTS = (
     "data/gpca/requirements.yaml",
@@ -88,6 +98,17 @@ R2_SYSTEM_MESSAGE = (
     "commands."
 )
 """The system message of R1 (`LLM_ONLY_SYSTEM_MESSAGE`) with the artifacts in place of "no access to them"."""
+
+NO_THINK = "/no_think"
+"""Switch of Qwen3 that turns its reasoning off, added at the end of the system message of C, R1 and R2.
+
+The setting `DTC_REASONING_EFFORT=none` does not reach Ollama through the SDK: the check runs of the harness
+showed about 500 tokens of reasoning per run (decision of Ferdinand Lacroix, 2026-12-03).
+"""
+
+
+def with_no_think(system: str) -> str:
+    return f"{system}\n{NO_THINK}"
 
 
 class HarnessError(RuntimeError):
@@ -313,6 +334,7 @@ def setup(model: Model, live: bool, env: Mapping[str, str], fetch: Fetch) -> dic
             "commit": commit(),
             "freeze_tag": fictitious,
             "timeout_seconds": TIMEOUT,
+            "reasoning_switch": f"{NO_THINK} at the end of the system message",
         }
     if not frozen_questions():
         raise HarnessError(f"eval/questions.yaml differs from the tag {FREEZE_TAG}: the questions are frozen")
@@ -333,6 +355,7 @@ def setup(model: Model, live: bool, env: Mapping[str, str], fetch: Fetch) -> dic
         "commit": commit(),
         "freeze_tag": FREEZE_TAG,
         "timeout_seconds": TIMEOUT,
+        "reasoning_switch": f"{NO_THINK} at the end of the system message",
     }
 
 
@@ -370,18 +393,20 @@ async def run_one(
         model.reset()
     start = time.perf_counter()
     if configuration == "C":
-        result = await Guardrail(Agent(repository, model).answer).answer(question["text"])
+        agent = Agent(repository, model, system_message=with_no_think(SYSTEM_MESSAGE))
+        result = await Guardrail(agent.answer).answer(question["text"])
         raw, turns = result.raw, result.turns
         guarded_text, guarded_cited = result.text, result.cited
         rejections = [rejection.reason for rejection in result.rejections]
     else:
-        system = r2_message if configuration == "R2" else None
+        system = with_no_think(r2_message if configuration == "R2" else LLM_ONLY_SYSTEM_MESSAGE)
         raw = await Agent(repository, model, system_message=system, configuration=LLM_ONLY).answer(question["text"])
         turns, guarded_text, guarded_cited, rejections = (raw,), None, None, []
     seconds = time.perf_counter() - start
     required, acceptable = question["required"], question.get("acceptable", [])
-    raw_scores = metrics.score(raw.cited, required, acceptable, graph)
-    guarded = None if guarded_cited is None else metrics.score(guarded_cited, required, acceptable, graph)
+    neutral = cited_identifiers(question["text"])
+    raw_scores = metrics.score(raw.cited, required, acceptable, graph, neutral)
+    guarded = None if guarded_cited is None else metrics.score(guarded_cited, required, acceptable, graph, neutral)
     record: dict[str, Any] = {
         "recall": raw_scores.recall,
         "precision_raw": raw_scores.precision,
@@ -396,6 +421,7 @@ async def run_one(
         "answer_guarded": guarded_text,
         "cited_ids_raw": list(raw.cited),
         "cited_ids_guarded": None if guarded_cited is None else list(guarded_cited),
+        "neutral_ids": [identifier for identifier in neutral if identifier not in required],
         "guardrail_rejections": rejections,
         "turns": [_turn(turn) for turn in turns],
     }
@@ -436,6 +462,7 @@ SAME_ON_RESUME = (
     "reasoning",
     "context_length",
     "timeout_seconds",
+    "reasoning_switch",
     "selection",
 )
 
