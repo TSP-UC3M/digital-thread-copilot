@@ -8,6 +8,9 @@ To record again (a member, with a live model; the files are real outputs, never 
 
     DTC_LLM_MODE=live DTC_RECORD=1 DTC_MODEL=... DTC_MODEL_DIGEST=... [DTC_BASE_URL=...] pytest -m functional
         tests/functional/test_copilot_smoke.py
+
+The recordings go to tests/fixtures/replay/, or to DTC_REPLAY_DIR when it is set: the answers of a second model
+(plan step H7, K4) go to a subfolder named after it, for example tests/fixtures/replay/<model>/.
 """
 
 import asyncio
@@ -65,8 +68,9 @@ def record(agent: Agent, answer, question_id: str) -> None:
         "reasoning_effort": os.environ.get("DTC_REASONING_EFFORT", "default"),
         "sdk": f"github-copilot-sdk {version('github-copilot-sdk')}",
     }
-    REPLAY.mkdir(parents=True, exist_ok=True)
-    save(recording_of(answer, SYSTEM_MESSAGE, agent.tools, metadata), REPLAY / f"smoke-{question_id}.json")
+    folder = Path(os.environ.get("DTC_REPLAY_DIR", str(REPLAY)))
+    folder.mkdir(parents=True, exist_ok=True)
+    save(recording_of(answer, SYSTEM_MESSAGE, agent.tools, metadata), folder / f"smoke-{question_id}.json")
 
 
 @pytest.mark.req("FR-AGT-02")

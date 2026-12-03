@@ -12,7 +12,7 @@ The provider is chosen by environment settings only:
 | `DTC_WIRE_API` | `completions` or `responses` | `completions` |
 | `DTC_REASONING_EFFORT` | reasoning setting passed to the SDK, for example `none` | |
 | `DTC_TIMEOUT` | seconds to wait for one answer | `600` |
-| `DTC_REPLAY_DIR` | folder of the recorded turns in replay mode | `tests/fixtures/replay` |
+| `DTC_REPLAY_DIR` | folder of the recorded turns in replay mode | `tests/fixtures/replay` of the repository |
 
 Without `DTC_BASE_URL`, the live model uses the GitHub Copilot login of the machine.
 
@@ -27,7 +27,8 @@ from pathlib import Path
 
 from digital_thread_copilot.copilot.ports import Model
 
-DEFAULT_REPLAY_DIR = Path("tests/fixtures/replay")
+DEFAULT_REPLAY_DIR = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "replay"
+"""Recorded answers of the repository, found from the package and not from the current folder (plan step H7)."""
 
 
 class ConfigurationError(ValueError):
