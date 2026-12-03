@@ -6,8 +6,7 @@ session of the model, and writes one run file in the format read by eval/analysi
 
     python eval/run.py --out eval/runs/measurement.json
 
-Every system message ends with `/no_think`, the switch of Qwen3 that turns its reasoning off. Identifiers written
-in the question are neutral in the metrics (eval/metrics.py).
+Identifiers written in the question are neutral in the metrics (eval/metrics.py).
 
 - C: the copilot behind the guardrail (plan step H3). Recall, precision and hallucination rate on the raw
   answer of the agent (its first turn), precision and hallucination rate again on the answer given to the
@@ -18,8 +17,9 @@ in the question are neutral in the metrics (eval/metrics.py).
 The model comes from the settings of the copilot (`DTC_*`, see src/digital_thread_copilot/llm/__init__.py).
 Only a live model gives measurements; with any other model the file is marked fictitious. With a local Ollama
 server (`DTC_BASE_URL`), the harness reads the version of the server and the digests and context length of
-the model, and refuses to run when the context length is not `DTC_EXPECTED_CONTEXT` (default 24576): through
-its OpenAI-compatible endpoint, Ollama would truncate the prompt of R2 without any error.
+the model, and refuses to run when the context length is not `DTC_EXPECTED_CONTEXT` (default 24576), because
+through its OpenAI-compatible endpoint Ollama would truncate the prompt of R2 without any error, or when the API
+is not `responses` (`DTC_WIRE_API`), because the SDK passes the reasoning setting only through that API.
 
 The file is written after every complete run, in one replacement of the file, so a run cut in the middle is
 never stored: the same command run again skips the stored runs by their identifier (question, configuration,
@@ -56,7 +56,6 @@ from digital_thread_copilot.copilot.agent import (
     LLM_ONLY,
     LLM_ONLY_SYSTEM_MESSAGE,
     NO_SUPPORTING_ARTIFACT,
-    SYSTEM_MESSAGE,
     Agent,
     cited_identifiers,
 )
@@ -99,16 +98,13 @@ R2_SYSTEM_MESSAGE = (
 )
 """The system message of R1 (`LLM_ONLY_SYSTEM_MESSAGE`) with the artifacts in place of "no access to them"."""
 
-NO_THINK = "/no_think"
-"""Switch of Qwen3 that turns its reasoning off, added at the end of the system message of C, R1 and R2.
+WIRE_API = "responses"
+"""API of the provider used by the SDK for the measured runs (setting `DTC_WIRE_API`).
 
-The setting `DTC_REASONING_EFFORT=none` does not reach Ollama through the SDK: the check runs of the harness
-showed about 500 tokens of reasoning per run (decision of Ferdinand Lacroix, 2026-12-03).
+Through the API `completions`, the SDK does not pass the reasoning setting to Ollama and Qwen3 reasons at every
+call; through `responses`, `DTC_REASONING_EFFORT=none` reaches the model (check runs of 2026-12-03, decision of
+Ferdinand Lacroix). The harness refuses another value for a live model served by Ollama.
 """
-
-
-def with_no_think(system: str) -> str:
-    return f"{system}\n{NO_THINK}"
 
 
 class HarnessError(RuntimeError):
@@ -334,7 +330,7 @@ def setup(model: Model, live: bool, env: Mapping[str, str], fetch: Fetch) -> dic
             "commit": commit(),
             "freeze_tag": fictitious,
             "timeout_seconds": TIMEOUT,
-            "reasoning_switch": f"{NO_THINK} at the end of the system message",
+            "wire_api": fictitious,
         }
     if not frozen_questions():
         raise HarnessError(f"eval/questions.yaml differs from the tag {FREEZE_TAG}: the questions are frozen")
@@ -343,7 +339,13 @@ def setup(model: Model, live: bool, env: Mapping[str, str], fetch: Fetch) -> dic
         "provider": "GitHub Copilot login of the machine",
         "context_length": None,
     }
+    wire_api = env.get("DTC_WIRE_API", "completions")
     if env.get("DTC_BASE_URL"):
+        if wire_api != WIRE_API:
+            raise HarnessError(
+                f"DTC_WIRE_API is {wire_api}: set it to {WIRE_API}, the only API through which the SDK passes the "
+                "reasoning setting to Ollama (docs/evaluation-protocol.md, section 3)"
+            )
         expected = int(env.get("DTC_EXPECTED_CONTEXT", EXPECTED_CONTEXT))
         fields = ollama_setup(env["DTC_BASE_URL"], model.name, expected, fetch)
     return {
@@ -355,7 +357,7 @@ def setup(model: Model, live: bool, env: Mapping[str, str], fetch: Fetch) -> dic
         "commit": commit(),
         "freeze_tag": FREEZE_TAG,
         "timeout_seconds": TIMEOUT,
-        "reasoning_switch": f"{NO_THINK} at the end of the system message",
+        "wire_api": wire_api,
     }
 
 
@@ -393,13 +395,12 @@ async def run_one(
         model.reset()
     start = time.perf_counter()
     if configuration == "C":
-        agent = Agent(repository, model, system_message=with_no_think(SYSTEM_MESSAGE))
-        result = await Guardrail(agent.answer).answer(question["text"])
+        result = await Guardrail(Agent(repository, model).answer).answer(question["text"])
         raw, turns = result.raw, result.turns
         guarded_text, guarded_cited = result.text, result.cited
         rejections = [rejection.reason for rejection in result.rejections]
     else:
-        system = with_no_think(r2_message if configuration == "R2" else LLM_ONLY_SYSTEM_MESSAGE)
+        system = r2_message if configuration == "R2" else LLM_ONLY_SYSTEM_MESSAGE
         raw = await Agent(repository, model, system_message=system, configuration=LLM_ONLY).answer(question["text"])
         turns, guarded_text, guarded_cited, rejections = (raw,), None, None, []
     seconds = time.perf_counter() - start
@@ -462,7 +463,7 @@ SAME_ON_RESUME = (
     "reasoning",
     "context_length",
     "timeout_seconds",
-    "reasoning_switch",
+    "wire_api",
     "selection",
 )
 

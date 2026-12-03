@@ -248,7 +248,7 @@ def test_a_live_run_records_the_setup_the_loaded_context_and_the_token_usage(tmp
     monkeypatch.setattr(run, "frozen_questions", lambda: True)
     out = tmp_path / "runs.json"
     client = FakeClient()
-    environ = {"DTC_BASE_URL": "http://localhost:11434/v1", "DTC_REASONING_EFFORT": "none"}
+    environ = {"DTC_BASE_URL": "http://localhost:11434/v1", "DTC_REASONING_EFFORT": "none", "DTC_WIRE_API": "responses"}
     model = LiveModel(
         "qwen3-8b-ctx24k", {"type": "openai", "base_url": environ["DTC_BASE_URL"]}, reasoning_effort="none"
     )
@@ -257,7 +257,7 @@ def test_a_live_run_records_the_setup_the_loaded_context_and_the_token_usage(tmp
     document = json.loads(out.read_text("utf-8"))
     assert document["fictitious"] is False and document["purpose"] == "check"
     assert document["model"] == "qwen3-8b-ctx24k" and document["reasoning"] == "none"
-    assert document["freeze_tag"] == "eval-questions-v1"
+    assert document["freeze_tag"] == "eval-questions-v1" and document["wire_api"] == "responses"
     assert document["context_length"] == document["context_length_loaded"] == 24576
     usage = {r["configuration"]: r["usage"] for r in document["runs"]}
     assert usage["R2"]["input_tokens_max"] == 9100 and usage["R2"]["reasoning_chars"] == 3
@@ -269,7 +269,7 @@ def test_a_live_run_records_the_setup_the_loaded_context_and_the_token_usage(tmp
 def test_a_live_run_stops_when_the_server_loads_another_context(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(run, "frozen_questions", lambda: True)
     out = tmp_path / "runs.json"
-    environ = {"DTC_BASE_URL": "http://localhost:11434/v1"}
+    environ = {"DTC_BASE_URL": "http://localhost:11434/v1", "DTC_WIRE_API": "responses"}
     model = LiveModel("qwen3-8b-ctx24k", {"type": "openai", "base_url": environ["DTC_BASE_URL"]})
     arguments = ["--out", str(out), "--questions", "Q01", "--repetitions", "1"]
     assert (
@@ -367,20 +367,14 @@ def test_the_timeout_of_a_turn_is_fixed_and_recorded(tmp_path, capsys):
     assert json.loads(out.read_text("utf-8"))["timeout_seconds"] == 1200
 
 
-@pytest.mark.req("FR-EVAL-01")
-def test_every_system_message_ends_with_the_switch_that_turns_reasoning_off(tmp_path):
-    model = ScriptedModel()
-    assert (
-        run.main(
-            ["--out", str(tmp_path / "r.json"), "--questions", "Q01", "--repetitions", "1"], model=model, environ={}
-        )
-        == 0
-    )
-    assert len(model.systems) == 3 and all(system.endswith("\n/no_think") for system in model.systems)
-    assert (
-        json.loads((tmp_path / "r.json").read_text("utf-8"))["reasoning_switch"]
-        == "/no_think at the end of the system message"
-    )
+def test_a_live_run_on_ollama_refuses_another_api_than_responses(tmp_path, monkeypatch, capsys):
+    # Through `completions` the SDK loses the reasoning setting and Qwen3 reasons at every call.
+    monkeypatch.setattr(run, "frozen_questions", lambda: True)
+    environ = {"DTC_BASE_URL": "http://localhost:11434/v1", "DTC_REASONING_EFFORT": "none"}
+    model = LiveModel("qwen3-8b-ctx24k", {"type": "openai", "base_url": environ["DTC_BASE_URL"]})
+    arguments = ["--out", str(tmp_path / "r.json"), "--questions", "Q01", "--repetitions", "1"]
+    assert run.main(arguments, model=model, environ=environ, fetch=fake_ollama(), client_factory=FakeClient()) == 2
+    assert "DTC_WIRE_API is completions" in capsys.readouterr().err
 
 
 def test_the_identifier_of_the_question_is_neutral_in_the_run_file(tmp_path):
