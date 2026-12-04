@@ -24,6 +24,7 @@ def test_clean_room_configuration():
     for step in ("python scripts/dev.py install", "python scripts/dev.py check", "python -m mkdocs build --strict"):
         assert step in dockerfile, f"the image build must run: {step}"
     assert "EXPOSE 8000" in dockerfile
+    assert 'CMD ["dtc", "serve", "--host", "0.0.0.0", "--port", "8000"]' in dockerfile, "the image serves the web chat"
 
     service = load_yaml("compose.yaml")["services"]["copilot"]
     assert service["build"] == "."

@@ -15,4 +15,5 @@ services:
       interval: 5s
       timeout: 6s
       retries: 12
-      start_period: 5s
+      # Loading the case study and starting the chat server takes up to about 30 s.
+      start_period: 60s

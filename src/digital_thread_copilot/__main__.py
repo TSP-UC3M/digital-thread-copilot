@@ -1,6 +1,7 @@
 """Command line entry point: `python -m digital_thread_copilot` or `dtc`.
 
-`dtc demo` runs the demonstration scenario of the copilot on the case study (plan step H7, NFR-OPS-03). The
+`dtc demo` runs the demonstration scenario of the copilot on the case study (plan step H7, NFR-OPS-03); `dtc serve`
+starts the web chat on the same copilot (plan step H8, FR-UI-01), with the questions of the scenario suggested. The
 model comes from the environment settings only (`DTC_*`, table in `digital_thread_copilot.llm`); by default it
 is the replay of the recorded answers, so the scenario runs without any credential. This module is the
 composition root: it is the only one that wires ingestion, the model provider and the copilot together.
@@ -8,7 +9,9 @@ composition root: it is the only one that wires ingestion, the model provider an
 
 import argparse
 import asyncio
+import os
 import sys
+import tempfile
 from pathlib import Path
 
 from digital_thread_copilot import __version__
@@ -35,6 +38,15 @@ def build_parser() -> argparse.ArgumentParser:
         "environment settings only; without them, the recorded answers are replayed (no credential needed).",
     )
     demo.add_argument("--scenario", type=Path, default=SCENARIO, help="scenario file (default: %(default)s)")
+    serve = commands.add_parser(
+        "serve",
+        help="start the web chat on the case study (replay of recorded answers by default)",
+        description="Start the web chat of the copilot. The model is chosen by the DTC_* environment settings "
+        "only; without them, the recorded answers are replayed and the questions of the scenario are suggested.",
+    )
+    serve.add_argument("--host", default="127.0.0.1", help="address to listen on (default: %(default)s)")
+    serve.add_argument("--port", type=int, default=8000, help="port to listen on (default: %(default)s)")
+    serve.add_argument("--scenario", type=Path, default=SCENARIO, help="suggested questions (default: %(default)s)")
     return parser
 
 
@@ -73,16 +85,33 @@ def model_label(model) -> str:
 
 def demo(scenario: Path) -> int:
     """Run the scenario through the agent and the guardrail; return 0 when every step passes."""
-    from digital_thread_copilot.copilot.agent import Agent
     from digital_thread_copilot.copilot.demo import load_scenario, report, run_scenario
+
+    guardrail, model = copilot()
+    outcomes = asyncio.run(run_scenario(guardrail.answer, load_scenario(scenario)))
+    print(report(outcomes, model_label(model)))
+    return 0 if all(outcome.passed for outcome in outcomes) else 1
+
+
+def copilot():
+    """The agent on the case study behind the guardrail, and the model chosen by the environment."""
+    from digital_thread_copilot.copilot.agent import Agent
     from digital_thread_copilot.copilot.guardrail import Guardrail
     from digital_thread_copilot.llm import model_from_environment
 
     model = model_from_environment()
-    guardrail = Guardrail(Agent(case_study_repository(), model).answer)
-    outcomes = asyncio.run(run_scenario(guardrail.answer, load_scenario(scenario)))
-    print(report(outcomes, model_label(model)))
-    return 0 if all(outcome.passed for outcome in outcomes) else 1
+    return Guardrail(Agent(case_study_repository(), model).answer), model
+
+
+def serve(host: str, port: int, scenario: Path) -> int:
+    """Start the web chat; it runs until the process is stopped. Chainlit keeps its files in `DTC_UI_ROOT`."""
+    from digital_thread_copilot.copilot.demo import load_scenario
+    from digital_thread_copilot.ui.server import serve as serve_chat
+
+    guardrail, _ = copilot()
+    app_root = Path(os.environ.get("DTC_UI_ROOT", Path(tempfile.gettempdir()) / "digital-thread-copilot-chat"))
+    serve_chat(guardrail.answer, [step.question for step in load_scenario(scenario)], host, port, app_root)
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -91,6 +120,8 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     if arguments.command == "demo":
         return demo(arguments.scenario)
+    if arguments.command == "serve":
+        return serve(arguments.host, arguments.port, arguments.scenario)
     parser.print_help()
     return 0
 

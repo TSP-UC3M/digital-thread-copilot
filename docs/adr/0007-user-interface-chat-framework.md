@@ -68,5 +68,5 @@ A scripted browser test asks one question and reads an answer that contains an a
 ## More Information
 
 - Decision identifier in the project plan: T8. Decided by Ferdinand Lacroix on 2026-11-15 (a chat framework), then on 2026-11-21 (Chainlit, with the decision rule above), from the options above, which were prepared with an AI assistant (see [AI usage](../ai-usage.md)).
-- Versions read on 2026-11-21 on PyPI: chainlit 2.12.0 (August 2026, community-maintained notice on the page), streamlit 1.67.0 (2026-11-05). The version used is pinned in step H8.
+- Versions read on 2026-11-21 on PyPI: chainlit 2.12.0 (August 2026, community-maintained notice on the page), streamlit 1.67.0 (2026-11-05). The version used, chainlit 2.12.0, is pinned in step H8 (pull request #138).
 - Requirements concerned: FR-UI-01, FR-UI-02.
