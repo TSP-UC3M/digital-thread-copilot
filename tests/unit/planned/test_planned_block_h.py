@@ -18,8 +18,3 @@ def test_planned_write_is_logged():
 @pytest.mark.req("NFR-SEC-02")
 def test_planned_artifact_text_is_data():
     pytest.skip("planned: step H3")
-
-
-@pytest.mark.req("FR-UI-01")
-def test_planned_web_chat_answers_with_identifier():
-    pytest.skip("planned: step H8")

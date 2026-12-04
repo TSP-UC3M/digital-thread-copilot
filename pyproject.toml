@@ -43,7 +43,7 @@ show_missing = true
 [tool.importlinter]
 # Dependency rule of ADR-0017 ("May import" column), checked by `python scripts/dev.py lint`.
 # import-linter refuses a module that does not exist, so each contract lists the packages on main
-# only; a package is added to the contracts when its first code is merged (export, ui; copilot and llm: H2).
+# only; a package is added to the contracts when its first code is merged (export; copilot and llm: H2; ui: H8).
 root_package = "digital_thread_copilot"
 
 [[tool.importlinter.contracts]]
@@ -54,6 +54,7 @@ forbidden_modules = [
     "digital_thread_copilot.ingest",
     "digital_thread_copilot.copilot",
     "digital_thread_copilot.llm",
+    "digital_thread_copilot.ui",
     "digital_thread_copilot.__main__",
 ]
 
@@ -64,6 +65,7 @@ source_modules = ["digital_thread_copilot.ingest"]
 forbidden_modules = [
     "digital_thread_copilot.copilot",
     "digital_thread_copilot.llm",
+    "digital_thread_copilot.ui",
     "digital_thread_copilot.__main__",
 ]
 
@@ -74,6 +76,7 @@ source_modules = ["digital_thread_copilot.copilot"]
 forbidden_modules = [
     "digital_thread_copilot.ingest",
     "digital_thread_copilot.llm",
+    "digital_thread_copilot.ui",
     "digital_thread_copilot.__main__",
 ]
 
@@ -84,6 +87,20 @@ source_modules = ["digital_thread_copilot.llm"]
 forbidden_modules = [
     "digital_thread_copilot.core",
     "digital_thread_copilot.ingest",
+    "digital_thread_copilot.ui",
+    "digital_thread_copilot.__main__",
+]
+
+[[tool.importlinter.contracts]]
+name = "ui imports copilot only"
+type = "forbidden"
+# Direct imports only: the copilot itself imports core, which ui reaches through it.
+allow_indirect_imports = true
+source_modules = ["digital_thread_copilot.ui"]
+forbidden_modules = [
+    "digital_thread_copilot.core",
+    "digital_thread_copilot.ingest",
+    "digital_thread_copilot.llm",
     "digital_thread_copilot.__main__",
 ]
 

@@ -2,8 +2,8 @@
 
 How to build, test, document, deploy and start the system on a clean machine with one command (plan step F4, [ADR-0011](adr/0011-packaging-docker-compose.md), requirement NFR-OPS-01), and how a version is released (plan step F5).
 
-!!! note "Still to come"
-    The configuration of the model provider and the replay mode arrive with plan steps H2 and H7; the web chat with step H8. Until H8, the service serves the documentation built in the image.
+!!! note "Model of the copilot"
+    The service answers in replay mode by default: the recorded answers of the repository, no credential and no network. A live model is chosen with the `DTC_*` environment settings (table in `src/digital_thread_copilot/llm/__init__.py`).
 
 ## Prerequisites
 
@@ -26,12 +26,12 @@ This command, with no other step:
 | Build: installs the pinned tools and the package | `Dockerfile`, `python scripts/dev.py install` |
 | Test: lint, import contracts, unit and functional tests | `Dockerfile`, `python scripts/dev.py check` |
 | Document: builds the documentation site, warnings as errors | `Dockerfile`, `python -m mkdocs build --strict` |
-| Deploy and start: runs the service `copilot` on port 8000 | `compose.yaml` |
+| Deploy and start: runs the web chat of the copilot (`dtc serve`) on port 8000 | `compose.yaml`, `Dockerfile` |
 | Check: returns once the health check of the service passes | `compose.yaml`, `healthcheck` |
 
 A failing test or a documentation warning stops the build: the command then fails and nothing is started. The first build downloads the base image and the dependencies (a few minutes); the next ones reuse the cache.
 
-Open <http://localhost:8000/> in a browser. Stop the service with:
+Open <http://localhost:8000/> in a browser: the web chat of the copilot (see the [user guide](user-guide.md)). Stop the service with:
 
 ```bash
 docker compose down

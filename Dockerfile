@@ -24,6 +24,5 @@ RUN useradd --create-home --uid 10001 copilot \
 USER copilot
 
 EXPOSE 8000
-# Until the web chat exists (plan step H8), the service serves the documentation built above.
-# H8 replaces this command by the Chainlit server, on the same port and with the same health check.
-CMD ["python", "-m", "http.server", "8000", "--bind", "0.0.0.0", "--directory", "site"]
+# The web chat of the copilot (plan step H8, FR-UI-01), in replay mode unless DTC_* settings say otherwise.
+CMD ["dtc", "serve", "--host", "0.0.0.0", "--port", "8000"]
