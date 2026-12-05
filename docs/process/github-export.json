@@ -1,0 +1,1244 @@
+{
+  "repository": "TSP-UC3M/digital-thread-copilot",
+  "exported_at": "2026-12-05T19:47:01Z",
+  "milestones": [
+    {
+      "title": "OE1 - State of the art",
+      "due": "",
+      "state": "open",
+      "description": "Analyze the state of the art on digital threads, knowledge graphs and LLMs applied to MBSE. Acceptance: at least 6 works with verified DOI or URL (3 papers, 1 tool), 2 databases, 3 works read in full, comparison table."
+    },
+    {
+      "title": "OE2 - Architecture and ontology",
+      "due": "",
+      "state": "open",
+      "description": "Design the system architecture and the digital thread ontology. Acceptance: ontology covers requirement, model element and test with satisfies, verifies and depends-on; SHACL shapes validate the case study with no errors."
+    },
+    {
+      "title": "OE3 - Graph ingestion",
+      "due": "",
+      "state": "open",
+      "description": "Implement the ingestion of artifacts into the knowledge graph. Acceptance: 3 artifact types ingested (requirements, SysML v2 model, test cases), 100 % of case study artifacts loaded, unit tests in CI."
+    },
+    {
+      "title": "OE4 - Copilot",
+      "due": "",
+      "state": "open",
+      "description": "Implement the copilot connected to the engineering repository, with deterministic tools, artifact generation and guardrails. Acceptance: at least 5 tools, validated generated artifacts, every answer cites existing IDs, confirmed and logged write actions, end-to-end traceability demo, functional tests in CI."
+    },
+    {
+      "title": "OE5 - Hypothesis evaluation",
+      "due": "",
+      "state": "open",
+      "description": "Evaluate the hypothesis with a set of reference questions. Acceptance: 30 questions with reference answers, metrics computed in CI, documented decision to accept or reject the hypothesis; optional portability check on the secondary case study."
+    },
+    {
+      "title": "OE1",
+      "due": "2026-11-22",
+      "state": "open",
+      "description": "Analyze the state of the art on digital threads, knowledge graphs and LLMs applied to MBSE"
+    },
+    {
+      "title": "OE2",
+      "due": "2026-11-27",
+      "state": "open",
+      "description": "Design the system architecture and the digital thread ontology"
+    },
+    {
+      "title": "OE3",
+      "due": "2026-11-29",
+      "state": "open",
+      "description": "Implement the ingestion of artifacts into the knowledge graph"
+    },
+    {
+      "title": "OE4",
+      "due": "2026-12-06",
+      "state": "open",
+      "description": "Implement the copilot with deterministic tools and guardrails"
+    },
+    {
+      "title": "OE5",
+      "due": "2026-12-08",
+      "state": "open",
+      "description": "Evaluate the hypothesis with a set of reference questions"
+    },
+    {
+      "title": "Process and delivery",
+      "due": "2026-12-10",
+      "state": "open",
+      "description": "Scrum process, platform, documentation, final verification and delivery (steps that serve all objectives)"
+    }
+  ],
+  "issues": [
+    {
+      "number": 14,
+      "title": "[A1] Find out why `docs` runs 4 and 5 failed and get the pipeline green on main",
+      "state": "closed",
+      "labels": [
+        "area:research",
+        "priority:must",
+        "sprint:1"
+      ],
+      "sprint": "1",
+      "milestone": "OE1",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-17",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/14"
+    },
+    {
+      "number": 15,
+      "title": "[A2] Get hypothesis and OE1 to OE5 validated by the professor (tutoring Wednesday 11:00 to 13:00, office...",
+      "state": "closed",
+      "labels": [
+        "area:research",
+        "priority:must",
+        "sprint:1",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "1, 2, 3",
+      "milestone": "OE1",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/15"
+    },
+    {
+      "number": 16,
+      "title": "[A3] Apply R1 to every work kept from the draft state of the art",
+      "state": "closed",
+      "labels": [
+        "area:research",
+        "priority:must",
+        "sprint:1",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "1, 2, 3",
+      "milestone": "OE1",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/16"
+    },
+    {
+      "number": 17,
+      "title": "[A4] Repeat the search in at least 2 bibliographic databases through the UC3M VPN",
+      "state": "closed",
+      "labels": [
+        "area:research",
+        "priority:must",
+        "sprint:1",
+        "sprint:2"
+      ],
+      "sprint": "1, 2",
+      "milestone": "OE1",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/17"
+    },
+    {
+      "number": 18,
+      "title": "[A5] Read the 3 closest works in full",
+      "state": "closed",
+      "labels": [
+        "area:research",
+        "priority:must",
+        "sprint:1",
+        "sprint:2"
+      ],
+      "sprint": "1, 2",
+      "milestone": "OE1",
+      "assignees": [
+        "Froostiez",
+        "Selen-e",
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/18"
+    },
+    {
+      "number": 19,
+      "title": "[A6] Finalize the problem statement page",
+      "state": "closed",
+      "labels": [
+        "area:research",
+        "priority:must",
+        "sprint:1",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "1, 2, 3",
+      "milestone": "OE1",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/19"
+    },
+    {
+      "number": 20,
+      "title": "[A7] Tag the validated statement",
+      "state": "closed",
+      "labels": [
+        "area:research",
+        "priority:must",
+        "sprint:1",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "1, 2, 3",
+      "milestone": "OE1",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/20"
+    },
+    {
+      "number": 21,
+      "title": "[A8] Fix the French navigation label of the problem statement page",
+      "state": "closed",
+      "labels": [
+        "area:research",
+        "priority:must",
+        "sprint:1"
+      ],
+      "sprint": "1",
+      "milestone": "OE1",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-17",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/21"
+    },
+    {
+      "number": 22,
+      "title": "[B1] Configure the planning tool",
+      "state": "closed",
+      "labels": [
+        "area:process",
+        "priority:must",
+        "sprint:1"
+      ],
+      "sprint": "1",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-17",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/22"
+    },
+    {
+      "number": 23,
+      "title": "[B2] Create the backlog from this plan",
+      "state": "closed",
+      "labels": [
+        "area:process",
+        "priority:must",
+        "sprint:1"
+      ],
+      "sprint": "1",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-17",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/23"
+    },
+    {
+      "number": 24,
+      "title": "[B3] Name the team leader and the roles",
+      "state": "closed",
+      "labels": [
+        "area:process",
+        "priority:must",
+        "sprint:1",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "1, 2, 3",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/24"
+    },
+    {
+      "number": 25,
+      "title": "[B4] Verify and record branch protection",
+      "state": "closed",
+      "labels": [
+        "area:process",
+        "priority:must",
+        "sprint:1"
+      ],
+      "sprint": "1",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-22",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/25"
+    },
+    {
+      "number": 26,
+      "title": "[B5] Automate the R5 local checks",
+      "state": "closed",
+      "labels": [
+        "area:process",
+        "priority:should",
+        "sprint:1"
+      ],
+      "sprint": "1",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-22",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/26"
+    },
+    {
+      "number": 27,
+      "title": "[B6] Keep Scrum evidence for each sprint",
+      "state": "open",
+      "labels": [
+        "area:process",
+        "priority:must",
+        "sprint:1",
+        "sprint:3"
+      ],
+      "sprint": "1, 3",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/27"
+    },
+    {
+      "number": 28,
+      "title": "[C0] Record the use of MADR and the project framing",
+      "state": "closed",
+      "labels": [
+        "area:design",
+        "priority:must",
+        "sprint:1"
+      ],
+      "sprint": "1",
+      "milestone": "OE2",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-17",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/28"
+    },
+    {
+      "number": 29,
+      "title": "[C1] Bring the 29 project requirements into the repository as the single machine-readable source and rebaseline...",
+      "state": "closed",
+      "labels": [
+        "area:design",
+        "priority:must",
+        "sprint:1",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "1, 2, 3",
+      "milestone": "OE2",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/29"
+    },
+    {
+      "number": 30,
+      "title": "[C2] Record the architecture decisions the team takes",
+      "state": "closed",
+      "labels": [
+        "area:design",
+        "priority:must",
+        "sprint:1"
+      ],
+      "sprint": "1",
+      "milestone": "OE2",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-22",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/30"
+    },
+    {
+      "number": 31,
+      "title": "[C3] Set up spec-driven development with OpenSpec, if T2 selects it",
+      "state": "closed",
+      "labels": [
+        "area:design",
+        "priority:should",
+        "sprint:2"
+      ],
+      "sprint": "2",
+      "milestone": "OE2",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/31"
+    },
+    {
+      "number": 32,
+      "title": "[C4] Describe the architecture",
+      "state": "closed",
+      "labels": [
+        "area:design",
+        "priority:must",
+        "sprint:2"
+      ],
+      "sprint": "2",
+      "milestone": "OE2",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-22",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/32"
+    },
+    {
+      "number": 33,
+      "title": "[D1] Check provenance and licence of every GPCA source",
+      "state": "closed",
+      "labels": [
+        "area:data",
+        "priority:must",
+        "sprint:1",
+        "sprint:2"
+      ],
+      "sprint": "1, 2",
+      "milestone": "OE3",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/33"
+    },
+    {
+      "number": 34,
+      "title": "[D2] Encode the safety requirements of the case study",
+      "state": "closed",
+      "labels": [
+        "area:data",
+        "priority:must",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "2, 3",
+      "milestone": "OE3",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/34"
+    },
+    {
+      "number": 35,
+      "title": "[D3] Write the SysML v2 logical model",
+      "state": "closed",
+      "labels": [
+        "area:data",
+        "priority:must",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "2, 3",
+      "milestone": "OE3",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-30",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/35"
+    },
+    {
+      "number": 36,
+      "title": "[D4] Write the test cases and make them runnable",
+      "state": "closed",
+      "labels": [
+        "area:data",
+        "priority:must",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "2, 3",
+      "milestone": "OE3",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-30",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/36"
+    },
+    {
+      "number": 37,
+      "title": "[D5] Build the reference trace set",
+      "state": "closed",
+      "labels": [
+        "area:data",
+        "priority:must",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "2, 3",
+      "milestone": "OE3",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-30",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/37"
+    },
+    {
+      "number": 38,
+      "title": "[E1] Define the digital thread ontology aligned with OSLC and SysML v2",
+      "state": "closed",
+      "labels": [
+        "area:ontology",
+        "priority:must",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "2, 3",
+      "milestone": "OE2",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/38"
+    },
+    {
+      "number": 39,
+      "title": "[E2] Define the SHACL shapes",
+      "state": "closed",
+      "labels": [
+        "area:ontology",
+        "priority:must",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "2, 3",
+      "milestone": "OE2",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/39"
+    },
+    {
+      "number": 40,
+      "title": "[F1] Create the code skeleton with one entry command",
+      "state": "closed",
+      "labels": [
+        "area:platform",
+        "priority:must",
+        "sprint:1"
+      ],
+      "sprint": "1",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-21",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/40"
+    },
+    {
+      "number": 41,
+      "title": "[F2] Run tests in continuous integration",
+      "state": "closed",
+      "labels": [
+        "area:platform",
+        "priority:must",
+        "sprint:1"
+      ],
+      "sprint": "1",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-21",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/41"
+    },
+    {
+      "number": 42,
+      "title": "[F3] Publish source code quality metrics",
+      "state": "closed",
+      "labels": [
+        "area:platform",
+        "priority:must",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-22",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/42"
+    },
+    {
+      "number": 43,
+      "title": "[F4] Build and run the system on a clean machine automatically",
+      "state": "closed",
+      "labels": [
+        "area:platform",
+        "priority:must",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-12-02",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/43"
+    },
+    {
+      "number": 44,
+      "title": "[F5] Package and distribute on release",
+      "state": "closed",
+      "labels": [
+        "area:platform",
+        "priority:must",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-12-02",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/44"
+    },
+    {
+      "number": 45,
+      "title": "[F6] Scan for secrets and vulnerable dependencies",
+      "state": "closed",
+      "labels": [
+        "area:platform",
+        "priority:should",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-22",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/45"
+    },
+    {
+      "number": 46,
+      "title": "[F7] Generate the traceability matrix automatically",
+      "state": "closed",
+      "labels": [
+        "area:platform",
+        "priority:must",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "2, 3",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-12-01",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/46"
+    },
+    {
+      "number": 47,
+      "title": "[G1] Ingest requirements into the graph",
+      "state": "closed",
+      "labels": [
+        "area:ingestion",
+        "priority:must",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "2, 3",
+      "milestone": "OE3",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-30",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/47"
+    },
+    {
+      "number": 48,
+      "title": "[G2] Ingest the SysML v2 model",
+      "state": "closed",
+      "labels": [
+        "area:ingestion",
+        "priority:must",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "2, 3",
+      "milestone": "OE3",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-12-01",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/48"
+    },
+    {
+      "number": 49,
+      "title": "[G3] Ingest test cases and results",
+      "state": "closed",
+      "labels": [
+        "area:ingestion",
+        "priority:must",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "2, 3",
+      "milestone": "OE3",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-12-01",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/49"
+    },
+    {
+      "number": 50,
+      "title": "[G4] Re-ingest when an artifact changes",
+      "state": "closed",
+      "labels": [
+        "area:ingestion",
+        "priority:should",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "OE3",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/50"
+    },
+    {
+      "number": 51,
+      "title": "[H0] Check the feasibility of the GitHub Copilot SDK with a time-boxed spike",
+      "state": "closed",
+      "labels": [
+        "area:copilot",
+        "priority:must",
+        "sprint:1"
+      ],
+      "sprint": "1",
+      "milestone": "OE4",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-17",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/51"
+    },
+    {
+      "number": 52,
+      "title": "[H1] Implement the deterministic tools: search, trace, impact, test execution, coverage gaps",
+      "state": "closed",
+      "labels": [
+        "area:copilot",
+        "priority:must",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "2, 3",
+      "milestone": "OE4",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-12-02",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/52"
+    },
+    {
+      "number": 53,
+      "title": "[H2] Implement the agent that selects tools and cites artifacts",
+      "state": "closed",
+      "labels": [
+        "area:copilot",
+        "priority:must",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "OE4",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-12-02",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/53"
+    },
+    {
+      "number": 54,
+      "title": "[H3] Implement the guardrails",
+      "state": "closed",
+      "labels": [
+        "area:copilot",
+        "priority:must",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "OE4",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-12-03",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/54"
+    },
+    {
+      "number": 55,
+      "title": "[H4] Generate a draft test case for an uncovered requirement, validated before being proposed",
+      "state": "closed",
+      "labels": [
+        "area:copilot",
+        "priority:must",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "OE4",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-12-05",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/55"
+    },
+    {
+      "number": 56,
+      "title": "[H5] Generate SysML v2 snippets and traceability reports",
+      "state": "closed",
+      "labels": [
+        "area:copilot",
+        "priority:should",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "OE4",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/56"
+    },
+    {
+      "number": 57,
+      "title": "[H6] Provide the baseline configuration: same LLM without graph or tools",
+      "state": "closed",
+      "labels": [
+        "area:copilot",
+        "priority:must",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "OE4",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-12-03",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/57"
+    },
+    {
+      "number": 58,
+      "title": "[H7] Make the system runnable by an evaluator without credentials and with another model",
+      "state": "closed",
+      "labels": [
+        "area:copilot",
+        "priority:must",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "OE4",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-12-05",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/58"
+    },
+    {
+      "number": 59,
+      "title": "[H8] Provide a web chat",
+      "state": "closed",
+      "labels": [
+        "area:copilot",
+        "priority:must",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "OE4",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-12-04",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/59"
+    },
+    {
+      "number": 60,
+      "title": "[H9] Show the queried subgraph and the end-to-end trace",
+      "state": "closed",
+      "labels": [
+        "area:copilot",
+        "priority:should",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "OE4",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-12-05",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/60"
+    },
+    {
+      "number": 61,
+      "title": "[I1] Write the reference questions with their reference answers",
+      "state": "closed",
+      "labels": [
+        "area:evaluation",
+        "priority:must",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "2, 3",
+      "milestone": "OE5",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-12-01",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/61"
+    },
+    {
+      "number": 62,
+      "title": "[I2] Automate the metrics for the copilot and for the LLM without graph",
+      "state": "closed",
+      "labels": [
+        "area:evaluation",
+        "priority:must",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "OE5",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-12-03",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/62"
+    },
+    {
+      "number": 63,
+      "title": "[I3] Measure the manual baseline with participants outside the group (design per T9)",
+      "state": "closed",
+      "labels": [
+        "area:evaluation",
+        "priority:must",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "OE5",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "2026-11-29",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/63"
+    },
+    {
+      "number": 64,
+      "title": "[I4] Decide on the hypothesis and document it",
+      "state": "open",
+      "labels": [
+        "area:evaluation",
+        "priority:must",
+        "sprint:4"
+      ],
+      "sprint": "4",
+      "milestone": "OE5",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/64"
+    },
+    {
+      "number": 65,
+      "title": "[J1] Complete the documentation site and include the process evidence inside the repository",
+      "state": "open",
+      "labels": [
+        "area:docs-vv",
+        "priority:must",
+        "sprint:1"
+      ],
+      "sprint": "1",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/65"
+    },
+    {
+      "number": 66,
+      "title": "[J2] Keep the AI usage log",
+      "state": "open",
+      "labels": [
+        "area:docs-vv",
+        "priority:must",
+        "sprint:1",
+        "sprint:3"
+      ],
+      "sprint": "1, 3",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/66"
+    },
+    {
+      "number": 67,
+      "title": "[J3] Produce the verification report",
+      "state": "open",
+      "labels": [
+        "area:docs-vv",
+        "priority:must",
+        "sprint:4"
+      ],
+      "sprint": "4",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/67"
+    },
+    {
+      "number": 68,
+      "title": "[J4] Script the end-to-end validation scenario",
+      "state": "open",
+      "labels": [
+        "area:docs-vv",
+        "priority:must",
+        "sprint:4"
+      ],
+      "sprint": "4",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/68"
+    },
+    {
+      "number": 69,
+      "title": "[J5] Rehearse the evaluator's path on a clean machine",
+      "state": "open",
+      "labels": [
+        "area:docs-vv",
+        "priority:must",
+        "sprint:4"
+      ],
+      "sprint": "4",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/69"
+    },
+    {
+      "number": 70,
+      "title": "[K1] Freeze features and release",
+      "state": "open",
+      "labels": [
+        "area:delivery",
+        "priority:must",
+        "sprint:4"
+      ],
+      "sprint": "4",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/70"
+    },
+    {
+      "number": 71,
+      "title": "[K2] Build and upload the delivery archive",
+      "state": "open",
+      "labels": [
+        "area:delivery",
+        "priority:must",
+        "sprint:4"
+      ],
+      "sprint": "4",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/71"
+    },
+    {
+      "number": 72,
+      "title": "[K3] Prepare the defense and the panel vote",
+      "state": "open",
+      "labels": [
+        "area:delivery",
+        "priority:must",
+        "sprint:1",
+        "sprint:2",
+        "sprint:3"
+      ],
+      "sprint": "1, 2, 3",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Froostiez",
+        "Selen-e",
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/72"
+    },
+    {
+      "number": 73,
+      "title": "[K4] Prepare for the final competition",
+      "state": "open",
+      "labels": [
+        "area:delivery",
+        "priority:must",
+        "sprint:3"
+      ],
+      "sprint": "3",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "ebonnenfant"
+      ],
+      "created": "2026-11-17",
+      "closed": "",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/73"
+    },
+    {
+      "number": 74,
+      "title": "[K5] Prepare the individual contribution evidence",
+      "state": "open",
+      "labels": [
+        "area:delivery",
+        "priority:must",
+        "sprint:4"
+      ],
+      "sprint": "4",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/74"
+    },
+    {
+      "number": 75,
+      "title": "[K6] Close the project",
+      "state": "open",
+      "labels": [
+        "area:delivery",
+        "priority:should",
+        "sprint:4"
+      ],
+      "sprint": "4",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Selen-e"
+      ],
+      "created": "2026-11-17",
+      "closed": "",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/75"
+    },
+    {
+      "number": 76,
+      "title": "[L0] Coordinate the team (leader)",
+      "state": "open",
+      "labels": [
+        "area:process",
+        "priority:must",
+        "sprint:1",
+        "sprint:3"
+      ],
+      "sprint": "1, 3",
+      "milestone": "Process and delivery",
+      "assignees": [
+        "Froostiez"
+      ],
+      "created": "2026-11-17",
+      "closed": "",
+      "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/76"
+    }
+  ]
+}
