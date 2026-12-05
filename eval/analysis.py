@@ -20,7 +20,11 @@ computed by the evaluation command (step I2, FR-EVAL-01):
 fields from `model_version` to `finished` are required unless `fictitious` is true (protocol, sections 3 and 9).
 `excluded` lists the questions found wrong after the freeze (protocol, section 2, rule 3): their runs are
 dropped from every configuration. `excluded` and `deviations` are optional and listed on the page.
-Other fields (raw answers, tool calls, tokens) may be present and are ignored.
+Optional fields of a run read by the interpretation sections (absent: the section says "not available"):
+`cited_ids_raw` (identifiers cited by the raw answer) and `neutral_ids` (identifiers removed from precision
+unless required) for the sensitivity analysis; `usage.calls[].input_tokens` (input tokens of each model call
+reported by the SDK) for the size of the prompts. The top-level `context_length` (context of the model, in
+tokens) gives the projection of scaling. Other fields (raw answers, tool calls) may be present and are ignored.
 
 A replication (`"purpose": "replication"`, same format) is read only through `--replication`: it gets a
 descriptive table of its own on the page and never enters the verdict (ADR-0015). A file with this purpose
@@ -34,6 +38,7 @@ import argparse
 import itertools
 import json
 import random
+import re
 import statistics
 import sys
 from bisect import bisect_left, bisect_right
@@ -56,6 +61,10 @@ HALLUCINATION_THRESHOLD = 0.05
 BOOTSTRAP_RESAMPLES = 10_000
 BOOTSTRAP_SEED = 20261208
 EPSILON = 1e-12
+REQUIREMENTS = ROOT / "data" / "gpca" / "requirements.yaml"
+# Suffix of the identifier of a recorded test result (GPCA-T01 has the result GPCA-T01-RES).
+RESULT_SUFFIX = "-RES"
+TEST_CASE = re.compile(r"GPCA-T\d+")
 SETUP_FIELDS = (
     "model",
     "model_version",
@@ -431,6 +440,14 @@ def replication_section(replication: dict, measurement: dict, source: str) -> li
         "repetitions and harness, with another model and other settings.",
         "",
     ]
+    sizes = prompt_sizes(runs)
+    if sizes is not None:
+        lines += [
+            "Size of the prompts of the replication (input tokens reported by the SDK):",
+            "",
+            *prompt_table(sizes),
+            "",
+        ]
     return lines
 
 
@@ -535,6 +552,238 @@ def decision(results: list[Threshold]) -> str:
 # Page
 
 
+def _precision(cited: list[str], required: list[str], acceptable: list[str], neutral: list[str]) -> float:
+    """Precision of one answer, with the rule of eval/metrics.py: neutral identifiers removed unless required."""
+    removed = set(neutral) - set(required)
+    counted = [identifier for identifier in dict.fromkeys(cited) if identifier not in removed]
+    if not counted:
+        return 0.0
+    return len(set(counted) & (set(required) | set(acceptable))) / len(set(counted))
+
+
+def witness_precision(runs: list[dict], questions: list[dict]) -> dict[str, float] | None:
+    """Mean precision of the raw answer per configuration, with the witness rule of the sensitivity analysis.
+
+    A test result GPCA-Tnn-RES counts as acceptable when its test case GPCA-Tnn is required or acceptable
+    (protocol, section 4, decision I2-SENS). Same unit as the criterion: the mean of the 3 repetitions per
+    question, then the mean over the questions. None when the run file does not store the cited identifiers.
+    """
+    by_id = {question["id"]: question for question in questions}
+    per_question: dict[tuple[str, str], list[float]] = defaultdict(list)
+    for run in runs:
+        cited = run.get("cited_ids_raw")
+        if cited is None:
+            return None
+        question = by_id[run["question"]]
+        required = list(question["required"])
+        acceptable = list(question.get("acceptable", []))
+        witnesses = [
+            identifier + RESULT_SUFFIX for identifier in (*required, *acceptable) if TEST_CASE.fullmatch(identifier)
+        ]
+        value = _precision(cited, required, acceptable + witnesses, run.get("neutral_ids", []))
+        per_question[(run["configuration"], run["question"])].append(value)
+    return {
+        configuration: statistics.fmean(
+            statistics.fmean(values) for (name, _), values in per_question.items() if name == configuration
+        )
+        for configuration in CONFIGURATIONS
+    }
+
+
+@dataclass
+class Prompt:
+    """Size of what one configuration sends to the model, from the usage stored for every run."""
+
+    median_largest_call: float
+    largest_call: int
+    median_total: float
+    median_seconds: float
+
+
+def prompt_sizes(runs: list[dict]) -> dict[str, Prompt] | None:
+    """Input tokens per model call and per run, for each configuration; None without stored usage."""
+    largest: dict[str, list[int]] = defaultdict(list)
+    totals: dict[str, list[int]] = defaultdict(list)
+    seconds: dict[str, list[float]] = defaultdict(list)
+    for run in runs:
+        calls = (run.get("usage") or {}).get("calls") or []
+        tokens = [call["input_tokens"] for call in calls if _is_number(call.get("input_tokens"))]
+        if not tokens:
+            return None
+        largest[run["configuration"]].append(max(tokens))
+        totals[run["configuration"]].append(sum(tokens))
+        seconds[run["configuration"]].append(run["seconds"])
+    return {
+        name: Prompt(
+            statistics.median(largest[name]),
+            max(largest[name]),
+            statistics.median(totals[name]),
+            statistics.median(seconds[name]),
+        )
+        for name in CONFIGURATIONS
+        if largest[name]
+    }
+
+
+def prompt_table(sizes: dict[str, Prompt]) -> list[str]:
+    lines = [
+        "| Configuration | Input tokens of the largest call, median | Largest call of all runs | "
+        "Input tokens per question, median | Time per question, median (s) |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for name, size in sizes.items():
+        lines.append(
+            f"| {name} | {size.median_largest_call:,.0f} | {size.largest_call:,} | {size.median_total:,.0f} | "
+            f"{size.median_seconds:.1f} |"
+        )
+    return lines
+
+
+def requirement_count() -> int | None:
+    """Number of requirements of the case study, read from data/gpca/requirements.yaml."""
+    if not REQUIREMENTS.exists():
+        return None
+    return len(yaml.safe_load(REQUIREMENTS.read_text(encoding="utf-8"))["requirements"])
+
+
+def scaling_section(document: dict) -> list[str]:
+    """Size of the prompts and projection of the size of thread at which R2 no longer fits (decision I4-SCALE)."""
+    lines = ["## Size of the prompts and scaling (projection, not a result)", ""]
+    sizes = prompt_sizes(document["runs"])
+    if sizes is None or "R2" not in sizes or "C" not in sizes:
+        return lines + ["Not available: the run file does not store the tokens of every model call.", ""]
+    context = document.get("context_length")
+    lines += [
+        "Input tokens of the model calls as reported by the SDK for every run (`usage` of the run file).",
+        "",
+        *prompt_table(sizes),
+        "",
+    ]
+    r2, c = sizes["R2"], sizes["C"]
+    if not _is_number(context) or context <= 0:
+        return lines + ["Context length of the model not given: no projection.", ""]
+    factor = context / r2.median_largest_call
+    correction = (
+        "- The factor above scales the whole prompt of R2 and keeps no room for the answer of the model, which "
+        "must fit in the same context; the runner of the model may cut a prompt that is too long without an error."
+    )
+    outputs = [
+        sum(call["output_tokens"] for call in run["usage"]["calls"])
+        for run in document["runs"]
+        if run["configuration"] == "R2" and all(_is_number(call.get("output_tokens")) for call in run["usage"]["calls"])
+    ]
+    if "R1" in sizes and sizes["R1"].median_largest_call < r2.median_largest_call and outputs:
+        # The prompt of R1 is the system message and the question alone: the part that does not grow.
+        fixed = sizes["R1"].median_largest_call
+        median_out, most_out = statistics.median(outputs), max(outputs)
+
+        def corrected(answer: float) -> float:
+            return (context - fixed - answer) / (r2.median_largest_call - fixed)
+
+        correction += (
+            f" The two corrections go in opposite directions: with the fixed part of the prompt ({fixed:,.0f} "
+            f"tokens, the prompt of R1) left fixed and room kept for the measured answers of R2 (median "
+            f"{median_out:,.0f}, at most {most_out:,} output tokens), the factor is between "
+            f"{corrected(most_out):.2f} and {corrected(median_out):.2f}."
+        )
+    requirements = requirement_count()
+    size_text = (
+        f", that is about {requirements * factor:.0f} requirements with their model and test cases in the same "
+        f"proportion as the {requirements} of the case study"
+        if requirements
+        else ""
+    )
+    lines += [
+        f"- R2 sends the whole thread with each question: {r2.median_largest_call:,.0f} tokens, "
+        f"{percent(r2.median_largest_call / context)} of the context of the model ({context:,} tokens).",
+        f"- Projection: if the text of the thread grows in proportion to the number of artifacts, it no longer "
+        f"fits in that context beyond about {factor:.1f} times the case study{size_text}.",
+        f"- C sends only what its tools return: {c.median_largest_call:,.0f} tokens for its largest call "
+        f"(median), {c.largest_call:,} at most over all its runs, "
+        f"{percent(c.largest_call / context)} of the context.",
+        "- Assumptions: the text of the thread grows linearly with the number of artifacts; the output of the "
+        "tools depends on the question and on the limits of the tools, not on the size of the thread. Neither is "
+        "measured here: an experiment on a larger thread is listed among the improvements after the defense.",
+        correction,
+        "",
+    ]
+    return lines
+
+
+def discussion_section(
+    results: list[Threshold],
+    summaries: dict[str, Summary],
+    runs: list[dict],
+    witness: dict[str, float] | None,
+    exploratory: dict[str, tuple[float, float]],
+    context: object,
+) -> list[str]:
+    """Reading of the results, generated from the numbers of this page (plan step I4)."""
+    c, r2 = summaries["C"], summaries["R2"]
+    failed = [t for t in results if not t.met]
+    lines = ["## Discussion", ""]
+    if failed:
+        lines.append(
+            "- The hypothesis is not supported because "
+            + "; ".join(
+                f"threshold {t.number} ({t.name}) gives {t.measured}" + (f", {t.note}" if t.note else "")
+                for t in failed
+            )
+            + "."
+        )
+    else:
+        lines.append("- Every threshold of the primary criterion is met.")
+
+    def mine(name: str) -> list[dict]:
+        return [run for run in runs if run["configuration"] == name]
+
+    def hallucinated(name: str) -> str:
+        cited = sum(run["cited_raw"] for run in mine(name))
+        wrong = sum(run["hallucinated_raw"] for run in mine(name))
+        return f"{percent(wrong / cited) if cited else 'no identifier'} ({wrong} of {cited} cited identifiers)"
+
+    silent = sum(1 for run in mine("R1") if run["cited_raw"] == 0)
+    _, adjusted_r1 = exploratory["Hallucination rate, raw, C - R1"]
+    lines.append(
+        f"- Grounding: identifiers that do not exist are {hallucinated('C')} of what the copilot cites, against "
+        f"{hallucinated('R1')} for the same model given the question alone (R1), where {silent} of "
+        f"{len(mine('R1'))} answers cite no identifier, and {hallucinated('R2')} with the whole thread in the "
+        f"prompt (R2). The per question comparison of C with R1 has a Holm-adjusted p of {format_p(adjusted_r1)} "
+        "(exploratory)."
+    )
+    difference, adjusted = exploratory["Precision, raw, C - R2"]
+    lines.append(
+        f"- Precision: C {Summary.mean(c.precision_raw):.3f} against R2 {Summary.mean(r2.precision_raw):.3f} "
+        f"(mean difference {difference:+.3f}, Holm-adjusted p {format_p(adjusted)}, exploratory)."
+    )
+    if witness is not None:
+        met = "be met" if witness["C"] >= PRECISION_THRESHOLD else "still not be met"
+        lines.append(
+            f"- With the witness rule of the sensitivity analysis, the precision of C is {witness['C']:.3f}: "
+            f"threshold 2 would {met}; the verdict is read with the strict rule in any case."
+        )
+    median = {name: statistics.median(run["seconds"] for run in mine(name)) for name in ("C", "R2")}
+    lines.append(
+        f"- Time: {median['C']:.1f} s per question for C against {median['R2']:.1f} s for R2 (medians, less "
+        "sensitive than the means to the slow run listed in the deviations)."
+    )
+    sizes = prompt_sizes(runs)
+    if sizes is not None and "R2" in sizes and _is_number(context) and context > 0:
+        share = sizes["R2"].median_largest_call / context
+        if share < 1:
+            lines.append(
+                f"- On a case study of this size the whole thread fits in the prompt of R2 ({percent(share)} of the "
+                "context of the model), so R2 is not limited by the context; the size of the prompts above gives "
+                "the size at which this would stop (projection, not measured)."
+            )
+        else:
+            lines.append(
+                f"- The whole thread does not fit in the prompt of R2 ({percent(share)} of the context of the model)."
+            )
+    lines.append("")
+    return lines
+
+
 def render(document: dict, questions: list[dict], source: str, replication: tuple[dict, str] | None = None) -> str:
     runs = document["runs"]
     summaries = {c: summarize(runs, c) for c in CONFIGURATIONS}
@@ -568,6 +817,8 @@ def render(document: dict, questions: list[dict], source: str, replication: tupl
             "runs. None of these numbers is a measurement.",
             "",
         ]
+    context_length = document.get("context_length")
+    context_cell = f"{context_length:,}" if _is_number(context_length) else "not given"
     lines += [
         f"This page is generated by `python eval/analysis.py` from `{source}`; do not edit it by hand. "
         "The method is the one of the [evaluation protocol](evaluation-protocol.md).",
@@ -580,6 +831,7 @@ def render(document: dict, questions: list[dict], source: str, replication: tupl
         f"| Model version or digest | {setup('model_version')} |",
         f"| Provider | {setup('provider')} |",
         f"| Reasoning setting | {setup('reasoning')} |",
+        f"| Context length of the model (tokens) | {context_cell} |",
         f"| SDK version | {setup('sdk_version')} |",
         f"| Commit of the code | {setup('commit')} |",
         f"| Freeze tag | {setup('freeze_tag')} |",
@@ -606,6 +858,38 @@ def render(document: dict, questions: list[dict], source: str, replication: tupl
         f"**Decision on the hypothesis: {verdict}.** Thresholds met: {', '.join(held) or 'none'}; "
         f"not met: {', '.join(failed) or 'none'} (rule of the protocol, section 5).",
         "",
+    ]
+    witness = witness_precision(runs, questions)
+    lines += ["## Sensitivity analysis of precision (does not change the verdict)", ""]
+    if witness is None:
+        lines += ["Not available: the run file does not store the cited identifiers.", ""]
+    else:
+        lines += [
+            "Precision of the raw answer computed again with a test result GPCA-Tnn-RES counted as acceptable "
+            "when its test case GPCA-Tnn is required or acceptable (protocol, section 4). It is reported next to "
+            "the criterion and never replaces it.",
+            "",
+            "| Configuration | Test results cited | Mean precision, strict rule | Mean precision, witness rule |",
+            "| --- | --- | --- | --- |",
+        ]
+        cited_results = {
+            name: sum(
+                identifier.endswith(RESULT_SUFFIX)
+                for run in runs
+                if run["configuration"] == name
+                for identifier in run["cited_ids_raw"]
+            )
+            for name in CONFIGURATIONS
+        }
+        lines += [
+            f"| {name} | {cited_results[name]} | {Summary.mean(summaries[name].precision_raw):.3f} | "
+            f"{witness[name]:.3f} |"
+            for name in CONFIGURATIONS
+        ]
+        lines.append("")
+        if not any(cited_results.values()):
+            lines += ["No raw answer of these runs cites a test result, so both rules give the same precision.", ""]
+    lines += [
         "## Paired test of recall, C against R2",
         "",
         "| Item | Value |",
@@ -651,8 +935,10 @@ def render(document: dict, questions: list[dict], source: str, replication: tupl
         ("Hallucination rate, raw, C - R1", paired(c.hallucination_raw, r1.hallucination_raw)),
     ]
     p_values = [wilcoxon(d).p_value for _, d in comparisons]
+    exploratory: dict[str, tuple[float, float]] = {}
     for (name, d), p, adjusted in zip(comparisons, p_values, holm(p_values), strict=True):
         lines.append(f"| {name} | {statistics.fmean(d):+.3f} | {format_p(p)} | {format_p(adjusted)} |")
+        exploratory[name] = (statistics.fmean(d), adjusted)
     lines += [
         "",
         "## Variability",
@@ -663,6 +949,7 @@ def render(document: dict, questions: list[dict], source: str, replication: tupl
     for name, s in summaries.items():
         lines.append(f"| {name} | {s.unstable_questions} | {s.max_recall_range:.3f} |")
     lines.append("")
+    lines += scaling_section(document)
     if replication is not None:
         lines += replication_section(replication[0], document, replication[1])
     lines += ["## Deviations from the protocol", ""]
@@ -677,8 +964,9 @@ def render(document: dict, questions: list[dict], source: str, replication: tupl
             "Not measured: the manual baseline was not run, so the secondary criterion is reported as not "
             "measured (protocol, section 7). The verdict does not depend on it."
         )
+    lines.append("")
+    lines += discussion_section(results, summaries, runs, witness, exploratory, document.get("context_length"))
     lines += [
-        "",
         "## Threats to validity",
         "",
         "Classified after Wohlin et al. (protocol, section 8).",
