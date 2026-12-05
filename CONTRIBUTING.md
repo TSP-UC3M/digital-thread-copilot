@@ -132,3 +132,13 @@ Then, from the repository folder:
 ```
 
 No output means the message is valid.
+
+## Check the lengths before the push (PowerShell, no Node.js)
+
+Write the message in a file and commit with `git commit -F <file>`. Before `git push`, run:
+
+```powershell
+$m = @(git log -1 --format=%B); if ($m[0].Length -gt 72) { "HEADER TOO LONG: $($m[0].Length)" }; $m | Where-Object { $_.Length -gt 100 } | ForEach-Object { "LINE TOO LONG: $($_.Length)" }
+```
+
+No output means the lengths are right. If a line is printed, correct the file and run `git commit --amend -F <file>`: the commit is not pushed yet, so rule 7 allows it. A pushed commit refused by commitlint can only be replaced by a new pull request.

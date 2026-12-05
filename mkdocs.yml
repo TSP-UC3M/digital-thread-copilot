@@ -59,6 +59,8 @@ plugins:
             Process: Processus
             Team: Équipe
             Defense plan: Plan de soutenance
+            Rehearsal on a clean machine: Répétition sur une machine vierge
+            Improvements after the defense: Améliorations après la soutenance
         - locale: es
           name: Español
           build: true
@@ -87,6 +89,10 @@ plugins:
             Process: Proceso
             Team: Equipo
             Defense plan: Plan de la defensa
+            Rehearsal on a clean machine: Ensayo en una máquina limpia
+            Improvements after the defense: Mejoras tras la defensa
+extra_css:
+  - stylesheets/extra.css
 extra:
   # Status of the decision records (front matter "status:" of MADR), shown on hover in the menu.
   status:

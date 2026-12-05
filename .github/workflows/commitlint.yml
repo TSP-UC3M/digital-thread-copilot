@@ -6,6 +6,9 @@ permissions:
   contents: read
 jobs:
   commitlint:
+    # Not on a closed pull request: editing its description re-runs the workflow, and the head
+    # branch deleted at the merge can no longer be fetched.
+    if: github.event.pull_request.state == 'open'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
