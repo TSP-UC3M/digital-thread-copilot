@@ -1,0 +1,20 @@
+{
+  "format": "dtc-replay/1",
+  "recorded_at": "2026-12-05T12:06:55+00:00",
+  "model": "qwen2.5:7b",
+  "model_digest": "845dbda0ea48",
+  "provider": "http://localhost:11434/v1",
+  "reasoning_effort": "default",
+  "sdk": "github-copilot-sdk 1.0.34",
+  "fingerprint_sha256": "b9790d58f11f68965b03798a93ebf7f4a04c1d166c75e019992aed3e2d3befd2",
+  "question": "Which test case verifies GPCA-R05, and what is its last recorded result?",
+  "tool_calls": [
+    {
+      "name": "test_results",
+      "arguments": {
+        "id": "GPCA-R05"
+      }
+    }
+  ],
+  "answer": "The test case that verifies GPCA-R05 is \"Bolus request ignored during the lockout period\" (id: GPCA-T06). The last recorded result for this test case is \"GPCA-T06-RES\", but the status is \"not-run\" as it was skipped in the JUnit XML due to the absence of an executable model of the pump."
+}
