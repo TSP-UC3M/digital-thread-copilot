@@ -55,12 +55,14 @@ plugins:
             Results: Résultats
             Verification: Vérification
             Traceability: Traçabilité
+            Verification report: Rapport de vérification
             Quality: Qualité
             Project: Projet
             Process: Processus
             Team: Équipe
             Defense plan: Plan de soutenance
             Rehearsal on a clean machine: Répétition sur une machine vierge
+            Product backlog: Backlog du produit
             Improvements after the defense: Améliorations après la soutenance
         - locale: es
           name: Español
@@ -86,12 +88,14 @@ plugins:
             Results: Resultados
             Verification: Verificación
             Traceability: Trazabilidad
+            Verification report: Informe de verificación
             Quality: Calidad
             Project: Proyecto
             Process: Proceso
             Team: Equipo
             Defense plan: Plan de la defensa
             Rehearsal on a clean machine: Ensayo en una máquina limpia
+            Product backlog: Backlog del producto
             Improvements after the defense: Mejoras tras la defensa
 extra_css:
   - stylesheets/extra.css
@@ -161,6 +165,7 @@ nav:
   - Verification:
       - verification/index.md
       - Traceability: traceability.md
+      - Verification report: verification-report.md
       - Quality: quality.md
   - Project:
       - project/index.md
@@ -168,6 +173,8 @@ nav:
           - process/index.md
       - Sprint 1: process/sprint-1.md
       - Sprint 2: process/sprint-2.md
+      - Sprint 3: process/sprint-3.md
+      - Product backlog: process/backlog.md
       - Rehearsal on a clean machine: process/rehearsal-clean-machine.md
       - Improvements after the defense: process/v2-after-defense.md
       - Team: team.md
