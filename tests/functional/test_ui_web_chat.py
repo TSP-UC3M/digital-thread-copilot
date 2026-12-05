@@ -30,6 +30,7 @@ EXPECTED = ("GPCA-R03", "GPCA-R06", "GPCA-R07")
 UNRECORDED = "Which colour is the casing of the pump?"
 START_TIMEOUT = 120
 ANSWER_TIMEOUT = 60
+SETTLE = 1.0
 
 
 def free_port() -> int:
@@ -95,6 +96,10 @@ async def ask(url: str, question: str) -> list[dict]:
     async def update_message(step):
         keep(step)
 
+    @client.on("element")
+    async def element(item):
+        received[item["id"]] = {**item, "type": f"element-{item.get('type')}"}
+
     await client.connect(
         url,
         socketio_path="/ws/socket.io",
@@ -112,6 +117,7 @@ async def ask(url: str, question: str) -> list[dict]:
         }
         await client.emit("client_message", {"message": message, "fileReferences": None})
         await asyncio.wait_for(answered.wait(), ANSWER_TIMEOUT)
+        await asyncio.sleep(SETTLE)  # the elements of a message are sent just after it
     finally:
         await client.disconnect()
     return list(received.values())
@@ -141,6 +147,17 @@ def test_web_chat_answers_with_artifact_identifiers(web_chat):
     assert all(step.get("output") and step.get("language") == "json" for step in tool_steps), "results are shown"
     assert any("GPCA-R03" in step["output"] for step in tool_steps), "the cited identifier comes from a tool result"
     assert any(step.get("name", "").startswith("trace GPCA-ME09: ") for step in tool_steps), "the step says what it did"
+
+
+@pytest.mark.req("FR-UI-02")
+def test_web_chat_attaches_the_picture_of_the_subgraph(web_chat):
+    received = asyncio.run(ask(web_chat, QUESTION))
+
+    answer = next(step for step in received if step.get("type") == "assistant_message")
+    pictures = [item for item in received if item.get("type") == "element-image"]
+    assert len(pictures) == 1, "one picture of the subgraph under the answer"
+    assert pictures[0]["mime"] == "image/svg+xml" and pictures[0]["display"] == "inline"
+    assert pictures[0]["forId"] == answer["id"]
 
 
 @pytest.mark.req("FR-UI-01")

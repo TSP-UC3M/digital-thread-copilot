@@ -16,7 +16,7 @@ from typing import Any
 from digital_thread_copilot.copilot.agent import IDENTIFIER
 from digital_thread_copilot.copilot.guardrail import GuardedAnswer
 from digital_thread_copilot.copilot.ports import ToolCall
-from digital_thread_copilot.ui import subgraph
+from digital_thread_copilot.ui import picture, subgraph
 
 Ask = Callable[[str], Awaitable[GuardedAnswer]]
 """The question callable given by the composition root: the agent behind the guardrail."""
@@ -179,6 +179,15 @@ def answer_text(answer: GuardedAnswer) -> str:
         action = "replaced the answer by the fixed reply" if answer.replaced else "asked the model once more"
         lines += ["", f"_Guardrail: {action} ({reasons})_"]
     return "\n".join(lines)
+
+
+PICTURE_NAME = "subgraph.svg"
+"""Name of the picture of the subgraph attached to an answer (plan step H9)."""
+
+
+def subgraph_picture(answer: GuardedAnswer) -> str:
+    """SVG picture of the artifacts and links returned by the tools of the answer; empty when there are none."""
+    return picture.svg(subgraph.subgraph(answer))
 
 
 NO_RECORDING = (

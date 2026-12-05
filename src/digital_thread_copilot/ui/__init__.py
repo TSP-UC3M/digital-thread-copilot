@@ -7,8 +7,9 @@ model, and hands the question callable to `ui.server.serve`.
 - `render`: turns a guarded answer into what the chat shows (tool steps, answer, trace, cited artifacts, links to
   the case study artifacts page); no Chainlit.
 - `subgraph`: the artifacts and links returned by the tools of the accepted turn, and their chains; no Chainlit.
+- `picture`: the SVG picture of that subgraph (plan step H9); no Chainlit.
 - `assets`: logo, favicon, theme and colours of the artifact kinds.
-- `chat`: the Chainlit handlers (suggested questions, one message in, tool steps and the answer out).
+- `chat`: the Chainlit handlers (suggested questions, one message in, tool steps, the answer and its picture out).
 - `app`: the file that Chainlit loads; it only imports `chat`.
 - `server`: writes the look of the chat in the application folder and starts the Chainlit server.
 """
