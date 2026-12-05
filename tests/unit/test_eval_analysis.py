@@ -265,3 +265,60 @@ def test_a_real_run_file_names_its_setup(runs):
         assert f"| {row} | " in page
     assert "## Deviations from the protocol\n\nNone." in page
     assert "at most 5 % |" in page
+
+
+def replication_of(runs: dict) -> dict:
+    """The fictitious runs relabelled as a replication with another model and other settings."""
+    return {**copy.deepcopy(runs), "purpose": "replication", "model": "auto", "wire_api": "completions"}
+
+
+def test_a_replication_is_refused_as_the_runs_that_decide(runs, tmp_path):
+    path = tmp_path / "replication.json"
+    path.write_text(json.dumps(replication_of(runs)), encoding="utf-8")
+    with pytest.raises(analysis.AnalysisError, match="never decides the hypothesis"):
+        analysis.load_measurement(path, QUESTIONS)
+    assert analysis.main([str(path), "--out", str(tmp_path / "page.md")]) == 2
+
+
+def test_only_a_replication_is_accepted_with_the_replication_option(runs, tmp_path):
+    with pytest.raises(analysis.AnalysisError, match="purpose must be 'replication'"):
+        analysis.load_replication(FICTITIOUS, QUESTIONS)
+
+
+def test_the_replication_has_its_own_table_and_leaves_the_verdict_unchanged(runs):
+    source = "tests/fixtures/eval/fictitious-runs.json"
+    without = analysis.render(runs, QUESTIONS, source)
+    replication = replication_of(runs)
+    with_it = analysis.render(runs, QUESTIONS, source, (replication, "eval/runs/replication.json"))
+    section = with_it.split("## Replication with another model (does not decide the hypothesis)")[1]
+    section = section.split("## Deviations from the protocol")[0]
+    assert without == with_it.replace(
+        "## Replication with another model (does not decide the hypothesis)" + section, ""
+    )
+    c = [run for run in replication["runs"] if run["configuration"] == "C"]
+    cited, hallucinated = sum(r["cited_raw"] for r in c), sum(r["hallucinated_raw"] for r in c)
+    assert f"| C, raw answer | {analysis.Summary.mean(analysis.summarize(c, 'C').recall):.3f} |" in section
+    assert f"| {hallucinated} of {cited} |" in section
+    assert "never in the verdict (ADR-0015)" in section
+    assert "API `completions` (measurement: `not given`)" in section
+    assert "chosen by GitHub Copilot" in section
+
+
+def test_the_published_page_shows_the_stored_replication_apart():
+    page = (ROOT / "docs" / "05-evaluation.md").read_text(encoding="utf-8")
+    verdict, rest = page.split("## Replication with another model (does not decide the hypothesis)")
+    assert "eval/runs/replication-copilot-auto.json" in rest
+    assert "replication-copilot-auto" not in verdict
+    assert (
+        analysis.main(
+            [
+                str(ROOT / "eval" / "runs" / "measurement.json"),
+                "--replication",
+                str(ROOT / "eval" / "runs" / "replication-copilot-auto.json"),
+                "--out",
+                str(ROOT / "docs" / "05-evaluation.md"),
+                "--check",
+            ]
+        )
+        == 0
+    )

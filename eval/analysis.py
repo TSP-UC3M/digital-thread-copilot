@@ -22,8 +22,12 @@ fields from `model_version` to `finished` are required unless `fictitious` is tr
 dropped from every configuration. `excluded` and `deviations` are optional and listed on the page.
 Other fields (raw answers, tool calls, tokens) may be present and are ignored.
 
+A replication (`"purpose": "replication"`, same format) is read only through `--replication`: it gets a
+descriptive table of its own on the page and never enters the verdict (ADR-0015). A file with this purpose
+given as the main runs is refused.
+
 Usage:
-    python eval/analysis.py RUNS.json [--out docs/05-evaluation.md] [--check]
+    python eval/analysis.py RUNS.json [--replication REPLICATION.json] [--out docs/05-evaluation.md] [--check]
 """
 
 import argparse
@@ -353,6 +357,83 @@ def load_runs(path: Path, questions: list[dict]) -> dict:
     return {**document, "runs": kept}
 
 
+REPLICATION = "replication"
+"""Value of the field `purpose` of a replication run file (ADR-0015, decision I2-REP)."""
+
+
+def load_measurement(path: Path, questions: list[dict]) -> dict:
+    """The run file that decides the hypothesis; a replication is refused (ADR-0015)."""
+    document = load_runs(path, questions)
+    if document.get("purpose") == REPLICATION:
+        raise AnalysisError(f"{path} is a replication: it never decides the hypothesis; give it with --replication")
+    return document
+
+
+def load_replication(path: Path, questions: list[dict]) -> dict:
+    """A replication run file, checked like the measurement; its purpose must be `replication`."""
+    document = load_runs(path, questions)
+    if document.get("purpose") != REPLICATION:
+        raise AnalysisError(f"{path}: purpose must be {REPLICATION!r} for --replication")
+    return document
+
+
+def replication_section(replication: dict, measurement: dict, source: str) -> list[str]:
+    """Descriptive table of a replication, apart from the verdict (ADR-0015): no test, no threshold."""
+    runs = replication["runs"]
+    served: dict[str, int] = defaultdict(int)
+    for run in runs:
+        for model in (run.get("usage") or {}).get("served_models", []):
+            served[model] += 1
+
+    def counts(configuration: str, kind: str) -> str:
+        mine = [run for run in runs if run["configuration"] == configuration]
+        cited = sum(run[f"cited_{kind}"] for run in mine)
+        hallucinated = sum(run[f"hallucinated_{kind}"] for run in mine)
+        return f"{hallucinated} of {cited}"
+
+    summaries = {c: summarize(runs, c) for c in CONFIGURATIONS}
+    c = summaries["C"]
+    lines = [
+        "## Replication with another model (does not decide the hypothesis)",
+        "",
+        f"Generated from `{source}` ({len(runs)} runs, {replication.get('started', 'not given')} to "
+        f"{replication.get('finished', 'not given')}). Reported apart and never in the verdict (ADR-0015); "
+        "descriptive only, no test.",
+        "",
+        "| Configuration | Mean recall | Mean precision | Hallucinated of cited identifiers |",
+        "| --- | --- | --- | --- |",
+        f"| C, raw answer | {Summary.mean(c.recall):.3f} | {Summary.mean(c.precision_raw):.3f} | "
+        f"{counts('C', 'raw')} |",
+        f"| C, after the guardrail | {Summary.mean(c.recall):.3f} | {Summary.mean(c.precision_guarded):.3f} | "
+        f"{counts('C', 'guarded')} |",
+    ]
+    for name in ("R1", "R2"):
+        s = summaries[name]
+        lines.append(
+            f"| {name} | {Summary.mean(s.recall):.3f} | {Summary.mean(s.precision_raw):.3f} | {counts(name, 'raw')} |"
+        )
+
+    def get(document: dict, field: str) -> str:
+        return str(document.get(field) or "not given")
+
+    model = get(replication, "model")
+    chosen = ", chosen by GitHub Copilot for each call" if model == "auto" else ""
+    served_text = ", ".join(f"{name} ({n} runs)" for name, n in sorted(served.items(), key=lambda kv: -kv[1]))
+    lines += [
+        "",
+        "Recall is read on the raw answer in both rows of C.",
+        "",
+        f"- Model `{model}`: {replication.get('model_version', 'version not given')}{chosen}"
+        + (f"; served by {served_text}, as reported by the SDK." if served_text else "."),
+        f"- API `{get(replication, 'wire_api')}` (measurement: `{get(measurement, 'wire_api')}`); "
+        f"reasoning: {get(replication, 'reasoning')} (measurement: {get(measurement, 'reasoning')}).",
+        "- This is therefore not the configuration of the measurement: the same questions, configurations, "
+        "repetitions and harness, with another model and other settings.",
+        "",
+    ]
+    return lines
+
+
 def summarize(runs: list[dict], configuration: str) -> Summary:
     mine = [run for run in runs if run["configuration"] == configuration]
     by_question = defaultdict(list)
@@ -454,7 +535,7 @@ def decision(results: list[Threshold]) -> str:
 # Page
 
 
-def render(document: dict, questions: list[dict], source: str) -> str:
+def render(document: dict, questions: list[dict], source: str, replication: tuple[dict, str] | None = None) -> str:
     runs = document["runs"]
     summaries = {c: summarize(runs, c) for c in CONFIGURATIONS}
     c, r1, r2 = summaries["C"], summaries["R1"], summaries["R2"]
@@ -581,7 +662,10 @@ def render(document: dict, questions: list[dict], source: str) -> str:
     ]
     for name, s in summaries.items():
         lines.append(f"| {name} | {s.unstable_questions} | {s.max_recall_range:.3f} |")
-    lines += ["", "## Deviations from the protocol", ""]
+    lines.append("")
+    if replication is not None:
+        lines += replication_section(replication[0], document, replication[1])
+    lines += ["## Deviations from the protocol", ""]
     deviations = [f"{item['question']} excluded from every configuration: {item['reason']}" for item in excluded]
     deviations += list(document.get("deviations", []))
     lines += [f"- {text}" for text in deviations] or ["None."]
@@ -611,27 +695,40 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("runs", type=Path, help="JSON file of the runs (format dtc-eval-runs/1)")
     parser.add_argument("--out", type=Path, default=PAGE, help="page to write (default: docs/05-evaluation.md)")
     parser.add_argument("--check", action="store_true", help="fail if the page differs from the generated one")
+    parser.add_argument(
+        "--replication", type=Path, help="JSON file of a replication, shown apart and never in the verdict"
+    )
     args = parser.parse_args(argv)
     questions = yaml.safe_load(QUESTIONS.read_text(encoding="utf-8"))["questions"]
     try:
-        document = load_runs(args.runs, questions)
+        document = load_measurement(args.runs, questions)
+        replication = None
+        if args.replication is not None:
+            replication = (load_replication(args.replication, questions), _source(args.replication))
     except AnalysisError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
-    try:
-        source = args.runs.resolve().relative_to(ROOT).as_posix()
-    except ValueError:
-        source = args.runs.name
-    page = render(document, questions, source)
+    source = _source(args.runs)
+    page = render(document, questions, source, replication)
     if args.check:
         current = args.out.read_text(encoding="utf-8") if args.out.exists() else ""
         if current != page:
-            print(f"{args.out} is not up to date: run python eval/analysis.py {args.runs}", file=sys.stderr)
+            command = f"python eval/analysis.py {args.runs}" + (
+                f" --replication {args.replication}" if args.replication else ""
+            )
+            print(f"{args.out} is not up to date: run {command}", file=sys.stderr)
             return 1
         return 0
     args.out.write_text(page, encoding="utf-8")
     print(f"Wrote {args.out}")
     return 0
+
+
+def _source(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.name
 
 
 if __name__ == "__main__":
