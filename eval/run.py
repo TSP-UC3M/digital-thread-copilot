@@ -31,6 +31,14 @@ it is a measured failure. Any other error stops the command at once. Each turn o
 
 Each run also stores what section 9 of the protocol asks for the audit (answers, cited identifiers, turns and
 tool calls, date, token usage reported by the SDK); eval/analysis.py ignores these fields.
+
+Replication (ADR-0015, optional, reported apart, never in the verdict): without `DTC_BASE_URL` the model is reached
+through the GitHub Copilot login of the machine. With a Copilot Free or Student plan, only the model `auto` is
+available, chosen by Copilot; the models that served each run are recorded from the SDK (`served_models`, per run
+and for the file), and the file is marked `--purpose replication`. `--limit` stops after a number of new runs, so
+that the quota can be checked before the same command resumes:
+
+    python eval/run.py --out eval/runs/replication-copilot-auto.json --purpose replication --limit 20
 """
 
 import argparse
@@ -196,7 +204,10 @@ class MeteredModel:
         data = getattr(event, "data", None)
         if kind == "assistant.usage":
             self.calls.append(
-                {field: getattr(data, field, None) for field in ("input_tokens", "output_tokens", "reasoning_tokens")}
+                {
+                    field: getattr(data, field, None)
+                    for field in ("model", "input_tokens", "output_tokens", "reasoning_tokens")
+                }
             )
         elif kind == "assistant.reasoning":
             self.reasoning_chars += len(getattr(data, "content", "") or "")
@@ -434,6 +445,7 @@ async def run_one(
             "output_tokens": sum(c["output_tokens"] or 0 for c in model.calls),
             "reasoning_chars": model.reasoning_chars,
             "visible_chars": visible,
+            "served_models": list(dict.fromkeys(c["model"] for c in model.calls if c["model"])),
         }
     return record
 
@@ -509,8 +521,12 @@ def main(
     parser.add_argument("--repetitions", type=int, default=REPETITIONS)
     parser.add_argument("--seed", type=int, help="seed of the order of the runs (default: drawn and recorded)")
     parser.add_argument(
-        "--purpose", choices=("measurement", "check"), default="measurement", help="check: a run of the harness"
+        "--purpose",
+        choices=("measurement", "check", "replication"),
+        default="measurement",
+        help="check: a run of the harness; replication: reported apart, never in the verdict (ADR-0015)",
     )
+    parser.add_argument("--limit", type=int, help="stop after this number of new runs (the same command resumes)")
     args = parser.parse_args(argv)
     env = os.environ if environ is None else environ
     try:
@@ -538,6 +554,7 @@ def main(
     r2_message = r2_system_message()
     done = {(r["question"], r["configuration"], r["repetition"]) for r in document["runs"]}
     order = plan(list(by_id), args.configurations, args.repetitions, document["order_seed"])
+    new_runs = 0
     for index, (question_id, configuration, repetition) in enumerate(order, start=1):
         if (question_id, configuration, repetition) in done:
             continue
@@ -568,6 +585,9 @@ def main(
         record = {"question": question_id, "configuration": configuration, "repetition": repetition, **record}
         record["attempts"] = attempt
         document["runs"].append(record)
+        served = record.get("usage", {}).get("served_models", [])
+        if served or "served_models" in document:
+            document["served_models"] = sorted(set(document.get("served_models", [])) | set(served))
         if live and env.get("DTC_BASE_URL") and "context_length_loaded" not in document:
             document["context_length_loaded"] = loaded_context(env["DTC_BASE_URL"], model.name, fetch)
             if document["context_length_loaded"] != document["context_length"]:
@@ -584,6 +604,10 @@ def main(
             f"[{index}/{len(order)}] {question_id} {configuration} {repetition}: recall {record['recall']:.2f}, "
             f"precision {record['precision_raw']:.2f}, {record['seconds']:.0f} s"
         )
+        new_runs += 1
+        if args.limit is not None and new_runs >= args.limit and len(document["runs"]) < len(order):
+            print(f"stopped after {new_runs} new runs (--limit): run the same command to resume")
+            return 0
     _report(document, len(r2_message))
     return 0
 
