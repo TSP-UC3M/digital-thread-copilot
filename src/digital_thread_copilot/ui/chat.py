@@ -34,7 +34,7 @@ async def starters(user=None, language=None) -> list[cl.Starter]:
 
 @cl.on_message
 async def on_message(message: cl.Message) -> None:
-    """One question in; the tool calls of the agent as steps, then the answer with its trace and cited artifacts."""
+    """One question in; the tool calls as steps, then the answer with its trace, cited artifacts and subgraph."""
     if _ask is None:
         raise RuntimeError("the web chat is not configured: start it with `dtc serve`")
     try:
@@ -48,4 +48,18 @@ async def on_message(message: cl.Message) -> None:
             step.input = view.input
             step.output = view.output
             step.is_error = view.is_error
-    await cl.Message(content=render.answer_text(answer)).send()
+    drawing = render.subgraph_picture(answer)
+    elements = (
+        [
+            cl.Image(
+                name=render.PICTURE_NAME,
+                content=drawing.encode("utf-8"),
+                mime="image/svg+xml",
+                display="inline",
+                size="large",
+            )
+        ]
+        if drawing
+        else []
+    )
+    await cl.Message(content=render.answer_text(answer), elements=elements).send()
