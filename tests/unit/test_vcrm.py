@@ -4,12 +4,14 @@ import csv
 import importlib.util
 import json
 import pathlib
+import re
 import sys
 
 import pytest
 import yaml
 
-SCRIPT = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "vcrm.py"
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "scripts" / "vcrm.py"
 spec = importlib.util.spec_from_file_location("vcrm", SCRIPT)
 vcrm = importlib.util.module_from_spec(spec)
 sys.modules["vcrm"] = vcrm  # dataclasses look the module up by name
@@ -193,3 +195,93 @@ def test_gate_of_f7_fails_when_a_must_requirement_has_no_test(run, capsys):
     assert code == 1
     assert "R-2: must requirement verified by test has no test" in capsys.readouterr().err
     assert statuses(text)["R-1"] == "In progress"
+
+
+def section(text, title):
+    """Lines of one section of a generated page, from its title to the next title of the same level."""
+    return text.split(title + "\n", 1)[1].split("\n## ", 1)[0].splitlines()
+
+
+def table_ids(lines):
+    return [line.split("|")[1].strip() for line in lines if line.startswith("| R-")]
+
+
+def test_report_lists_every_must_with_its_evidence_and_each_gap_with_its_reason(run, tmp_path):
+    # Report of step J3: a must is verified when Passed; the reason of a gap comes from the baseline.
+    baseline = {
+        "requirements": [
+            requirement("R-1"),
+            requirement("R-2", observations="placeholder only, decision X"),
+            requirement("R-3", method="inspection", status="passed", evidence="PR 42"),
+            requirement("R-4", method="inspection"),
+            requirement("R-5", priority="S"),
+        ]
+    }
+    evidence = {
+        "tests/unit/test_a.py::test_one": {"requirements": ["R-1"], "outcome": "passed"},
+        "tests/unit/test_a.py::test_two[x]": {"requirements": ["R-1"], "outcome": "passed"},
+        "tests/unit/planned/test_p.py::test_r2": {"requirements": ["R-2"], "outcome": "skipped"},
+    }
+    report = tmp_path / "verification-report.md"
+    code, _, _ = run(baseline, evidence, "--fail-on", "coverage", "--report", str(report))
+    text = report.read_text(encoding="utf-8")
+    musts = section(text, "## Must requirements")
+    assert table_ids(musts) == ["R-1", "R-2", "R-3", "R-4"]
+    link = "[test_a.py](https://github.com/TSP-UC3M/digital-thread-copilot/blob/main/tests/unit/test_a.py) (2)"
+    assert link in next(line for line in musts if line.startswith("| R-1 |"))
+    assert "| Inspection (I) | Passed | PR 42 |" in next(line for line in musts if line.startswith("| R-3 |"))
+    assert "| 4 | 2 | 2 | 50 % |" in text
+    gaps = section(text, "## Must requirements not verified")
+    assert table_ids(gaps) == ["R-2", "R-4"]
+    assert "| R-2 | Test (T) | In progress | placeholder only, decision X |" in gaps
+    assert f"| R-4 | Inspection (I) | Pending | {vcrm.NO_REASON} |" in gaps
+    assert table_ids(section(text, "## Other requirements")) == ["R-5"]
+    assert "[Rehearsal on a clean machine](process/rehearsal-clean-machine.md)" in text
+    assert code == 0  # the report never changes the exit rule (decision J3-GATE)
+
+
+def test_report_in_ci_links_the_tests_at_the_commit_of_the_run(run, tmp_path, monkeypatch):
+    monkeypatch.setenv("GITHUB_RUN_ID", "123")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "org/repo")
+    monkeypatch.setenv("GITHUB_SHA", "abcdef1234567")
+    report = tmp_path / "verification-report.md"
+    evidence = {"tests/unit/test_a.py::test_one": {"requirements": ["R-1"], "outcome": "passed"}}
+    run({"requirements": [requirement("R-1")]}, evidence, "--report", str(report))
+    text = report.read_text(encoding="utf-8")
+    assert "Test results: [CI run 123](https://github.com/org/repo/actions/runs/123), commit `abcdef1`, " in text
+    assert "/blob/abcdef1234567/tests/unit/test_a.py) (1)<br>[CI run 123]" in text
+
+
+def test_report_without_results_invents_no_test_result(run, tmp_path):
+    report = tmp_path / "verification-report.md"
+    evidence = {"tests/unit/test_a.py::test_one": {"requirements": ["R-1"], "outcome": "passed"}}
+    baseline = {"requirements": [requirement("R-1"), requirement("R-2", method="analysis", observations="why")]}
+    run(baseline, evidence, "--report", str(report), "--without-results")
+    text = report.read_text(encoding="utf-8")
+    assert f"Test results: {vcrm.NO_RUN_LABEL}." in text
+    assert "| R-1 | The system shall do R-1. | Test (T) | Not run here | Not run here |" in text
+    assert table_ids(section(text, "## Must requirements not verified")) == ["R-2"]
+    assert "Passed" not in text
+
+
+def test_committed_report_is_the_generated_report_without_results():
+    baseline = yaml.safe_load((ROOT / "requirements" / "requirements.yaml").read_text(encoding="utf-8"))
+    expected = vcrm.to_report(vcrm.build(baseline, {}), vcrm.NO_RUN_LABEL, None)
+    page = (ROOT / "docs" / "verification-report.md").read_text(encoding="utf-8")
+    assert page == expected, "run: python scripts/vcrm.py --report docs/verification-report.md --without-results"
+
+
+def test_each_must_that_cannot_be_verified_yet_has_a_reason_in_the_baseline():
+    # A must kept as a placeholder (decision PAR-2) or not yet verified by a member is listed with its reason.
+    planned = "".join(
+        path.read_text(encoding="utf-8") for path in (ROOT / "tests" / "unit" / "planned").glob("test_*.py")
+    )
+    placeholders = set(re.findall(r'req\("([^"]+)"\)', planned))
+    baseline = yaml.safe_load((ROOT / "requirements" / "requirements.yaml").read_text(encoding="utf-8"))
+    for req in baseline["requirements"]:
+        if req["priority"] != "M" or req["status"] == "removed":
+            continue
+        ver = req["verification"]
+        open_ = req["id"] in placeholders if ver["method"] == "test" else ver.get("status", "pending") != "passed"
+        if open_:
+            assert ver.get("observations", "").strip(), f"{req['id']}: give the reason in verification.observations"

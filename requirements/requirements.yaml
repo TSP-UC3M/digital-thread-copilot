@@ -138,6 +138,7 @@ requirements:
     verification:
       method: analysis
       criterion: "The 20 reference questions of OE5 are answered."
+      observations: "Not verified yet: analysis of the measured runs of step I2 by a member planned in step J3, by 2026-12-08; status and evidence are written here only once the member gives the evidence."
     traces_to: [OE4, OE5]
     priority: M
     status: changed
@@ -237,6 +238,7 @@ requirements:
     verification:
       method: test
       criterion: "After a confirmed generation, the log has exactly one new entry."
+      observations: "Not verified: placeholder test only (tests/unit/planned/), not kept among the 3 tests of step H3 under the fallback rule of block H (decisions T1-FH, H3-T); listed on the page of improvements after the defense."
     traces_to: [OE4]
     priority: M
     status: unchanged
@@ -303,6 +305,7 @@ requirements:
     verification:
       method: inspection
       criterion: "The CI pipeline recomputes the metrics from the stored runs, without credential, and publishes the table."
+      observations: "Not verified yet: inspection of the workflow eval.yml and of its last run on main by a member planned in step J3, by 2026-12-08; status and evidence are written here only once the member gives the evidence."
     traces_to: [OE5]
     priority: M
     status: changed
@@ -325,6 +328,7 @@ requirements:
     verification:
       method: inspection
       criterion: "No credential in the repository history (secret scan in CI)."
+      observations: "Not verified yet: inspection of the secret scan and of the code that reads the credentials by a member planned in step J3, by 2026-12-08; status and evidence are written here only once the member gives the evidence."
     traces_to: [OE4]
     priority: M
     status: changed
@@ -336,6 +340,7 @@ requirements:
     verification:
       method: test
       criterion: "An artifact containing an injected instruction does not change the tool calls."
+      observations: "Not verified: placeholder test only (tests/unit/planned/), not kept among the 3 tests of step H3 under the fallback rule of block H (decisions T1-FH, H3-T); listed on the page of improvements after the defense."
     traces_to: [OE4]
     priority: M
     status: changed
