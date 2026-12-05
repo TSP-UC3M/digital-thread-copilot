@@ -21,6 +21,8 @@ from datetime import UTC, datetime
 import pytest
 import socketio
 
+from digital_thread_copilot.ui import render
+
 pytestmark = pytest.mark.functional
 
 QUESTION = "Component GPCA-ME09: which requirements is it responsible for?"
@@ -130,12 +132,15 @@ def test_web_chat_answers_with_artifact_identifiers(web_chat):
     for identifier in EXPECTED:
         assert identifier in answers[0]
     assert "Cited artifacts" in answers[0]
+    assert f"[GPCA-R03]({render.artifact_url('GPCA-R03')})" in answers[0], "identifiers link to the artifacts page"
+    assert "**Trace**" in answers[0] and "GPCA-ME09" in answers[0].split("**Trace**", 1)[1]
 
     tool_steps = [step for step in received if step.get("type") == "tool"]
     assert tool_steps, "the steps of the agent (tool calls) are shown before the answer"
     assert all(not step.get("isError") for step in tool_steps)
     assert all(step.get("output") and step.get("language") == "json" for step in tool_steps), "results are shown"
     assert any("GPCA-R03" in step["output"] for step in tool_steps), "the cited identifier comes from a tool result"
+    assert any(step.get("name", "").startswith("trace GPCA-ME09: ") for step in tool_steps), "the step says what it did"
 
 
 @pytest.mark.req("FR-UI-01")
@@ -144,6 +149,15 @@ def test_web_chat_suggests_the_scenario_and_takes_no_file(web_chat):
 
     assert QUESTION in [starter["message"] for starter in page["starters"]]
     assert not page["features"]["spontaneous_file_upload"]["enabled"]
+
+
+def test_web_chat_serves_the_logo_and_the_theme(web_chat):
+    with urllib.request.urlopen(web_chat + "/logo?theme=light", timeout=10) as response:
+        assert b"Digital thread copilot" in response.read(), "the logo of the copilot, not the one of Chainlit"
+    with urllib.request.urlopen(web_chat + "/public/theme.json", timeout=10) as response:
+        assert set(json.load(response)["variables"]) == {"light", "dark"}
+    with urllib.request.urlopen(web_chat + "/", timeout=10) as response:
+        assert "window.theme = " in response.read().decode("utf-8"), "the page applies the theme"
 
 
 @pytest.mark.req("FR-UI-01")

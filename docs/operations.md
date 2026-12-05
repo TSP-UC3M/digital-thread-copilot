@@ -63,3 +63,4 @@ docker compose up --wait
 - `port is already allocated`: another program uses port 8000; stop it, or stop a previous run with `docker compose down`.
 - The build stops at a test: the output of Docker shows the failing check, as `python scripts/dev.py check` would locally.
 - On Windows, the import contracts may fail locally outside Docker (an application control policy can block the compiled module of import-linter); inside the image they run on Linux.
+- On Windows, `dtc serve` and the functional tests of the web chat may stop outside Docker with `DLL load failed while importing cygrpc` (an application control policy blocks grpc, pulled by Chainlit); run the chat with the single command above, which runs them on Linux (decision WIN-AC).
