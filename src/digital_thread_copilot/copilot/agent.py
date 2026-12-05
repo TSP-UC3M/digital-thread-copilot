@@ -85,6 +85,11 @@ class Agent:
         self.system_message = system_message or (SYSTEM_MESSAGE if copilot else LLM_ONLY_SYSTEM_MESSAGE)
         self.tools = tool_specs() if copilot else ()
 
+    @property
+    def model(self) -> Model:
+        """The model of the agent (read by the recording of the smoke test)."""
+        return self._model
+
     async def answer(self, question: str) -> Answer:
         """Run one turn and return the answer with the tool calls of the turn."""
         calls: list[ToolCall] = []
