@@ -26,6 +26,10 @@ jobs:
             echo "No measured runs stored yet ($runs): nothing to recompute." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          python eval/analysis.py "$runs" --check
-          python eval/analysis.py "$runs" --out "$RUNNER_TEMP/05-evaluation.md"
+          # A replication is shown apart on the page and never enters the verdict (ADR-0015).
+          replication=eval/runs/replication-copilot-auto.json
+          extra=()
+          if [ -f "$replication" ]; then extra=(--replication "$replication"); fi
+          python eval/analysis.py "$runs" "${extra[@]}" --check
+          python eval/analysis.py "$runs" "${extra[@]}" --out "$RUNNER_TEMP/05-evaluation.md"
           cat "$RUNNER_TEMP/05-evaluation.md" >> "$GITHUB_STEP_SUMMARY"

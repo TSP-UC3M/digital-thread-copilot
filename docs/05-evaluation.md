@@ -74,6 +74,23 @@ Wilcoxon signed-rank tests on the per question means, p-values adjusted by the H
 | R1 | 5 | 0.667 |
 | R2 | 4 | 1.000 |
 
+## Replication with another model (does not decide the hypothesis)
+
+Generated from `eval/runs/replication-copilot-auto.json` (180 runs, 2026-12-05T15:21:00+00:00 to 2026-12-05T15:50:00+00:00). Reported apart and never in the verdict (ADR-0015); descriptive only, no test.
+
+| Configuration | Mean recall | Mean precision | Hallucinated of cited identifiers |
+| --- | --- | --- | --- |
+| C, raw answer | 0.983 | 0.975 | 0 of 170 |
+| C, after the guardrail | 0.983 | 0.975 | 0 of 170 |
+| R1 | 0.000 | 0.000 | 0 of 0 |
+| R2 | 0.983 | 0.975 | 0 of 213 |
+
+Recall is read on the raw answer in both rows of C.
+
+- Model `auto`: not pinned by the provider, chosen by GitHub Copilot for each call; served by mai-code-2-flash (167 runs), gpt-6-luna (13 runs), as reported by the SDK.
+- API `completions` (measurement: `responses`); reasoning: provider default (measurement: none).
+- This is therefore not the configuration of the measurement: the same questions, configurations, repetitions and harness, with another model and other settings.
+
 ## Deviations from the protocol
 
 - Q02 C repetition 2: 246 s instead of about 30 s; the computer of the runs ran on battery until it was nearly empty and slowed down or paused during this run (it ended at 2026-12-04T01:15:03Z), then the same process went on. Its answer and metrics are normal; its time is not representative.
