@@ -32,7 +32,11 @@ Each block has one owner, who answers for its deliverables, and one reviewer, wh
 
 Exceptions inside a block, by step: the project requirements (C1) are owned by Elio Bonnenfant; the ingestion of the requirements (G1) and of the test cases and results (G3) by Séléné Colle Conte since the replanning of sprint 3 (2026-11-29); the guardrails (H3) by Séléné Colle Conte; the generation of draft test cases (H4) by Elio Bonnenfant; the metrics harness (I2) by Séléné Colle Conte; the final competition (K4) by Elio Bonnenfant; the defense (K3) by the three members. The assignee of each issue is the owner of its step.
 
-From 2026-11-30 the work of each step is prepared in parallel sessions and every pull request is opened by Séléné Colle Conte from her account. Ferdinand Lacroix reviews and approves them, except in the blocks he owns (A, C, H), which Elio Bonnenfant reviews; when a reviewer is away, the other member who is not the author approves. From 2026-11-29 to 2026-11-30 the pull requests were opened by Ferdinand Lacroix and approved by Séléné Colle Conte or Elio Bonnenfant.
+### How the work is prepared
+
+From 2026-11-29, the steps of the plan are prepared in parallel, each by a working session of a generative AI assistant (Claude, Anthropic) dedicated to one group of steps: case study data, ontology and shapes, requirements and traceability, ingestion and tools, reference questions, copilot, delivery, evaluation, documentation and defense. Each session works in its own copy of the repository (a git worktree) and writes only the files of its steps, so that two sessions never change the same file. All sessions follow one written rule set: the order between steps, the checks to run before a push, the format of commits and pull requests, and the rule that every use of AI is declared on the [AI usage](ai-usage.md) page. A coordination session keeps the decisions, the plan and the status, and answers the questions that concern more than one group. From 2026-12-03, Elio Bonnenfant also prepares his steps in his own assistant session on his computer, under the same rule set.
+
+The members keep every decision and every check: they choose between the options a session proposes, read what it prepared, run the local checks, commit and push each pull request from their own account, and approve the pull requests of the others with a note that states what they checked, as for any other pull request. A session never approves anything. The decisions taken this way are recorded with the name of the member who took them.
 
 ## Planning objects
 
