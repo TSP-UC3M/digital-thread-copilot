@@ -1,41 +1,59 @@
 # Defense plan
 
-Skeleton of the slides of the final defense (week 14): sections, time per section and speaker per section. It is fixed early so that each member knows which part he or she presents and which evidence to collect during the project.
+Plan of the slides of the final presentation of Thursday 2026-12-10: one message per slide, the source of every figure, and a proposed speaker per slide. The slides themselves, the demonstration clips and the question sheet are stored in this folder.
 
-!!! warning "Assumptions to confirm"
-    On 2026-11-19 the professor said that 3 professors attend the final presentation, with slides, and rank the projects and the presentations (panel vote, 30 % of the grade). The duration of the presentation is not known yet. The minutes below assume 15 minutes of presentation; the shares in percent are what the team commits to, and the minutes are recomputed when the duration is known. The speakers are a proposal that follows the roles of the [Team](../team.md) page, to be confirmed by the team.
+!!! warning "To decide by the team"
+    The speakers below are a proposal that follows the roles of the [Team](../team.md) page (7, 7 and 6 slides). The slides and the talk are in English (decided on 2026-12-05).
 
-## Sections
+## Format
 
-| # | Section | Content | Evidence shown | Share | Minutes (of 15) | Speaker |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | Problem | Symptom, cause and interest on the infusion pump case; one traceability question answered by hand | Problem statement | 10 % | 1.5 | Ferdinand Lacroix |
-| 2 | Hypothesis and objectives | The hypothesis sentence, its thresholds, the reference configurations; OE1 to OE5 in one slide | Problem statement, state of the art (gap) | 10 % | 1.5 | Ferdinand Lacroix |
-| 3 | Data and ontology | Requirements, SysML v2 model, test cases, reference traces; ontology aligned with OSLC and SysML v2; SHACL shapes | Ontology page, case study files | 13 % | 2 | Elio Bonnenfant |
-| 4 | Architecture | Context and components; deterministic tools; agent; guardrails | Architecture page, decision records | 10 % | 1.5 | Ferdinand Lacroix |
-| 5 | Live demonstration | Scripted scenario: one trace question, one impact question, one coverage gap, one generated test case with confirmation, one refused answer | Running system; backup video of at most 3 minutes | 20 % | 3 | Ferdinand Lacroix |
-| 6 | Evaluation result | Protocol in one slide; table metric against threshold; verdict on the hypothesis; threats to validity | Evaluation pages, results files | 17 % | 2.5 | Elio Bonnenfant |
-| 7 | Process and quality evidence | Scrum on GitHub, continuous integration and delivery, single command on a clean machine, quality metrics, traceability matrix, use of generative AI | Process, quality, traceability and AI usage pages | 13 % | 2 | Séléné Colle Conte |
-| 8 | Roles, lessons and limits | Contribution of each member; what failed; what remains | Team page, contributions page (`docs/process/contributions.md`, step K5) | 7 % | 1 | One sentence each, closed by Séléné Colle Conte |
-| | Total | | | 100 % | 15 | |
+Given by the course on 2026-12-05:
 
-Time per speaker with these assumptions: Ferdinand Lacroix 7.5 minutes (of which 3 of demonstration), Elio Bonnenfant 4.5, Séléné Colle Conte 2, shared 1.
+- PechaKucha: 20 slides of 20 seconds each, which advance on their own; 6 minutes 40 seconds in total.
+- Business needs and architecture: the problem, the needs of the business, the architecture and the technical solution, briefly.
+- Demonstration: how the solution works and how it covers the needs.
+- The answers to the three questions of the course (one paragraph of at most five lines each) are part of the presentation: see [Answers to the course questions](course-questions.md).
 
-Balanced variant, for the team to choose: section 4 (architecture) presented by Séléné Colle Conte, which gives Ferdinand Lacroix 6 minutes (of which 3 of demonstration), Elio Bonnenfant 4.5, Séléné Colle Conte 3.5, shared 1.
+Twenty seconds hold about 50 spoken words: each slide carries one sentence of title and at most one figure, table or clip.
+
+## Slides
+
+| # | Time | Message (title of the slide) | Content | Source of the figures | Speaker (proposal) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0:00 | Changing one requirement of an infusion pump means finding everything it touches | One impact question answered by hand on the case study | [Problem statement](../00-planteamiento.md) | Ferdinand Lacroix |
+| 2 | 0:20 | Engineers need trace, impact and coverage answers they can trust | Needs of the business: traceability, impact analysis, coverage gaps, drafted tests; regulated context (IEC 62304) | [Problem statement](../00-planteamiento.md) | Ferdinand Lacroix |
+| 3 | 0:40 | Our hypothesis: a copilot restricted to tools over a graph cites the right artifacts | Hypothesis sentence and its four thresholds | [Problem statement](../00-planteamiento.md), [Evaluation protocol](../evaluation-protocol.md) | Ferdinand Lacroix |
+| 4 | 1:00 | The digital thread of the GPCA pump: 50 artifacts | 12 requirements, 14 model elements, 12 test cases, 12 test results | [Case study artifacts](../case-study.md) | Elio Bonnenfant |
+| 5 | 1:20 | One ontology links requirements, SysML v2 model and tests | OWL ontology aligned with OSLC RM and QM; SHACL shapes validate the graph | [Ontology](../04-ontology.md) | Elio Bonnenfant |
+| 6 | 1:40 | Architecture: the model reaches the graph only through tools | Containers view (C4 level 2), hexagonal style | [Architecture](../02-architecture.md) | Ferdinand Lacroix |
+| 7 | 2:00 | Seven deterministic tools and a guardrail on every answer | search, artifacts, trace, impact, coverage gaps, test results, draft test case; identifiers absent from the tool results are rejected | [Architecture](../02-architecture.md), ADR-0016 | Séléné Colle Conte |
+| 8 | 2:20 | The technical solution runs with one command | GitHub Copilot SDK, local model through Ollama, Chainlit web chat, Docker Compose; replay mode without a key | [Operations guide](../operations.md), ADR-0010, ADR-0011 | Séléné Colle Conte |
+| 9 | 2:40 | Demonstration: one question gives the chain from a requirement to its last result | Clip: GPCA-R05, GPCA-ME04, GPCA-T06, GPCA-T06-RES (steps 1 and 6) | [Demonstration script](demo-script.md) | Ferdinand Lacroix |
+| 10 | 3:00 | Demonstration: what a change would impact | Clip: requirements of GPCA-ME09, test cases affected by GPCA-ME04 (step 2) | [Demonstration script](demo-script.md) | Ferdinand Lacroix |
+| 11 | 3:20 | Demonstration: a coverage gap and a drafted test case, confirmed by the engineer | Clip: GPCA-R12 uncovered, draft GPCA-T13, confirmed write (steps 3 and 4) | [Demonstration script](demo-script.md) | Ferdinand Lacroix |
+| 12 | 3:40 | Demonstration: the copilot refuses what it cannot ground | Clip: "No supporting artifact found." (step 5) | [Demonstration script](demo-script.md) | Séléné Colle Conte |
+| 13 | 4:00 | Evaluation: 20 frozen questions, 3 configurations, 180 runs | C (copilot), R1 (question alone), R2 (whole thread in the prompt); 3 repetitions | [Evaluation results](../05-evaluation.md), Setup | Elio Bonnenfant |
+| 14 | 4:20 | The copilot cites no artifact that does not exist | Recall, precision, hallucination of C, R1 and R2 | [Evaluation results](../05-evaluation.md), Results per configuration | Elio Bonnenfant |
+| 15 | 4:40 | Hypothesis rejected: precision and the test against R2 miss their thresholds | Table threshold, measured, verdict; replication shown apart; main threats to validity | [Evaluation results](../05-evaluation.md), Primary criterion | Elio Bonnenfant |
+| 16 | 5:00 | Scrum on GitHub, every change reviewed and verified | Sprints, backlog, pull requests approved with a note, required checks, traceability matrix, AI usage log | [Product backlog](../process/backlog.md), [Traceability](../traceability.md), [AI usage](../ai-usage.md) | Séléné Colle Conte |
+| 17 | 5:20 | Question 1: the role of agents in the engineering life cycle | Answer 1 | [Answers to the course questions](course-questions.md) | Séléné Colle Conte |
+| 18 | 5:40 | Question 2: why Scrum when coding is solved | Answer 2 | [Answers to the course questions](course-questions.md) | Séléné Colle Conte |
+| 19 | 6:00 | Question 3: three elements of an engineering process with agents, and how to measure them | Answer 3 | [Answers to the course questions](course-questions.md) | Elio Bonnenfant |
+| 20 | 6:20 | Who did what, and what we would do next | Role of each member; main limits; improvements after the defense | [Team](../team.md), [Improvements after the defense](../process/v2-after-defense.md) | Séléné Colle Conte, one sentence each |
 
 ## Rules for the slides
 
 - One message per slide, stated in its title.
-- Every number on a slide is copied from a page of this site and names it.
-- The demonstration follows a written script and has a recorded backup.
-- The slides, the script, the backup video and the question sheet are stored in this repository under `docs/defense/`.
+- Every number on a slide is copied from a page of this site and names it; no figure is typed from memory.
+- The slides advance every 20 seconds; the demonstration is shown by recorded clips, which are also the backup if the live system fails.
+- A live demonstration after the 6 minutes 40 seconds is added only if the professor allows extra time.
+- The slides, the clips and the question sheet are stored in this folder: [Demonstration script](demo-script.md), [Expected questions](question-sheet.md).
 
 ## Still to produce
 
 | Item | Step of the plan | Due |
 | --- | --- | --- |
-| Duration of the presentation and of the questions (format known since 2026-11-19: panel of 3 professors, with slides) | Question to the professor, at the tutoring session | 2026-11-25 |
-| Slides | K3 | 2026-12-09 |
-| Demonstration script and backup video | J4, K3 | 2026-12-07 |
-| Sheet of expected questions with answers | K3 | 2026-12-09 |
-| Timed rehearsals | K3 | 2026-12-09 |
+| Recorded clips of slides 9 to 12 | K3 | 2026-12-08 |
+| Slides (`.pptx`) | K3 | 2026-12-09 |
+| Speakers, decided by the team | K3 | 2026-12-08 |
+| One timed rehearsal, recorded | K3 | 2026-12-09 |
