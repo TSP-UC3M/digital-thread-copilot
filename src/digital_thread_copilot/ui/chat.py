@@ -29,12 +29,12 @@ def configure(ask: Ask, starters: Sequence[str] = ()) -> None:
 @cl.set_starters
 async def starters(user=None, language=None) -> list[cl.Starter]:
     """Suggested questions on an empty chat: the questions of the demonstration scenario."""
-    return [cl.Starter(label=question, message=question) for question in _starters]
+    return [cl.Starter(label=render.starter_label(question), message=question) for question in _starters]
 
 
 @cl.on_message
 async def on_message(message: cl.Message) -> None:
-    """One question in; the tool calls of the agent as steps, then the answer with its cited artifacts."""
+    """One question in; the tool calls of the agent as steps, then the answer with its trace and cited artifacts."""
     if _ask is None:
         raise RuntimeError("the web chat is not configured: start it with `dtc serve`")
     try:
@@ -44,7 +44,7 @@ async def on_message(message: cl.Message) -> None:
         await cl.ErrorMessage(content=render.error_text(error), author=config.ui.name).send()
         return
     for view in render.tool_steps(answer):
-        async with cl.Step(name=view.name, type="tool", language=view.language) as step:
+        async with cl.Step(name=view.summary or view.name, type="tool", language=view.language) as step:
             step.input = view.input
             step.output = view.output
             step.is_error = view.is_error

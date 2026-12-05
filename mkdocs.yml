@@ -46,6 +46,7 @@ plugins:
             Architecture: Architecture
             Decisions: Décisions
             Ontology: Ontologie
+            Case study artifacts: Artefacts du cas d'étude
             Guides: Guides
             User guide: Guide d'utilisation
             Operations guide: Guide d'exploitation
@@ -76,6 +77,7 @@ plugins:
             Architecture: Arquitectura
             Decisions: Decisiones
             Ontology: Ontología
+            Case study artifacts: Artefactos del caso de estudio
             Guides: Guías
             User guide: Guía de uso
             Operations guide: Guía de operación
@@ -147,6 +149,7 @@ nav:
           - "ADR-0017 Architectural style and patterns": adr/0017-architectural-style-and-design-patterns.md
           - "ADR-0018 Ontology vocabulary": adr/0018-ontology-vocabulary-oslc-mapping.md
       - Ontology: 04-ontology.md
+      - Case study artifacts: case-study.md
   - Guides:
       - guides/index.md
       - User guide: user-guide.md
