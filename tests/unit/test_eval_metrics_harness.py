@@ -194,8 +194,9 @@ def test_a_model_without_the_expected_context_length_is_refused():
 
 
 class FakeSession:
-    def __init__(self, options):
+    def __init__(self, options, served=None):
         self.options = options
+        self.served = served
         self.handlers = []
 
     async def __aenter__(self):
@@ -218,7 +219,7 @@ class FakeSession:
             handler(
                 SimpleNamespace(
                     type=SimpleNamespace(value="assistant.usage"),
-                    data=SimpleNamespace(input_tokens=9100, output_tokens=12, reasoning_tokens=None),
+                    data=SimpleNamespace(model=self.served, input_tokens=9100, output_tokens=12, reasoning_tokens=None),
                 )
             )
         text = "GPCA-T01" if self.options["tools"] else " ".join(["GPCA-T01"])
@@ -226,7 +227,8 @@ class FakeSession:
 
 
 class FakeClient:
-    def __init__(self):
+    def __init__(self, served=None):
+        self.served = served
         self.sessions = []
 
     def __call__(self):
@@ -239,7 +241,7 @@ class FakeClient:
         return False
 
     async def create_session(self, **options):
-        self.sessions.append(FakeSession(options))
+        self.sessions.append(FakeSession(options, self.served))
         return self.sessions[-1]
 
 
@@ -388,3 +390,29 @@ def test_the_identifier_of_the_question_is_neutral_in_the_run_file(tmp_path):
     (c,) = [r for r in json.loads(out.read_text("utf-8"))["runs"] if r["configuration"] == "C"]
     assert c["cited_ids_raw"] == ["GPCA-R01", "GPCA-T01"] and c["neutral_ids"] == ["GPCA-R01"]
     assert (c["recall"], c["precision_raw"], c["cited_raw"]) == (1.0, 1.0, 1)
+
+
+def test_a_replication_through_the_copilot_login_records_the_served_models(tmp_path, monkeypatch):
+    monkeypatch.setattr(run, "frozen_questions", lambda: True)
+    out = tmp_path / "replication.json"
+    arguments = ["--out", str(out), "--questions", "Q01", "--repetitions", "1", "--purpose", "replication"]
+    client = FakeClient(served="mai-code-2-flash")
+    assert run.main(arguments, model=LiveModel("auto"), environ={}, client_factory=client) == 0
+    document = json.loads(out.read_text("utf-8"))
+    assert document["purpose"] == "replication" and document["model"] == "auto"
+    assert document["provider"] == "GitHub Copilot login of the machine"
+    assert document["model_version"] == "not pinned by the provider"
+    assert document["served_models"] == ["mai-code-2-flash"]
+    assert all(r["usage"]["served_models"] == ["mai-code-2-flash"] for r in document["runs"])
+    assert all(document[field] is not None for field in analysis.SETUP_FIELDS)
+
+
+def test_the_limit_stops_after_the_new_runs_and_the_same_command_resumes(tmp_path, capsys):
+    out = tmp_path / "runs.json"
+    arguments = ["--out", str(out), "--questions", "Q01", "--repetitions", "1", "--seed", "5", "--limit", "2"]
+    assert run.main(arguments, model=ScriptedModel(), environ={}) == 0
+    assert len(json.loads(out.read_text("utf-8"))["runs"]) == 2
+    assert "stopped after 2 new runs (--limit)" in capsys.readouterr().out
+    assert run.main(arguments, model=ScriptedModel(), environ={}) == 0
+    document = json.loads(out.read_text("utf-8"))
+    assert len(document["runs"]) == 3 and "served_models" not in document
