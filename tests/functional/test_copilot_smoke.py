@@ -10,7 +10,9 @@ To record again (a member, with a live model; the files are real outputs, never 
         tests/functional/test_copilot_smoke.py
 
 The recordings go to tests/fixtures/replay/, or to DTC_REPLAY_DIR when it is set: the answers of a second model
-(plan step H7, K4) go to a subfolder named after it, for example tests/fixtures/replay/<model>/.
+(plan step H7, K4) go to a subfolder named after it, for example tests/fixtures/replay/<model>/. The field
+`model` of a recording is the model that served the turn as reported by the SDK (with `auto`, the model chosen
+by GitHub Copilot); `requested_model` is the value of DTC_MODEL.
 """
 
 import asyncio
@@ -61,8 +63,10 @@ def agent() -> Agent:
 
 
 def record(agent: Agent, answer, question_id: str) -> None:
+    served = getattr(agent.model, "served_models", ())
     metadata = {
-        "model": os.environ["DTC_MODEL"],
+        "model": ", ".join(served) or os.environ["DTC_MODEL"],
+        "requested_model": os.environ["DTC_MODEL"],
         "model_digest": os.environ.get("DTC_MODEL_DIGEST", "not given"),
         "provider": os.environ.get("DTC_BASE_URL", "GitHub Copilot login"),
         "reasoning_effort": os.environ.get("DTC_REASONING_EFFORT", "default"),

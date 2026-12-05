@@ -10,6 +10,7 @@ import asyncio
 from types import SimpleNamespace
 
 import pytest
+from copilot.generated.session_events import SessionEventType
 
 from digital_thread_copilot.copilot.ports import ToolSpec
 from digital_thread_copilot.llm import ConfigurationError, model_from_environment
@@ -33,10 +34,21 @@ OLLAMA = {
 class FakeSession:
     """Calls each SDK tool handler once, as the runtime would, then returns the final assistant message."""
 
-    def __init__(self, options, calls):
+    def __init__(self, options, calls, served=()):
         self.options = options
         self.calls = calls
         self.results = []
+        self.served = served
+        self.listeners = []
+
+    def on(self, handler):
+        self.listeners.append(handler)
+        return lambda: self.listeners.remove(handler)
+
+    def emit_usage(self, model):
+        event = SimpleNamespace(type=SessionEventType.ASSISTANT_USAGE, data=SimpleNamespace(model=model))
+        for listener in self.listeners:
+            listener(event)
 
     async def __aenter__(self):
         return self
@@ -48,12 +60,15 @@ class FakeSession:
         self.prompt, self.timeout = prompt, timeout
         for tool, arguments in zip(self.options["tools"], self.calls, strict=False):
             self.results.append(tool.handler(SimpleNamespace(arguments=arguments)))
+        for model in self.served:
+            self.emit_usage(model)
         return SimpleNamespace(data=SimpleNamespace(content="GPCA-R04 is verified by GPCA-T05."))
 
 
 class FakeClient:
-    def __init__(self, calls=()):
+    def __init__(self, calls=(), served=()):
         self.calls = calls
+        self.served = served
         self.sessions = []
 
     def __call__(self):
@@ -66,7 +81,7 @@ class FakeClient:
         return False
 
     async def create_session(self, **options):
-        self.sessions.append(FakeSession(options, self.calls))
+        self.sessions.append(FakeSession(options, self.calls, self.served))
         return self.sessions[-1]
 
 
@@ -157,3 +172,13 @@ def test_no_final_message_gives_an_empty_answer():
             return Silent(options, ())
 
     assert asyncio.run(LiveModel("m", client_factory=Client()).run("q", "s", TOOLS, invoke_echo([]))) == ""
+
+
+def test_the_models_that_served_the_turn_are_kept_in_order_without_repetition():
+    client = FakeClient(served=("mai-code-2-flash", "other-model", "mai-code-2-flash"))
+    model = LiveModel("auto", client_factory=client)
+    asyncio.run(model.run("q", "s", TOOLS, invoke_echo([])))
+    assert model.served_models == ("mai-code-2-flash", "other-model")
+    client.served = ()
+    asyncio.run(model.run("q", "s", TOOLS, invoke_echo([])))
+    assert model.served_models == ()

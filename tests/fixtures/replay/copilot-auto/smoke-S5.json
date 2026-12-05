@@ -1,0 +1,27 @@
+{
+  "format": "dtc-replay/1",
+  "recorded_at": "2026-12-05T13:58:53+00:00",
+  "model": "mai-code-2-flash",
+  "requested_model": "auto",
+  "model_digest": "not exposed by GitHub Copilot",
+  "provider": "GitHub Copilot login",
+  "reasoning_effort": "default",
+  "sdk": "github-copilot-sdk 1.0.34",
+  "fingerprint_sha256": "b9790d58f11f68965b03798a93ebf7f4a04c1d166c75e019992aed3e2d3befd2",
+  "question": "Is requirement GPCA-R12 verified by any test case?",
+  "tool_calls": [
+    {
+      "name": "trace",
+      "arguments": {
+        "id": "GPCA-R12"
+      }
+    },
+    {
+      "name": "test_results",
+      "arguments": {
+        "id": "GPCA-R12"
+      }
+    }
+  ],
+  "answer": "No. Requirement GPCA-R12 has no linked test-case results."
+}
