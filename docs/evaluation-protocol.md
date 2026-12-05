@@ -125,6 +125,7 @@ Classified after Wohlin et al. (conclusion, internal, construct, external).
 - Only a failure of the infrastructure (connection, timeout, error of the Ollama server or of the SDK) is run again, once, and listed as a deviation; a second failure stops the command, which is then resumed. A wrong or empty answer of the model is never run again: it is a measured failure. The file is written after each complete run only, so a resume skips the stored runs by their identifier (question, configuration, repetition) and runs again a run that was interrupted (decision of Ferdinand Lacroix, 2026-12-03).
 - One command recomputes every table of the results page from these files; a unit test checks each metric on a hand-computed example.
 - The freeze of this protocol, of the data and of the questions is a tag; the results page cites the tag and lists every deviation.
+- Note added on 2026-12-04, after the freeze (tag `eval-protocol-v1`), without any change of method: Ollama keeps the prompt it has just processed and reuses its common beginning in the next request, so a run is faster when the run before it shares that beginning (the artifacts of R2, about 7,500 tokens: 462 s for the first R2 of the night, 89 s on average). The time of a run therefore depends on the order of the runs; times are reported, never tested.
 
 ## 10. Methodological references
 
