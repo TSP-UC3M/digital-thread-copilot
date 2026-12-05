@@ -10,26 +10,36 @@ import os
 from collections.abc import Sequence
 from pathlib import Path
 
-from digital_thread_copilot.ui.render import Ask
+from digital_thread_copilot.ui.assets import PUBLIC_FILES
+from digital_thread_copilot.ui.render import ARTIFACTS_PAGE, Ask
 
 NAME = "Digital thread copilot"
 
 README = """# Digital thread copilot
 
-Ask a question on the digital thread of the GPCA infusion pump: requirements, SysML v2 model elements,
-test cases and their last results. Each answer lists the tools the copilot called and cites the
-identifiers of the artifacts it rests on (for example `GPCA-R03`, `GPCA-ME09`, `GPCA-T06`).
+Ask a question on the digital thread of the GPCA infusion pump: requirements, SysML v2 model elements, \
+test cases and their last results. Each answer lists the tools the copilot called, writes the links they \
+returned as a trace (model element, requirement, test case, result) and cites the identifiers of the \
+artifacts it rests on (for example `GPCA-R03`, `GPCA-ME09`, `GPCA-T06`). Each identifier links to its \
+section of the [case study artifacts]({page}).
 
-In replay mode (the default, no credential needed), only the recorded questions have an answer: use the
+In replay mode (the default, no credential needed), only the recorded questions have an answer: use the \
 suggested questions.
 """
 
 
+def prepare(app_root: Path) -> None:
+    """Write the welcome text, the logo, the favicon and the theme in the Chainlit application folder."""
+    public = app_root / "public"
+    public.mkdir(parents=True, exist_ok=True)
+    (app_root / "chainlit.md").write_text(README.format(page=ARTIFACTS_PAGE), encoding="utf-8")
+    for name, content in PUBLIC_FILES.items():
+        (public / name).write_text(content, encoding="utf-8")
+
+
 def serve(ask: Ask, starters: Sequence[str], host: str, port: int, app_root: Path) -> None:
     """Run the web chat until the process is stopped."""
-    app_root.mkdir(parents=True, exist_ok=True)
-    readme = app_root / "chainlit.md"
-    readme.write_text(README, encoding="utf-8")
+    prepare(app_root)
     os.environ["CHAINLIT_APP_ROOT"] = str(app_root)
     os.environ["CHAINLIT_HOST"] = host
     os.environ["CHAINLIT_PORT"] = str(port)
