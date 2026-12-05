@@ -29,12 +29,16 @@ jobs:
         run: |
           python scripts/dev.py install
           python scripts/dev.py quality
-      - name: Regenerate the traceability page with the last test results
-        # A failing test must not stop the site: the page then shows the requirement as Failed,
-        # and the job "Verification matrix (VCRM)" of ci.yml fails the pull request.
+      - name: Regenerate the traceability page and the verification report with the last test results
+        # A failing test must not stop the site: the pages then show the requirement as Failed,
+        # and the job "Verification matrix (VCRM)" of ci.yml fails the pull request. vcrm.py writes
+        # the report before it applies its exit rule, so its exit code is ignored here for the same reason;
+        # the last line fails the build if the report was not regenerated with the results of this run.
         run: |
           python -m pytest tests --req-evidence=reports/evidence.json -q || true
           python scripts/traceability.py --evidence reports/evidence.json
+          python scripts/vcrm.py --report docs/verification-report.md || true
+          ! grep -q "^Test results: not run" docs/verification-report.md
       - name: Check translations are up to date
         run: python scripts/check_translations.py
       - run: mkdocs build --strict
