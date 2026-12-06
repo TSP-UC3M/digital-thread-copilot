@@ -30,6 +30,9 @@ GPCA = ROOT / "data" / "gpca"
 DRAFT_STARTER = "/draft GPCA-R12"
 """Suggested in the web chat after the questions of the scenario: GPCA-R12 has no test case (scenario step 3)."""
 
+ARCHITECTURE_STARTER = "/architecture Propose an architecture for GPCA-R01, GPCA-R02 and GPCA-R03."
+"""Suggested last: the request of plan step H5 whose answer is recorded (tests/fixtures/replay/architecture-H5.json)."""
+
 
 class CaseStudyCopy:
     """The working copy of the case study served by the web chat (decision H8-W2, FR-GRD-02).
@@ -57,9 +60,13 @@ class CaseStudyCopy:
     def _load(self) -> None:
         from digital_thread_copilot.copilot.agent import Agent
         from digital_thread_copilot.copilot.guardrail import Guardrail
+        from digital_thread_copilot.copilot.proposals import generation_profile
 
         self.repository = case_study_repository(gpca=self.folder)
         self._guardrail = Guardrail(Agent(self.repository, self._model).answer)
+        # the profile reads the model and the schema of the copy when it is built: rebuilt after every write
+        profile = generation_profile(self.folder)
+        self._generation = Guardrail(Agent(self.repository, self._model, profile=profile).answer)
 
     @property
     def test_cases_file(self) -> Path:
@@ -68,6 +75,10 @@ class CaseStudyCopy:
     async def ask(self, question: str):
         """Answer with the agent on the current graph of the copy, behind the guardrail."""
         return await self._guardrail.answer(question)
+
+    async def ask_generation(self, question: str):
+        """Answer with the profile `generation` of the agent on the copy (plan step H5), behind the same guardrail."""
+        return await self._generation.answer(question)
 
     def draft(self, requirement: str):
         """Draft a test case for `requirement` on the current graph; nothing is written (plan step H4)."""
@@ -181,7 +192,7 @@ def serve(host: str, port: int, scenario: Path) -> int:
 
     app_root = Path(os.environ.get("DTC_UI_ROOT", Path(tempfile.gettempdir()) / "digital-thread-copilot-chat"))
     workspace = CaseStudyCopy(app_root / "gpca", model_from_environment())
-    starters = [step.question for step in load_scenario(scenario)] + [DRAFT_STARTER]
+    starters = [step.question for step in load_scenario(scenario)] + [DRAFT_STARTER, ARCHITECTURE_STARTER]
     serve_chat(workspace.ask, starters, host, port, app_root, workspace)
     return 0
 

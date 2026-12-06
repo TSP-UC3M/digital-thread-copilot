@@ -43,15 +43,23 @@ async def starters(user=None, language=None) -> list[cl.Starter]:
 
 @cl.on_message
 async def on_message(message: cl.Message) -> None:
-    """A `/draft` request, or one question in: the tool steps, the answer, then its proposals to confirm."""
+    """A `/draft` request, an `/architecture` request or one question in: the tool steps, the answer, then its
+    proposals to confirm."""
     if _ask is None:
         raise RuntimeError("the web chat is not configured: start it with `dtc serve`")
     requirement = render.draft_request(message.content)
     if requirement is not None:
         await draft(requirement)
         return
+    ask, question = _ask, message.content
+    request = render.architecture_request(message.content)
+    if request is not None:  # the engineer chose the profile `generation` (plan step H5, decision H5-T)
+        if _workspace is None:
+            await cl.ErrorMessage(content=render.NO_WORKSPACE, author=config.ui.name).send()
+            return
+        ask, question = _workspace.ask_generation, request
     try:
-        answer = await _ask(message.content)
+        answer = await ask(question)
     except Exception as error:  # shown to the user; the details go to the log and the server keeps running
         LOGGER.exception("no answer to the question %r", message.content)
         await cl.ErrorMessage(content=render.error_text(error), author=config.ui.name).send()

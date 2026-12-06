@@ -34,17 +34,16 @@ On an empty chat, the questions of the demonstration scenario are suggested; cli
 
 In replay mode, only the recorded questions have an answer; another question gets a message that says so and points to the suggested questions. When the copilot cannot answer for another reason (for example a live model that does not respond), the chat says so in one line; the details are in the log of the server.
 
-## Ask for an architecture, a draft test case or a report
+## Ask for an architecture or a traceability report
 
-A message that starts with a command is answered by the copilot with its generation tools (plan steps H4 and H5, decision H5-T); any other message is a question on the graph, as above.
+The engineer chooses the mode of each message. A message that starts with `/architecture` is answered with the generation tools of the copilot (plan step H5, decision H5-T); `/draft` followed by a requirement drafts a test case without a model (section [Draft a test case and confirm it](#draft-a-test-case-and-confirm-it)); any other message is a question on the graph, as above.
 
-| Command | Example | What the copilot does |
+| Message | Example | What the copilot does |
 | --- | --- | --- |
-| `/architecture` | `/architecture Propose an architecture for GPCA-R01, GPCA-R02 and GPCA-R03.` | Reads the requirements with its tools, proposes the parts that satisfy them, and checks the SysML v2 snippet before showing it: it parses with 0 error with the parser of the model, every requirement exists and is satisfied by at least one part, no name is already used in the model. New parts are named after the highest model element identifier (`GPCA-ME19`, `GPCA-ME20`, ...). |
-| `/draft` | `/draft Draft a test case for GPCA-R10.` | Drafts a test case for a requirement without test, valid against the schema of the test cases. |
-| `/architecture` or `/draft` | `/draft Write the traceability report of GPCA-R01, GPCA-R03 and GPCA-R05.` | Lists, for each requirement, the model elements that satisfy it, the test cases that verify it and their last recorded result, as a Markdown table. Nothing to confirm. |
+| `/architecture` and a request of architecture | `/architecture Propose an architecture for GPCA-R01, GPCA-R02 and GPCA-R03.` (also suggested on an empty chat) | Reads the requirements with its tools, proposes the parts that satisfy them, and checks the SysML v2 snippet before showing it: it parses with 0 error with the parser of the model, every requirement exists and is satisfied by at least one part, no name is already used in the model. New parts take the next model element identifier of the model (`GPCA-ME19`, `GPCA-ME20`, ...). |
+| `/architecture` and a request of report | `/architecture Write the traceability report of GPCA-R01, GPCA-R03 and GPCA-R05.` | Lists, for each requirement, the model elements that satisfy it, the test cases that verify it and their last recorded result, as a Markdown table. Nothing to confirm. |
 
-A snippet or a draft is a proposal: nothing is written until the engineer confirms it. The confirmation, the write to the working copy of the case study and the new ingestion are described in the section on proposals of this guide. A proposal of architecture is added at the end of the package of the model (`model/gpca.sysml` of the working copy): one part definition and one part per proposed component, and one `satisfy` per requirement and component; after the new ingestion, the new parts and their links appear in the answers of the next questions.
+A proposal of architecture is shown as a SysML v2 snippet with Confirm and Cancel, like a drafted test case: nothing is written until the engineer confirms it. Confirmed, it is added at the end of the package of the model of the working copy (`model/gpca.sysml`, never `data/gpca`): one part definition and one part per proposed component, and one `satisfy` per requirement and component; the copy is ingested again, so the next answers see the new parts and their links, and a second proposal takes the identifiers after them.
 
 In replay mode, only the recorded request has an answer: `/architecture Propose an architecture for GPCA-R01, GPCA-R02 and GPCA-R03.`, recorded with GitHub Copilot `auto` (the model that served it is named in the recording), not with the model of the other recorded questions. Another request needs a live model.
 
