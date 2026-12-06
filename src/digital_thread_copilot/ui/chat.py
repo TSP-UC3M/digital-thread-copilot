@@ -1,29 +1,38 @@
-"""Chainlit handlers of the web chat (plan step H8, FR-UI-01, ADR-0007).
+"""Chainlit handlers of the web chat (plan step H8, FR-UI-01, FR-GRD-02, ADR-0007).
 
 Importing this module registers the handlers with Chainlit. `configure` gives them the question callable built by
-the composition root and the suggested questions; the handlers only call it and show the result.
+the composition root, the suggested questions and the workspace that drafts and writes proposals; the handlers only
+call them and show the result. A proposal (a draft asked with `/draft`, or one returned by the agent) is shown, then
+the engineer confirms or cancels it with two buttons; nothing is written without confirmation (decision H8-W2).
 """
 
+import asyncio
 import logging
 from collections.abc import Sequence
 
 import chainlit as cl
 from chainlit.config import config
 
+from digital_thread_copilot.copilot.commands import Command
 from digital_thread_copilot.ui import render
-from digital_thread_copilot.ui.render import Ask
+from digital_thread_copilot.ui.render import Ask, Workspace
 
 LOGGER = logging.getLogger(__name__)
 
+CONFIRM_TIMEOUT = 600
+"""Seconds the chat waits for Confirm or Cancel; without an answer the proposal is cancelled."""
+
 _ask: Ask | None = None
 _starters: tuple[str, ...] = ()
+_workspace: Workspace | None = None
 
 
-def configure(ask: Ask, starters: Sequence[str] = ()) -> None:
-    """Set the question callable (agent behind the guardrail) and the suggested questions."""
-    global _ask, _starters
+def configure(ask: Ask, starters: Sequence[str] = (), workspace: Workspace | None = None) -> None:
+    """Set the question callable (agent behind the guardrail), the suggested questions and the workspace."""
+    global _ask, _starters, _workspace
     _ask = ask
     _starters = tuple(starters)
+    _workspace = workspace
 
 
 @cl.set_starters
@@ -34,9 +43,13 @@ async def starters(user=None, language=None) -> list[cl.Starter]:
 
 @cl.on_message
 async def on_message(message: cl.Message) -> None:
-    """One question in; the tool calls as steps, then the answer with its trace, cited artifacts and subgraph."""
+    """A `/draft` request, or one question in: the tool steps, the answer, then its proposals to confirm."""
     if _ask is None:
         raise RuntimeError("the web chat is not configured: start it with `dtc serve`")
+    requirement = render.draft_request(message.content)
+    if requirement is not None:
+        await draft(requirement)
+        return
     try:
         answer = await _ask(message.content)
     except Exception as error:  # shown to the user; the details go to the log and the server keeps running
@@ -63,3 +76,43 @@ async def on_message(message: cl.Message) -> None:
         else []
     )
     await cl.Message(content=render.answer_text(answer), elements=elements).send()
+    for proposal in answer.proposals:
+        await confirm(proposal)
+
+
+async def draft(requirement: str) -> None:
+    """Draft a test case for `requirement` (tool `draft_test_case`, no model) and ask to confirm it."""
+    if _workspace is None:
+        await cl.ErrorMessage(content=render.NO_WORKSPACE, author=config.ui.name).send()
+        return
+    try:
+        proposal = _workspace.draft(requirement)
+    except Exception as error:  # an invalid or useless draft is explained; nothing is proposed
+        LOGGER.exception("no draft for %s", requirement)
+        await cl.ErrorMessage(content=render.draft_error_text(requirement, error), author=config.ui.name).send()
+        return
+    await confirm(proposal)
+
+
+async def confirm(proposal: Command) -> None:
+    """Show the proposal, ask Confirm or Cancel, then let the workspace write it or not (FR-GRD-02)."""
+    if _workspace is None:
+        await cl.ErrorMessage(content=render.NO_WORKSPACE, author=config.ui.name).send()
+        return
+    await cl.Message(content=render.proposal_text(proposal)).send()
+    choice = await cl.AskActionMessage(
+        content=render.confirm_question(proposal),
+        actions=[
+            cl.Action(name=render.CONFIRM, payload={"choice": render.CONFIRM}, label="Confirm"),
+            cl.Action(name=render.CANCEL, payload={"choice": render.CANCEL}, label="Cancel"),
+        ],
+        timeout=CONFIRM_TIMEOUT,
+    ).send()
+    confirmed = bool(choice) and choice.get("payload", {}).get("choice") == render.CONFIRM
+    try:
+        written = await asyncio.to_thread(_workspace.decide, proposal, confirmed)
+    except Exception as error:  # the write was refused (for example the file changed since the draft)
+        LOGGER.exception("proposal %s not written", proposal.artifact)
+        await cl.ErrorMessage(content=render.write_error_text(proposal, error), author=config.ui.name).send()
+        return
+    await cl.Message(content=render.decision_text(proposal, written)).send()

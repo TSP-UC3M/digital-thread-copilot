@@ -9,6 +9,8 @@ from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+from digital_thread_copilot.copilot.commands import Command
+
 
 @dataclass(frozen=True)
 class ToolSpec:
@@ -31,12 +33,17 @@ class ToolCall:
 
 @dataclass(frozen=True)
 class Answer:
-    """Answer of one turn: the text, the identifiers it cites and the tool calls that are its evidence."""
+    """Answer of one turn: the text, the identifiers it cites and the tool calls that are its evidence.
+
+    `proposals` are the writes drafted during the turn (for example by a generation tool of step H5): the
+    interface shows each one and runs it through `copilot.commands.Commands` only if the engineer confirms it.
+    """
 
     question: str
     text: str
     cited: tuple[str, ...]
     tool_calls: tuple[ToolCall, ...] = field(default=())
+    proposals: tuple[Command, ...] = field(default=())
 
 
 Invoke = Callable[[str, Mapping[str, Any]], Mapping[str, Any]]

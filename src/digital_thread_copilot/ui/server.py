@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from digital_thread_copilot.ui.assets import PUBLIC_FILES
-from digital_thread_copilot.ui.render import ARTIFACTS_PAGE, Ask
+from digital_thread_copilot.ui.render import ARTIFACTS_PAGE, DRAFT_COMMAND, Ask, Workspace
 
 NAME = "Digital thread copilot"
 
@@ -25,6 +25,10 @@ section of the [case study artifacts]({page}).
 
 In replay mode (the default, no credential needed), only the recorded questions have an answer: use the \
 suggested questions.
+
+To draft a test case for a requirement without one, type `{draft} GPCA-R12` (also suggested). The draft is \
+shown with the buttons Confirm and Cancel: nothing is written until you confirm, and only to a working copy of \
+the case study, never to the files of the repository.
 """
 
 
@@ -32,13 +36,15 @@ def prepare(app_root: Path) -> None:
     """Write the welcome text, the logo, the favicon and the theme in the Chainlit application folder."""
     public = app_root / "public"
     public.mkdir(parents=True, exist_ok=True)
-    (app_root / "chainlit.md").write_text(README.format(page=ARTIFACTS_PAGE), encoding="utf-8")
+    (app_root / "chainlit.md").write_text(README.format(page=ARTIFACTS_PAGE, draft=DRAFT_COMMAND), encoding="utf-8")
     for name, content in PUBLIC_FILES.items():
         (public / name).write_text(content, encoding="utf-8")
 
 
-def serve(ask: Ask, starters: Sequence[str], host: str, port: int, app_root: Path) -> None:
-    """Run the web chat until the process is stopped."""
+def serve(
+    ask: Ask, starters: Sequence[str], host: str, port: int, app_root: Path, workspace: Workspace | None = None
+) -> None:
+    """Run the web chat until the process is stopped; `workspace` drafts and writes the confirmed proposals."""
     prepare(app_root)
     os.environ["CHAINLIT_APP_ROOT"] = str(app_root)
     os.environ["CHAINLIT_HOST"] = host
@@ -49,7 +55,7 @@ def serve(ask: Ask, starters: Sequence[str], host: str, port: int, app_root: Pat
 
     from digital_thread_copilot.ui import chat
 
-    chat.configure(ask, starters)
+    chat.configure(ask, starters, workspace)
     config.run.headless = True
     config.ui.name = NAME
     config.features.spontaneous_file_upload.enabled = False

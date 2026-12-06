@@ -4,10 +4,12 @@ The command `dtc serve` runs as a separate process, in replay mode (no credentia
 browser page: it opens the Socket.IO connection of the Chainlit front end, sends one question as the page does, and
 reads the messages the page would display. It drives the same server protocol as the page, without rendering it.
 A step arrives in two events, `new_message` when it opens and `update_message` with its output when it closes: the test
-keeps the last state of each step.
+keeps the last state of each step. The tests of a proposal (decision H8-W2, FR-GRD-02) answer the `ask` event of the
+page with the button Confirm or Cancel, on a second server whose working copy only they change.
 """
 
 import asyncio
+import contextlib
 import json
 import os
 import socket
@@ -17,6 +19,7 @@ import time
 import urllib.request
 import uuid
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 import socketio
@@ -53,10 +56,10 @@ def wait_until_served(url: str, process: subprocess.Popen) -> None:
     raise AssertionError(f"the web chat did not answer on {url} within {START_TIMEOUT} s")
 
 
-@pytest.fixture(scope="module")
-def web_chat(tmp_path_factory):
+@contextlib.contextmanager
+def served_chat(chat_root):
+    """`dtc serve` in replay mode with its application folder in `chat_root`; yields the address of the chat."""
     port = free_port()
-    chat_root = tmp_path_factory.mktemp("chat")
     environment = {**os.environ, "DTC_LLM_MODE": "replay", "DTC_UI_ROOT": str(chat_root)}
     environment.pop("DTC_REPLAY_DIR", None)
     process = subprocess.Popen(
@@ -75,6 +78,12 @@ def web_chat(tmp_path_factory):
             process.wait(timeout=10)
         except subprocess.TimeoutExpired:
             process.kill()
+
+
+@pytest.fixture(scope="module")
+def web_chat(tmp_path_factory):
+    with served_chat(tmp_path_factory.mktemp("chat")) as url:
+        yield url
 
 
 async def ask(url: str, question: str) -> list[dict]:
@@ -191,3 +200,119 @@ def test_web_chat_explains_a_question_without_recording_and_keeps_serving(web_ch
         step["output"] for step in asyncio.run(ask(web_chat, QUESTION)) if step.get("type") == "assistant_message"
     ]
     assert all(identifier in answers[0] for identifier in EXPECTED), "the server still answers after an error"
+
+
+DRAFTED_FOR = "GPCA-R12"
+"""Requirement without test case (scenario step 3); its first draft is GPCA-T13."""
+NEW_TEST_CASE = "GPCA-T13"
+CANCELLED_FOR = "GPCA-R10"
+COVERAGE_QUESTION = "Is requirement GPCA-R12 verified by any test case?"
+"""Recorded question S5: its replayed tool call `test_results GPCA-R12` runs again on the current graph."""
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def files_of(folder: Path) -> dict[str, bytes]:
+    return {str(path.relative_to(folder)): path.read_bytes() for path in sorted(folder.rglob("*")) if path.is_file()}
+
+
+@pytest.fixture(scope="module")
+def writable_chat(tmp_path_factory):
+    """A second server, so that the writes of these tests never reach the chat of the other tests."""
+    chat_root = tmp_path_factory.mktemp("writable-chat")
+    with served_chat(chat_root) as url:
+        yield url, chat_root / "gpca"
+
+
+async def draft_and_answer(url: str, requirement: str, choice: str) -> list[dict]:
+    """Send `/draft <requirement>`, press the button `choice` when the chat asks, and return what the page got."""
+    received: dict[str, dict] = {}
+    actions: dict[str, dict] = {}
+    decided = asyncio.Event()
+    client = socketio.AsyncClient()
+
+    def keep(step: dict) -> None:
+        received[step["id"]] = {**received.get(step["id"], {}), **step}
+        output = received[step["id"]].get("output") or ""
+        if step.get("type") == "assistant_message" and output.startswith(("Confirmed:", "Cancelled:", "No draft")):
+            decided.set()
+
+    @client.on("new_message")
+    async def new_message(step):
+        keep(step)
+
+    @client.on("update_message")
+    async def update_message(step):
+        keep(step)
+
+    @client.on("action")
+    async def action(item):
+        actions[item["id"]] = item
+
+    @client.on("ask")
+    async def ask_user(data):
+        received[data["msg"]["id"]] = {**received.get(data["msg"]["id"], {}), **data["msg"], "asked": True}
+        return next(item for item in actions.values() if item["name"] == choice and item["id"] in data["spec"]["keys"])
+
+    await client.connect(
+        url,
+        socketio_path="/ws/socket.io",
+        transports=["websocket"],
+        auth={"sessionId": str(uuid.uuid4()), "clientType": "webapp"},
+    )
+    try:
+        await client.emit("connection_successful")
+        message = {
+            "id": str(uuid.uuid4()),
+            "name": "User",
+            "type": "user_message",
+            "output": f"/draft {requirement}",
+            "createdAt": datetime.now(UTC).isoformat(),
+        }
+        await client.emit("client_message", {"message": message, "fileReferences": None})
+        await asyncio.wait_for(decided.wait(), ANSWER_TIMEOUT)
+    finally:
+        await client.disconnect()
+    return list(received.values())
+
+
+def outputs(received: list[dict]) -> list[str]:
+    return [step.get("output") or "" for step in received if step.get("type") == "assistant_message"]
+
+
+@pytest.mark.req("FR-GRD-02")
+def test_web_chat_writes_a_confirmed_draft_and_the_next_question_sees_it(writable_chat):
+    url, copy = writable_chat
+    source = files_of(ROOT / "data" / "gpca")
+
+    received = asyncio.run(draft_and_answer(url, DRAFTED_FOR, "confirm"))
+
+    texts = outputs(received)
+    assert any(text.startswith("**Proposal:**") and NEW_TEST_CASE in text for text in texts), "the draft is shown"
+    assert [step for step in received if step.get("asked")], "the chat asked before writing"
+    assert texts[-1].startswith(f"Confirmed: {NEW_TEST_CASE} written")
+    assert NEW_TEST_CASE in (copy / "tests" / "test-cases.yaml").read_text(encoding="utf-8")
+
+    steps = [step for step in asyncio.run(ask(url, COVERAGE_QUESTION)) if step.get("type") == "tool"]
+    assert any(NEW_TEST_CASE in step["output"] for step in steps), "the tools of the next question see the draft"
+    assert files_of(ROOT / "data" / "gpca") == source, "data/gpca is never written"
+
+
+@pytest.mark.req("FR-GRD-02")
+def test_web_chat_writes_nothing_for_a_cancelled_draft(writable_chat):
+    url, copy = writable_chat
+    before = files_of(copy)
+
+    received = asyncio.run(draft_and_answer(url, CANCELLED_FOR, "cancel"))
+
+    assert any(text.startswith("**Proposal:**") for text in outputs(received))
+    assert outputs(received)[-1].startswith("Cancelled: ")
+    assert files_of(copy) == before, "nothing is written without confirmation"
+
+
+def test_web_chat_explains_why_a_requirement_gets_no_draft(writable_chat):
+    url, _ = writable_chat
+
+    received = asyncio.run(draft_and_answer(url, "GPCA-R03", "cancel"))
+
+    assert outputs(received)[-1].startswith("No draft for GPCA-R03: GPCA-R03 is already verified by")
+    assert not [step for step in received if step.get("asked")]
