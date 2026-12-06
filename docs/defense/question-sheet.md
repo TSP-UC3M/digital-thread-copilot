@@ -1,6 +1,6 @@
 # Expected questions
 
-Questions the panel may ask after the presentation. For each one: the answer to say, written to be spoken in about 20 seconds (40 to 50 words), and the page that holds the evidence if the panel asks for more. Thirteen questions come from the question bank kept during the project; six are about the result of the evaluation. Every figure is copied from the page named under the answer.
+Questions the panel may ask after the presentation. For each one: the answer to say, written to be spoken in about 20 seconds (40 to 50 words), and the page that holds the evidence if the panel asks for more. Thirteen questions come from the question bank kept during the project; the others are about the result of the evaluation and the work added before the feature freeze. Every figure is copied from the page named under the answer.
 
 !!! note "To review by the team"
     Each member reads the answers of the part he or she presents, corrects them, and says them aloud once before the rehearsal.
@@ -63,65 +63,95 @@ With one command: Docker Compose builds, tests and starts the web chat. No accou
 
 Evidence: [Operations guide](../operations.md), [ADR-0010](../adr/0010-llm-access-and-replay-mode.md), [ADR-0011](../adr/0011-packaging-docker-compose.md).
 
+### 10. And the proposal of architecture from requirements, in the statement?
+
+It is built. The command `/architecture` reads the requirements with the tools, proposes parts that satisfy them, and writes a SysML v2 snippet that must parse with zero error before it is shown; nothing is written until the engineer confirms. Limits: structural only, parts and satisfy links, and our local 8B model could not produce it.
+
+Evidence: [User guide](../user-guide.md); plan step H5; decisions H5-T, H5-REC and T1-FG; `src/digital_thread_copilot/core/tools/propose_architecture.py`.
+
+### 11. Why does core import sysmlpy?
+
+The proposal tool checks its snippet with the SysML v2 parser, so core uses it as an analysis library, like rdflib for the graph. Our dependency rule only forbids core to import the other parts of the project, and import-linter checks that rule in continuous integration.
+
+Evidence: [ADR-0017](../adr/0017-architectural-style-and-design-patterns.md); `pyproject.toml`, section `tool.importlinter`.
+
 ## Evaluation
 
-### 10. Your hypothesis is rejected. Is that a failure?
+### 12. Your hypothesis is rejected. Is that a failure?
 
 No, it is a result. Precision is 0.768 against a threshold of 0.90, and the recall is not significantly higher than R2. We fixed the thresholds and the decision rule before any run, so we report the rejection as it is, with every threshold and the threats to validity.
 
 Evidence: [Evaluation results](../05-evaluation.md).
 
-### 11. So what does the copilot bring?
+### 13. So what does the copilot bring?
 
 Grounding and speed. None of the identifiers it cites is invented, against 81.2 % invented for the same model given the question alone, and 1.0 % with the whole thread in the prompt. It also answers in 26 seconds against 67 for R2, median per question.
 
 Evidence: [Evaluation results](../05-evaluation.md), Discussion.
 
-### 12. Why is the difference with R2 not significant?
+### 14. Why is the difference with R2 not significant?
 
 Twenty questions give low statistical power, and on 12 of the 20 questions both configurations reach exactly the same recall, so the test drops them. The result is inconclusive: it is not evidence that there is no difference.
 
 Evidence: [Evaluation results](../05-evaluation.md), Paired test.
 
-### 13. Would R2 still work on a real project?
+### 15. Would R2 still work on a real project?
 
 On our case study the whole thread uses 30.7 % of the context of the model. By projection, not measured, it would stop fitting at about 3.3 times the case study, roughly 39 requirements. The copilot sends at most 1,176 tokens per call, whatever the size of the thread.
 
 Evidence: [Evaluation results](../05-evaluation.md), Size of the prompts.
 
-### 14. The replication gives better figures. Why not use it?
+### 16. The replication gives better figures. Why not use it?
 
 Because it is not the configuration we committed to. The provider chose the model for each call, it was not pinned, and the settings differed. We decided before the runs that a replication is reported apart and never decides the hypothesis, so we kept that rule.
 
 Evidence: [Evaluation results](../05-evaluation.md), Replication; [ADR-0015](../adr/0015-evaluation-model.md).
 
-### 15. You wrote the questions and the answers yourselves. Is that fair?
+### 17. You wrote the questions and the answers yourselves. Is that fair?
 
 It is a threat to validity, and we name it. To limit it, the questions were frozen by a tag before any run, reviewed by a member who did not write them, and the reference answers are derived by a script from the reference links, not written by hand.
 
 Evidence: [Evaluation results](../05-evaluation.md), Threats to validity.
 
-### 16. What is the difference between verification and validation in your project?
+### 18. What is the difference between verification and validation in your project?
 
 Verification: every requirement has tests that run in continuous integration, and the traceability matrix shows the result. Validation: we test whether the system meets its purpose, with the hypothesis on reference questions and the end-to-end scenario you saw in the demonstration.
 
 Evidence: [Traceability](../traceability.md), [Evaluation protocol](../evaluation-protocol.md), [Demonstration script](demo-script.md).
 
+### 19. Why does the copilot fail on Q16 and Q20?
+
+Both questions ask to count the tests of each requirement: more than one, exactly one. None of our tools counts. The copilot called the coverage gaps tool, which lists the requirements with no test, and then said it had no supporting artifact, or misused those identifiers. R2, with the whole text, could count.
+
+Evidence: `eval/runs/measurement.json` (answers and tool calls of Q16 and Q20, configuration C); [Evaluation results](../05-evaluation.md).
+
+### 20. Why did it not call trace on each requirement?
+
+In all 60 runs of the copilot, the model made exactly one tool call. Our instruction asks it to call a tool before answering, not to plan several calls, and the 8-billion-parameter model ran with reasoning off. A counting tool, then an agent allowed to plan several calls, are our first improvements.
+
+Evidence: `eval/runs/measurement.json`; system message in `src/digital_thread_copilot/copilot/agent.py`; [Improvements after the defense](../process/v2-after-defense.md).
+
+### 21. Does the guardrail stop wrong answers?
+
+No: it stops invented identifiers, not real ones used wrongly. In Q20 the copilot cited GPCA-R10 and GPCA-R12 as verified by exactly one test; both exist, but no test verified them in the case study. The guardrail let them through, which is one reason why precision is 0.768.
+
+Evidence: [ADR-0016](../adr/0016-guardrail-against-ungrounded-identifiers.md); `eval/runs/measurement.json`.
+
 ## Process and team
 
-### 17. How did you use generative AI?
+### 22. How did you use generative AI?
 
 In two places. In the process, for drafts, reviews, screening assistance and code proposals; every use is listed with how a member checked it. In the system, as the model of the copilot. Decisions and approvals stayed with the members.
 
 Evidence: [AI usage](../ai-usage.md).
 
-### 18. Who did what?
+### 23. Who did what?
 
 Each block of the plan has an owner and a reviewer, and every pull request shows its author and an approval by another member with a note. In short: the copilot and the state of the art for Ferdinand, data, ontology and evaluation for Elio, process, CI and guardrails for Séléné.
 
 Evidence: [Team](../team.md), [Product backlog](../process/backlog.md).
 
-### 19. How did you apply Scrum?
+### 24. How did you apply Scrum?
 
 Four one-week sprints. Each step of the plan is a GitHub issue with a sprint label and a milestone; each sprint has a review and a retrospective. Every change goes through a pull request reviewed by another member, and the backlog is exported into the repository.
 
