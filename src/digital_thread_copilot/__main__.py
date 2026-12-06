@@ -10,6 +10,7 @@ composition root: it is the only one that wires ingestion, the model provider an
 import argparse
 import asyncio
 import os
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -21,6 +22,69 @@ ROOT = Path(__file__).resolve().parents[2]
 
 SCENARIO = ROOT / "tests" / "fixtures" / "copilot" / "smoke-questions.yaml"
 """Demonstration scenario until step J4: the 5 smoke questions of step H2."""
+
+
+GPCA = ROOT / "data" / "gpca"
+"""Files of the case study; `dtc serve` reads a copy of them and never writes here (decision H8-W2)."""
+
+DRAFT_STARTER = "/draft GPCA-R12"
+"""Suggested in the web chat after the questions of the scenario: GPCA-R12 has no test case (scenario step 3)."""
+
+
+class CaseStudyCopy:
+    """The working copy of the case study served by the web chat (decision H8-W2, FR-GRD-02).
+
+    At start the folder `data/gpca` is copied to `folder` (a previous copy there is replaced) and the graph is
+    ingested from the copy. A proposal confirmed in the chat is written to the copy through `Commands.run`; the copy
+    is then ingested again and the agent rebuilt on the new graph, so that the tools of the next question see the
+    new artifact. A cancelled proposal writes nothing. `data/gpca` is never written.
+    """
+
+    def __init__(self, folder: Path, model, source: Path = GPCA) -> None:
+        from digital_thread_copilot.copilot.commands import Commands
+
+        if folder.resolve() == source.resolve():
+            raise ValueError("the working copy must not be the case study itself")
+        if folder.exists():
+            shutil.rmtree(folder)
+        shutil.copytree(source, folder)
+        self.folder = folder
+        self._model = model
+        self._confirmed = False
+        self.commands = Commands(lambda command: self._confirmed)
+        self._load()
+
+    def _load(self) -> None:
+        from digital_thread_copilot.copilot.agent import Agent
+        from digital_thread_copilot.copilot.guardrail import Guardrail
+
+        self.repository = case_study_repository(gpca=self.folder)
+        self._guardrail = Guardrail(Agent(self.repository, self._model).answer)
+
+    @property
+    def test_cases_file(self) -> Path:
+        return self.folder / "tests" / "test-cases.yaml"
+
+    async def ask(self, question: str):
+        """Answer with the agent on the current graph of the copy, behind the guardrail."""
+        return await self._guardrail.answer(question)
+
+    def draft(self, requirement: str):
+        """Draft a test case for `requirement` on the current graph; nothing is written (plan step H4)."""
+        from digital_thread_copilot.copilot.proposals import propose_test_case
+
+        return propose_test_case(self.repository, requirement, self.test_cases_file)
+
+    def decide(self, command, confirmed: bool) -> bool:
+        """Run `command` with the answer of the engineer; after a write, ingest the copy again and rebuild the agent."""
+        self._confirmed = confirmed
+        try:
+            written = self.commands.run(command)
+        finally:
+            self._confirmed = False
+        if written:
+            self._load()
+        return written
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -50,8 +114,11 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def case_study_repository(root: Path = ROOT):
-    """The graph of the GPCA case study: requirements, model, test cases and recorded results."""
+def case_study_repository(root: Path = ROOT, gpca: Path | None = None):
+    """The graph of the GPCA case study: requirements, model, test cases and recorded results.
+
+    `gpca` is the folder of the files of the case study (default `data/gpca` of `root`); `dtc serve` gives its copy.
+    """
     import rdflib
 
     from digital_thread_copilot.core.graph import GraphRepository
@@ -60,7 +127,7 @@ def case_study_repository(root: Path = ROOT):
     from digital_thread_copilot.ingest.requirements import RequirementsAdapter
     from digital_thread_copilot.ingest.test_cases import JUnitResultsAdapter, TestCasesAdapter
 
-    gpca = root / "data" / "gpca"
+    gpca = root / "data" / "gpca" if gpca is None else gpca
     sources = [
         Source(RequirementsAdapter(gpca / "requirements.schema.json"), gpca / "requirements.yaml"),
         Source(ModelAdapter(), gpca / "model" / "gpca.sysml"),
@@ -104,13 +171,18 @@ def copilot():
 
 
 def serve(host: str, port: int, scenario: Path) -> int:
-    """Start the web chat; it runs until the process is stopped. Chainlit keeps its files in `DTC_UI_ROOT`."""
+    """Start the web chat; it runs until the process is stopped.
+
+    Chainlit keeps its files in `DTC_UI_ROOT`; the chat serves the copy of the case study in `DTC_UI_ROOT/gpca`.
+    """
     from digital_thread_copilot.copilot.demo import load_scenario
+    from digital_thread_copilot.llm import model_from_environment
     from digital_thread_copilot.ui.server import serve as serve_chat
 
-    guardrail, _ = copilot()
     app_root = Path(os.environ.get("DTC_UI_ROOT", Path(tempfile.gettempdir()) / "digital-thread-copilot-chat"))
-    serve_chat(guardrail.answer, [step.question for step in load_scenario(scenario)], host, port, app_root)
+    workspace = CaseStudyCopy(app_root / "gpca", model_from_environment())
+    starters = [step.question for step in load_scenario(scenario)] + [DRAFT_STARTER]
+    serve_chat(workspace.ask, starters, host, port, app_root, workspace)
     return 0
 
 

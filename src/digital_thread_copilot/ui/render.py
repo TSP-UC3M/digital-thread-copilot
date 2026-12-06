@@ -4,18 +4,20 @@ No Chainlit here, so that the presentation can be tested without a server. Nothi
 its cited identifiers, the tool calls of each turn and the rejections all come from the guardrail
 (`copilot.guardrail.GuardedAnswer`). Each identifier is linked to its section of the page "Case study artifacts"
 of the published documentation (`docs/case-study.md`, generated from the same graph by
-`scripts/case_study_page.py`).
+`scripts/case_study_page.py`). A proposal to confirm (decision H8-W2) is written as its draft, then the outcome.
 """
 
 import json
 import re
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Protocol
 
 from digital_thread_copilot.copilot.agent import IDENTIFIER
+from digital_thread_copilot.copilot.commands import Command
 from digital_thread_copilot.copilot.guardrail import GuardedAnswer
 from digital_thread_copilot.copilot.ports import ToolCall
+from digital_thread_copilot.copilot.proposals import ProposalError, ToolError
 from digital_thread_copilot.ui import picture, subgraph
 
 Ask = Callable[[str], Awaitable[GuardedAnswer]]
@@ -204,3 +206,85 @@ def error_text(error: Exception) -> str:
     if isinstance(error, LookupError):
         return NO_RECORDING
     return f"The copilot could not answer ({type(error).__name__}). The details are in the log of the server."
+
+
+class Workspace(Protocol):
+    """What the chat may change, given by the composition root (decision H8-W2, FR-GRD-02).
+
+    `dtc serve` gives a copy of the case study: drafts are written to the copy, never to `data/gpca`.
+    """
+
+    def draft(self, requirement: str) -> Command:
+        """Draft a test case for `requirement`; raise ToolError or ProposalError when no draft is proposed."""
+        ...
+
+    def decide(self, command: Command, confirmed: bool) -> bool:
+        """Run `command` through `Commands.run` with the answer of the engineer; True when it was written."""
+        ...
+
+
+CONFIRM = "confirm"
+CANCEL = "cancel"
+"""Names of the two buttons under a proposal."""
+
+DRAFT_COMMAND = "/draft"
+"""Chat command that drafts a test case for a requirement, for example `/draft GPCA-R12`."""
+
+_DRAFT = re.compile(r"\s*/draft\s+(\S+)\s*", re.IGNORECASE)
+
+NO_WORKSPACE = "This chat cannot write proposals: it was started without a working copy of the case study."
+
+
+def draft_request(text: str) -> str | None:
+    """The requirement of a `/draft GPCA-R12` message, in upper case; None for any other message."""
+    match = _DRAFT.fullmatch(text)
+    return match[1].upper() if match else None
+
+
+def proposal_text(command: Command) -> str:
+    """The proposal as it will be written, shown before the engineer confirms it."""
+    return "\n".join(
+        [
+            f"**Proposal:** {command.action} {linked(command.artifact)}. Nothing is written until you confirm.",
+            "",
+            "```yaml",
+            command.describe().rstrip("\n"),
+            "```",
+        ]
+    )
+
+
+def confirm_question(command: Command) -> str:
+    """Text above the buttons Confirm and Cancel."""
+    return f"Write {command.artifact} to the working copy of the case study?"
+
+
+def decision_text(command: Command, written: bool) -> str:
+    """What happened after the answer of the engineer."""
+    if not written:
+        return f"Cancelled: {command.artifact} was not written."
+    return (
+        f"Confirmed: {command.artifact} written to the working copy and the graph ingested again; the tools of the "
+        "next questions see it. In replay mode the text of a recorded answer does not change: read the tool steps."
+    )
+
+
+def _message(error: Exception) -> str | None:
+    """The message of an error raised by a tool or a proposal (no server path in it), else None."""
+    if isinstance(error, ToolError | ProposalError):
+        return str(error)
+    return None
+
+
+def draft_error_text(requirement: str, error: Exception) -> str:
+    """Message shown when no draft is proposed for `requirement`."""
+    message = _message(error)
+    if message is None:
+        return f"No draft for {requirement} ({type(error).__name__}). The details are in the log of the server."
+    return f"No draft for {requirement}: {message}"
+
+
+def write_error_text(command: Command, error: Exception) -> str:
+    """Message shown when a confirmed proposal could not be written; nothing was written."""
+    message = _message(error) or f"{type(error).__name__}; the details are in the log of the server"
+    return f"{command.artifact} was not written: {message}"

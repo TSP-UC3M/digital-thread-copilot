@@ -99,7 +99,7 @@ class GuardedAnswer:
 
     @property
     def proposals(self) -> tuple[Command, ...]:
-        """The proposals of the accepted turn (plan step H5); none when the fixed reply replaced the answers."""
+        """The proposals of the accepted turn, to confirm in the interface; none after the fixed reply."""
         return () if self.replaced else self.turns[-1].proposals
 
     @property

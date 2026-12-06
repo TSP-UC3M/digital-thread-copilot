@@ -1,6 +1,6 @@
 # User guide
 
-How an engineer uses the web chat of the copilot (plan step H8, requirement FR-UI-01): starting it, asking a question on the digital thread of the GPCA infusion pump, and reading the answer. The page is completed at plan step J1.
+How an engineer uses the web chat of the copilot (plan step H8, requirement FR-UI-01): starting it, asking a question on the digital thread of the GPCA infusion pump, reading the answer, and confirming a drafted test case. The page is completed at plan step J1.
 
 ## Start the web chat
 
@@ -71,9 +71,22 @@ Answer to S2 (impact, tool `impact`): the affected artifacts, linked from the ch
 
 ![Web chat: picture of the subgraph of an impact question on GPCA-ME04](images/web-chat-subgraph-impact.png)
 
+## Draft a test case and confirm it
+
+The chat never writes to the files of the repository. At start, `dtc serve` copies the case study (`data/gpca`) to a working copy, `gpca` in the application folder of the chat (`DTC_UI_ROOT`, by default a folder of the system temporary directory), and serves the graph of this copy; a copy left by an earlier start is replaced, so each start begins from the files of the repository.
+
+1. Type `/draft` followed by a requirement, for example `/draft GPCA-R12` (also suggested on an empty chat). The copilot drafts a test case with the tool `draft_test_case` (plan step H4), checked against the schema of the test case file; no model is needed, so it works in replay mode. A requirement that already has a test case, or whose text cannot give the steps, gets one line that says why, and nothing is proposed.
+2. The chat shows the draft as it will be written (identifier, title, the requirement it verifies, given, when, then), then asks with two buttons, **Confirm** and **Cancel** (requirement FR-GRD-02).
+3. **Cancel**, or no answer within 10 minutes: nothing is written. **Confirm**: the draft is appended to the test case file of the working copy, the write is logged, the copy is ingested again and the agent is rebuilt on the new graph. The first draft is `GPCA-T13`, the next one `GPCA-T14`.
+4. The tools of the next questions see the new test case: after confirming the draft for GPCA-R12, ask "Is requirement GPCA-R12 verified by any test case?" and unfold the step `test_results GPCA-R12`: it lists `GPCA-T13`.
+
+The same two buttons appear under an answer when the agent itself proposes a write (for example a proposal of architecture, plan step H5): every proposal goes through the same confirmation.
+
+Known limit in replay mode: the answer text is the recorded one and does not change with the graph. The tool steps and the trace read the new graph, the answer text does not; the next answer shows the new test case in its text only with a live model (for example `qwen3:8b` on Ollama, see the `DTC_*` settings).
+
 ## Limits of this version
 
 - One question at a time: the chat does not keep the context of earlier questions.
-- The chat reads the graph only; writing a generated test case after confirmation is not offered in the chat yet.
+- The working copy is shared by every chat open on the same server, and it is lost when the server restarts (it is copied again from `data/gpca`).
 - Files cannot be attached to a question: the copilot answers from the graph of the case study only.
 - The links of the identifiers point to the published site: they need a network connection, even when the chat runs in replay mode.

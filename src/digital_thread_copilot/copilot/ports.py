@@ -33,8 +33,11 @@ class ToolCall:
 
 @dataclass(frozen=True)
 class Answer:
-    """Answer of one turn: the text, the identifiers it cites, the tool calls that are its evidence, and the
-    proposals of the turn (writes that the engineer confirms or cancels, plan steps H4 and H5)."""
+    """Answer of one turn: the text, the identifiers it cites and the tool calls that are its evidence.
+
+    `proposals` are the writes drafted during the turn (for example by a generation tool of step H5): the
+    interface shows each one and runs it through `copilot.commands.Commands` only if the engineer confirms it.
+    """
 
     question: str
     text: str
