@@ -138,7 +138,9 @@ requirements:
     verification:
       method: analysis
       criterion: "The 20 reference questions of OE5 are answered."
-      observations: "Not verified yet: analysis of the measured runs of step I2 by a member planned in step J3, by 2026-12-08; status and evidence are written here only once the member gives the evidence."
+      status: passed
+      evidence: "Analysis by Séléné Colle Conte, 2026-12-06: eval/runs/measurement.json (measured runs of step I2, commit 7639a12): 60 runs of configuration C, 20 questions with 3 runs each, no empty answer, no run without a tool call."
+      observations: "No measured run calls the tool search (FR-TOOL-01, verified by its own tests); the tools called are trace, impact, test_results and coverage_gaps. The criterion asks for the answers only (decision J3-INSP)."
     traces_to: [OE4, OE5]
     priority: M
     status: changed
@@ -305,7 +307,8 @@ requirements:
     verification:
       method: inspection
       criterion: "The CI pipeline recomputes the metrics from the stored runs, without credential, and publishes the table."
-      observations: "Not verified yet: inspection of the workflow eval.yml and of its last run on main by a member planned in step J3, by 2026-12-08; status and evidence are written here only once the member gives the evidence."
+      status: passed
+      evidence: "Inspection by Ferdinand Lacroix, 2026-12-06: .github/workflows/eval.yml runs on push to main, uses no secret and installs only pyyaml; [run 47582622427](https://github.com/TSP-UC3M/digital-thread-copilot/actions/runs/47582622427) on main (commit 694fdf3) passed, with the results table in its summary."
     traces_to: [OE5]
     priority: M
     status: changed
@@ -328,7 +331,8 @@ requirements:
     verification:
       method: inspection
       criterion: "No credential in the repository history (secret scan in CI)."
-      observations: "Not verified yet: inspection of the secret scan and of the code that reads the credentials by a member planned in step J3, by 2026-12-08; status and evidence are written here only once the member gives the evidence."
+      status: passed
+      evidence: "Inspection by Ferdinand Lacroix, 2026-12-06: [run 47582622468](https://github.com/TSP-UC3M/digital-thread-copilot/actions/runs/47582622468) of security.yml on main (commit 694fdf3) passed, job secrets with gitleaks on the whole history; DTC_API_KEY read only from the environment (src/digital_thread_copilot/llm/live.py); no .env file tracked."
     traces_to: [OE4]
     priority: M
     status: changed
