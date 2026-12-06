@@ -49,10 +49,7 @@ def read(path):
 
 
 def decisions(rows):
-    return {
-        row["id"]: (row[DECISION].strip().lower(), row[CRITERION].strip().upper())
-        for row in rows
-    }
+    return {row["id"]: (row[DECISION].strip().lower(), row[CRITERION].strip().upper()) for row in rows}
 
 
 def check(all_rows, unique, sample_1, allow_incomplete):
@@ -100,9 +97,7 @@ def kappa(sample_1, sample_2):
     p2 = sum(1 for r in second if second[r][0] == "include") / n
     expected = p1 * p2 + (1 - p1) * (1 - p2)
     value = (observed - expected) / (1 - expected) if expected != 1 else float("nan")
-    differing = sorted(
-        r for r in first if first[r][0] == second[r][0] and first[r][1] != second[r][1]
-    )
+    differing = sorted(r for r in first if first[r][0] == second[r][0] and first[r][1] != second[r][1])
     return n, table, observed, expected, value, differing
 
 

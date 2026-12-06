@@ -42,8 +42,16 @@ def gh(args, dry_run=False, check=True):
 def sync_labels(labels, dry_run):
     for label in labels:
         gh(
-            ["label", "create", label["name"], "--color", label["color"],
-             "--description", label["description"], "--force"],
+            [
+                "label",
+                "create",
+                label["name"],
+                "--color",
+                label["color"],
+                "--description",
+                label["description"],
+                "--force",
+            ],
             dry_run,
         )
     print(f"labels: {len(labels)} created or updated")
@@ -71,7 +79,7 @@ def sync_issues(issues, dry_run):
         raw = gh(["issue", "list", "--state", "all", "--limit", "1000", "--json", "title,url"])
         for issue in json.loads(raw):
             if issue["title"].startswith("[") and "]" in issue["title"]:
-                known.setdefault(issue["title"][1:issue["title"].index("]")], issue["url"])
+                known.setdefault(issue["title"][1 : issue["title"].index("]")], issue["url"])
     created = 0
     for issue in issues:
         if issue["id"] in known:
