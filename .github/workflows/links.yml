@@ -1,18 +1,31 @@
 name: links
 # External links break without any change on our side, so this check is not a
 # required check of pull requests: it runs every Monday and on demand.
+# lychee is installed from its release, pinned and checksum verified, like gitleaks
+# in security.yml: only actions owned by GitHub are used in the workflows.
 on:
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  LYCHEE_VERSION: "0.24.2"
+  # SHA-256 of lychee-x86_64-unknown-linux-gnu.tar.gz of release lychee-v0.24.2 (digest of the release asset).
+  LYCHEE_SHA256: "1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a"
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: lycheeverse/lychee-action@v2
-        with:
-          args: --config lychee.toml --no-progress "docs/**/*.md" README.md CONTRIBUTING.md
-          fail: true
+      - name: Install lychee (pinned, checksum verified)
+        run: |
+          curl -sSL -o lychee.tar.gz "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${LYCHEE_SHA256}  lychee.tar.gz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/lychee"
+          tar -xzf lychee.tar.gz -C "$RUNNER_TEMP/lychee"
+          rm lychee.tar.gz
+          find "$RUNNER_TEMP/lychee" -type f -name lychee -exec install -m 755 {} "$RUNNER_TEMP/lychee-bin" \;
+          "$RUNNER_TEMP/lychee-bin" --version
+      - name: Check the links of the documentation
+        run: '"$RUNNER_TEMP/lychee-bin" --config lychee.toml --no-progress "docs/**/*.md" README.md CONTRIBUTING.md'
