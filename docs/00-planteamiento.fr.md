@@ -109,7 +109,7 @@ L'hypothèse et les objectifs sont des décisions du groupe.
 
 Sources du cas d'étude (URL vérifiées le 22/10/2026) :
 
-- University of Pennsylvania, *The Generic Infusion Pump (GIP) project*. https://rtg.cis.upenn.edu/gip-UPenn/
+- University of Pennsylvania, *The Generic Infusion Pump (GIP) project*. https://rtg.cis.upenn.edu/gip-UPenn/ (inaccessible le 2026-12-06 ; notice permanente du projet : *Generic Infusion Pump Hazard Analysis and Safety Requirements, Version 1.0*, rapport MS-CIS-08-31, 2009, https://repository.upenn.edu/cis_reports/893)
 - University of Minnesota, *GPCA artifacts: system requirements, AADL and Simulink/Stateflow models, verification suite* (2015). https://crisys.cs.umn.edu/gpca.shtml
 - *Generic Infusion Pump Hazard Analysis and Safety Requirements, Version 1.0*, Technical Report MS-CIS-08-31, University of Pennsylvania, 2009. https://repository.upenn.edu/cis_reports/893
 - Object Management Group, *SysML v2 release repository* (modèles d'exemple, dont le Simple Vehicle Model de l'annexe A ; EPL 2.0). https://github.com/systems-modeling/sysml-v2-release

@@ -106,7 +106,7 @@ The hypothesis and the objectives are the group's decision.
 
 Case study sources (URLs checked on 2026-10-22):
 
-- University of Pennsylvania, *The Generic Infusion Pump (GIP) project*. https://rtg.cis.upenn.edu/gip-UPenn/
+- University of Pennsylvania, *The Generic Infusion Pump (GIP) project*. https://rtg.cis.upenn.edu/gip-UPenn/ (unreachable on 2026-12-06; permanent record of the project: *Generic Infusion Pump Hazard Analysis and Safety Requirements, Version 1.0*, report MS-CIS-08-31, 2009, https://repository.upenn.edu/cis_reports/893)
 - University of Minnesota, *GPCA artifacts: system requirements, AADL and Simulink/Stateflow models, verification suite* (2015). https://crisys.cs.umn.edu/gpca.shtml
 - *Generic Infusion Pump Hazard Analysis and Safety Requirements, Version 1.0*, Technical Report MS-CIS-08-31, University of Pennsylvania, 2009. https://repository.upenn.edu/cis_reports/893
 - Object Management Group, *SysML v2 release repository* (example models, including the Annex A Simple Vehicle Model; EPL 2.0). https://github.com/systems-modeling/sysml-v2-release
