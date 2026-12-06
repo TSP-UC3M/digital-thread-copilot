@@ -53,16 +53,16 @@ Limit: with qwen3:8b served by Ollama, the request of architecture does not succ
 
 1. The steps of the agent: one folded step per tool called on the graph. Its title says what the tool was asked and what it found (for example `trace GPCA-ME09: 3 linked artifacts`); unfold it to read its arguments and its full result. A refused call is shown as an error.
 2. The answer. Each identifier in it is a link to its section of the page [Case study artifacts](case-study.md) of this site (`GPCA-R..` requirements, `GPCA-ME..` model elements, `GPCA-T..` test cases, `GPCA-T..-RES` results), which lists its text and its links.
-3. **Trace**: the links that the tools returned for this answer, written as chains from model element to requirement to test case to result, for example `GPCA-R05 -verified by-> GPCA-T06 -result-> GPCA-T06-RES (not-run)`. A link is written only when a tool returned it; for an impact question, the tool returns the affected artifacts without the path, so the chain says `-affects->`.
+3. **Trace**: the links that the tools returned for this answer, written as chains from model element to requirement to test case to result, for example `GPCA-R05 -verified by-> GPCA-T06 -result-> GPCA-T06-RES (passed)`. A link is written only when a tool returned it; for an impact question, the tool returns the affected artifacts without the path, so the chain says `-affects->`.
 4. **Cited artifacts**: the identifiers the answer rests on, also linked.
-5. **Picture of the subgraph** (plan step H9): the same artifacts and links, drawn in one column per kind (model element, requirement, test case, test result, each with its own shape and colour). The artifacts the tools were asked about have a thicker border; a test result shows its recorded status; the links of an impact question are dashed, since the tool gives no path.
+5. **Picture of the subgraph** (plan step H9): the same artifacts and links, drawn in one column per kind (model element, requirement, test case, test result, each with its own shape and colour). The artifacts the tools were asked about have a thicker border; a test result shows its status, computed when the tool ran the test case; the links of an impact question are dashed, since the tool gives no path.
 6. When the guardrail rejected an answer of the model (an identifier that no tool returned, or no identifier at all), a last line in italics says whether the model was asked once more or the answer was replaced by the fixed reply "No supporting artifact found." ([ADR-0016](adr/0016-guardrail-against-ungrounded-identifiers.md)). The trace is written from the accepted answer only, and not at all after the fixed reply.
 
 Answer to S1 (traceability, tool `trace`): the trace, the cited artifacts and the picture of the subgraph.
 
 ![Web chat: trace and picture of the subgraph for GPCA-ME09](images/web-chat-subgraph-trace.png)
 
-Answer to S3 (recorded result, tool `test_results`): requirement, test case and its last recorded result.
+Answer to S3 (result computed by the tool `test_results`, which runs the test case on the reference model of the pump): requirement, test case and its result.
 
 ![Web chat: trace and picture of the subgraph for GPCA-R05](images/web-chat-subgraph-results.png)
 

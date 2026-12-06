@@ -44,6 +44,32 @@ reason, the member who recorded it and the date. No result is invented, so the c
 or failed test; the test execution tool of the copilot reads recorded results and does not compute them.
 An executable reference model is listed among the improvements after the defense.
 
+### Update of 2026-12-06: reference model written (decision T7-A)
+
+Ferdinand Lacroix reversed the fallback of block D (decision T7-A, 2026-12-06); the update of 2026-11-29
+is superseded. The chosen option is now applied:
+
+- `data/gpca/reference_model/`: a small discrete model of the pump (`pump.py`), limited to the modes and
+  behaviours of the requirements of the case study, its parameters (`parameters.yaml`) and one scenario
+  per test case (`runner.py`). Values come from the GPCA requirements document (source S1) where S1 gives
+  one: maximum flow tolerance 20 % and keep-vein-open rate 0.1 ml/hr. S1 leaves the empty-reservoir
+  volume, the air bubble limits and the drug database limits open: these are assumptions of the team,
+  marked as such in `parameters.yaml`. Rates are exact fractions, so a value at a limit is compared
+  exactly.
+- `python scripts/gpca_run_tests.py` runs the 12 test cases and writes
+  `data/gpca/tests/results/results-computed.xml` (JUnit XML, no date, so a new run on the same commit
+  gives the same file); `--check`, run by the unit tests, fails if the committed file differs from a new
+  run. A result is computed, never written by hand. On the commit of this update, the 12 test cases pass.
+- The test execution tool (FR-TOOL-04) runs the linked test cases at each call through the port
+  `TestExecutor` of the core; the composition root binds the adapter of the reference model. Without an
+  executor (a graph built by hand), the tool returns the result recorded in the graph and says so.
+- `results-2026-11-29.xml` stays as the record of the measured evaluation runs, which were made with it
+  (`eval/run.py`); the copilot ingests `results-computed.xml` only.
+
+The consequence "the reference model is ours" stands: the model passes because it was written from the
+same requirements as the test cases; a pass shows that test cases and model agree, not that a real pump
+does.
+
 ## Pros and Cons of the Options
 
 ### Small executable reference model of the pump behaviour

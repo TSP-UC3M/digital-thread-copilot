@@ -1,12 +1,13 @@
 {
   "format": "dtc-replay/1",
-  "recorded_at": "2026-12-02T16:52:23+00:00",
+  "recorded_at": "2026-12-06T18:27:10+00:00",
   "model": "qwen3:8b",
+  "requested_model": "qwen3:8b",
   "model_digest": "500a1f067a9f",
   "provider": "http://localhost:11434/v1",
   "reasoning_effort": "none",
   "sdk": "github-copilot-sdk 1.0.34",
-  "fingerprint_sha256": "b9790d58f11f68965b03798a93ebf7f4a04c1d166c75e019992aed3e2d3befd2",
+  "fingerprint_sha256": "1fcc5cb049be5eaf79879f10d9593f27cd4e44accf0d110356f4d7d98bd748ea",
   "question": "Is requirement GPCA-R12 verified by any test case?",
   "tool_calls": [
     {
@@ -16,5 +17,5 @@
       }
     }
   ],
-  "answer": "No test case verifies requirement GPCA-R12. The `test_results` function confirmed no linked test cases exist for this requirement."
+  "answer": "No test cases are directly linked to verify requirement GPCA-R12. The `test_results` function returned an empty list of verified test cases for this requirement."
 }

@@ -9,6 +9,7 @@ composition root: it is the only one that wires ingestion, the model provider an
 
 import argparse
 import asyncio
+import importlib.util
 import os
 import shutil
 import sys
@@ -22,6 +23,14 @@ ROOT = Path(__file__).resolve().parents[2]
 
 SCENARIO = ROOT / "tests" / "fixtures" / "copilot" / "smoke-questions.yaml"
 """Demonstration scenario until step J4: the 5 smoke questions of step H2."""
+
+RESULTS = Path("tests") / "results" / "results-computed.xml"
+"""Test results of the case study ingested by the copilot, relative to the folder of the case study: computed by
+`python scripts/gpca_run_tests.py` on the executable reference model (decision T7-A). The recorded file
+`results-2026-11-29.xml` stays as the record of the measured evaluation runs (`eval/run.py`)."""
+
+REFERENCE_MODEL = Path("reference_model") / "runner.py"
+"""Runner of the test cases on the executable reference model of the pump, relative to the folder of the case study."""
 
 
 GPCA = ROOT / "data" / "gpca"
@@ -126,13 +135,16 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def case_study_repository(root: Path = ROOT, gpca: Path | None = None):
-    """The graph of the GPCA case study: requirements, model, test cases and recorded results.
+    """The graph of the GPCA case study: requirements, model, test cases and computed results.
 
     `gpca` is the folder of the files of the case study (default `data/gpca` of `root`); `dtc serve` gives its copy.
+    The results file and the reference model are read under `gpca`, and the tool `test_results` of this graph runs
+    the test cases on that reference model (decision T7-A).
     """
     import rdflib
 
     from digital_thread_copilot.core.graph import GraphRepository
+    from digital_thread_copilot.core.tools import test_results
     from digital_thread_copilot.ingest.model import ModelAdapter
     from digital_thread_copilot.ingest.pipeline import Source, ingest
     from digital_thread_copilot.ingest.requirements import RequirementsAdapter
@@ -143,13 +155,29 @@ def case_study_repository(root: Path = ROOT, gpca: Path | None = None):
         Source(RequirementsAdapter(gpca / "requirements.schema.json"), gpca / "requirements.yaml"),
         Source(ModelAdapter(), gpca / "model" / "gpca.sysml"),
         Source(TestCasesAdapter(gpca / "tests" / "test-cases.schema.json"), gpca / "tests" / "test-cases.yaml"),
-        Source(JUnitResultsAdapter(), gpca / "tests" / "results" / "results-2026-11-29.xml"),
+        Source(JUnitResultsAdapter(), gpca / RESULTS),
     ]
     shapes = rdflib.Graph().parse(root / "shapes" / "digital-thread-shapes.ttl", format="turtle")
     ontology = rdflib.Graph().parse(root / "ontology" / "digital-thread.ttl", format="turtle")
     repository = GraphRepository()
     ingest(sources, repository, shapes, ontology)
-    return repository
+    return test_results.bind(repository, ReferenceModelExecutor(gpca))
+
+
+class ReferenceModelExecutor:
+    """Adapter of the port `TestExecutor`: runs test cases on the executable reference model of the case study."""
+
+    name = "gpca-reference-model"
+
+    def __init__(self, gpca: Path = GPCA) -> None:
+        spec = importlib.util.spec_from_file_location("gpca_reference_model_runner", gpca / REFERENCE_MODEL)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        spec.loader.exec_module(module)
+        self._runner = module
+
+    def execute(self, test_cases):
+        return self._runner.execute(test_cases)
 
 
 def model_label(model) -> str:

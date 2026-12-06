@@ -1,13 +1,13 @@
 {
   "format": "dtc-replay/1",
-  "recorded_at": "2026-12-06T17:58:02+00:00",
+  "recorded_at": "2026-12-06T19:09:34+00:00",
   "model": "gpt-6-luna",
   "requested_model": "auto",
   "model_digest": "not given",
   "provider": "GitHub Copilot login",
   "reasoning_effort": "default",
   "sdk": "github-copilot-sdk 1.0.34",
-  "fingerprint_sha256": "0315ca1de889cf9f6bbdba45cc627eb77d566205877aab2cdd2e5e1e74f67170",
+  "fingerprint_sha256": "372ee1b2a3ce6187b1c37a01a3d989415ab3bf453c5f143152d92e303ff1e934",
   "question": "Propose an architecture for GPCA-R01, GPCA-R02 and GPCA-R03.",
   "tool_calls": [
     {
@@ -38,16 +38,63 @@
         ],
         "parts": [
           {
-            "name": "DeliveryModeController",
-            "doc": "Commands zero drug delivery while the pump is in OFF or IDLE mode.",
+            "name": "ModeController",
+            "doc": "Selects OFF, IDLE, or BASAL mode and provides the active mode to the infusion controller.",
             "satisfies": [
               "GPCA-R01",
-              "GPCA-R02"
+              "GPCA-R02",
+              "GPCA-R03"
             ]
           },
           {
-            "name": "BasalFlowController",
-            "doc": "Controls drug delivery in BASAL mode to the programmed basal flow rate within the maximum flow tolerance.",
+            "name": "InfusionController",
+            "doc": "Commands zero output flow in OFF and IDLE modes and regulates drug delivery to the programmed basal flow within the maximum flow tolerance in BASAL mode.",
+            "satisfies": [
+              "GPCA-R01",
+              "GPCA-R02",
+              "GPCA-R03"
+            ]
+          },
+          {
+            "name": "FlowSensor",
+            "doc": "Measures output flow so basal delivery can be monitored against the programmed basal flow rate and maximum flow tolerance.",
+            "satisfies": [
+              "GPCA-R03"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "propose_architecture",
+      "arguments": {
+        "requirements": [
+          "GPCA-R01",
+          "GPCA-R02",
+          "GPCA-R03"
+        ],
+        "parts": [
+          {
+            "name": "PumpModeSelector",
+            "doc": "Selects OFF, IDLE, or BASAL mode and provides the active mode to the infusion controller.",
+            "satisfies": [
+              "GPCA-R01",
+              "GPCA-R02",
+              "GPCA-R03"
+            ]
+          },
+          {
+            "name": "DrugFlowRegulator",
+            "doc": "Commands zero output flow in OFF and IDLE modes and regulates drug delivery to the programmed basal flow within the maximum flow tolerance in BASAL mode.",
+            "satisfies": [
+              "GPCA-R01",
+              "GPCA-R02",
+              "GPCA-R03"
+            ]
+          },
+          {
+            "name": "OutputFlowMonitor",
+            "doc": "Measures output flow so basal delivery can be monitored against the programmed basal flow rate and maximum flow tolerance.",
             "satisfies": [
               "GPCA-R03"
             ]
@@ -56,5 +103,5 @@
       }
     }
   ],
-  "answer": "Proposed architecture:\n\n- **GPCA-ME19 — DeliveryModeController:** Commands zero drug delivery in OFF and IDLE modes; satisfies **GPCA-R01** and **GPCA-R02**.\n- **GPCA-ME20 — BasalFlowController:** Controls BASAL-mode delivery to the programmed rate within the maximum flow tolerance; satisfies **GPCA-R03**."
+  "answer": "Proposed architecture:\n\n- **GPCA-ME19 PumpModeSelector** — selects OFF, IDLE, or BASAL mode; satisfies **GPCA-R01, GPCA-R02, GPCA-R03**.\n- **GPCA-ME20 DrugFlowRegulator** — commands zero flow in OFF and IDLE, and regulates basal delivery within tolerance; satisfies **GPCA-R01, GPCA-R02, GPCA-R03**.\n- **GPCA-ME21 OutputFlowMonitor** — measures flow for checking basal delivery; satisfies **GPCA-R03**.\n\nThe proposal is ready for engineer confirmation."
 }

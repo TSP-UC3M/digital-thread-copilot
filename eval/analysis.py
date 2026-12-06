@@ -143,6 +143,13 @@ THREATS = (
 )
 """Threats to validity, after Wohlin et al. (protocol, section 8)."""
 
+TEST_RESULTS_NOTE = (
+    "The test results of the case study were recorded as not run when these runs were made (commit of the code "
+    "above); since decision T7-A, the tool `test_results` computes them on an executable reference model of the "
+    "pump. No reference question bears on a test status, so the scores do not depend on it."
+)
+"""Note on the test results of the case study, which changed after the measured runs (decision T7-A)."""
+
 
 class AnalysisError(ValueError):
     """The run file is incomplete or inconsistent with the frozen questions."""
@@ -842,6 +849,8 @@ def render(document: dict, questions: list[dict], source: str, replication: tupl
         f"| Repetitions per question and configuration | {REPETITIONS} |",
         f"| Runs | {len(runs)} |",
         f"| Participants of the manual baseline | {secondary.get('participants', 0)} |",
+        "",
+        TEST_RESULTS_NOTE,
         "",
         "## Primary criterion",
         "",

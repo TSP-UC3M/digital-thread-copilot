@@ -61,8 +61,8 @@ def test_a_section_lists_the_links_returned_by_trace(page):
 def test_a_test_case_gives_its_last_recorded_result(page):
     section = page.split("### GPCA-T06\n", 1)[1].split("\n### ", 1)[0]
 
-    assert "Last recorded result: [GPCA-T06-RES](#gpca-t06-res), not-run" in section
-    assert "| Recorded result | [GPCA-T06-RES](#gpca-t06-res) | not-run |" in section, "status in place of a title"
+    assert "Last result: [GPCA-T06-RES](#gpca-t06-res), passed" in section
+    assert "| Result | [GPCA-T06-RES](#gpca-t06-res) | passed |" in section, "status in place of a title"
 
 
 def test_the_chat_links_to_the_published_page_listed_in_the_navigation():

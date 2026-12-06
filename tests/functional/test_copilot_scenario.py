@@ -35,7 +35,7 @@ import pytest
 import rdflib
 import yaml
 
-from digital_thread_copilot.__main__ import SCENARIO, case_study_repository
+from digital_thread_copilot.__main__ import RESULTS, SCENARIO, case_study_repository
 from digital_thread_copilot.copilot.agent import Agent, cited_identifiers
 from digital_thread_copilot.copilot.commands import Commands
 from digital_thread_copilot.copilot.demo import Outcome, load_scenario, run_scenario
@@ -94,13 +94,13 @@ def has_link(repository: GraphRepository, source: str, relation: str, direction:
 
 
 def step_1_connected_to_the_repository(root: Path) -> GraphRepository:
-    """Every requirement, model element, test case and recorded result of the files is a node of the graph."""
+    """Every requirement, model element, test case and computed result of the files is a node of the graph."""
     gpca = root / "data" / "gpca"
     repository = case_study_repository(root)
     requirements = yaml.safe_load((gpca / "requirements.yaml").read_text(encoding="utf-8"))["requirements"]
     test_cases = yaml.safe_load((gpca / "tests" / "test-cases.yaml").read_text(encoding="utf-8"))["test_cases"]
     sysml = (gpca / "model" / "gpca.sysml").read_text(encoding="utf-8")
-    junit = ElementTree.parse(gpca / "tests" / "results" / "results-2026-11-29.xml").getroot()
+    junit = ElementTree.parse(gpca / RESULTS).getroot()
 
     assert ids_of_kind(repository, DTC.Requirement) == {item["id"] for item in requirements}
     assert ids_of_kind(repository, DTC.PartDefinition) == set(PART_DEFINITION.findall(sysml))
