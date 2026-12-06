@@ -100,7 +100,7 @@ def step_1_connected_to_the_repository(root: Path) -> GraphRepository:
     requirements = yaml.safe_load((gpca / "requirements.yaml").read_text(encoding="utf-8"))["requirements"]
     test_cases = yaml.safe_load((gpca / "tests" / "test-cases.yaml").read_text(encoding="utf-8"))["test_cases"]
     sysml = (gpca / "model" / "gpca.sysml").read_text(encoding="utf-8")
-    junit = ElementTree.parse(root / RESULTS).getroot()
+    junit = ElementTree.parse(gpca / RESULTS).getroot()
 
     assert ids_of_kind(repository, DTC.Requirement) == {item["id"] for item in requirements}
     assert ids_of_kind(repository, DTC.PartDefinition) == set(PART_DEFINITION.findall(sysml))
