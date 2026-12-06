@@ -6,8 +6,12 @@ max_concurrency = 8
 # 429: rate limited by the publisher, not a broken link.
 accept = ["200..=299", "429"]
 exclude = [
-    # Local preview address quoted in CONTRIBUTING.md.
+    # Local addresses quoted in CONTRIBUTING.md and the guides (preview, chat, Ollama).
     '^http://127\.0\.0\.1',
+    '^http://localhost',
+    # Page of the GIP project at UPenn, unreachable on 2026-12-06 (connection failed from CI and
+    # from a browser); cited with its permanent record repository.upenn.edu/cis_reports/893.
+    '^https://rtg\.cis\.upenn\.edu/gip-UPenn/',
     # Publishers that refuse automated requests; these links are checked by hand.
     '^https://doi\.org/',
     '^https://ieeexplore\.ieee\.org/',
