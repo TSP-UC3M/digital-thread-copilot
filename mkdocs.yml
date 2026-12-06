@@ -61,6 +61,9 @@ plugins:
             Process: Processus
             Team: Équipe
             Defense plan: Plan de soutenance
+            Demonstration script: Script de démonstration
+            Expected questions: Questions attendues
+            Answers to the course questions: Réponses aux questions du cours
             Rehearsal on a clean machine: Répétition sur une machine vierge
             Product backlog: Backlog du produit
             Improvements after the defense: Améliorations après la soutenance
@@ -94,6 +97,9 @@ plugins:
             Process: Proceso
             Team: Equipo
             Defense plan: Plan de la defensa
+            Demonstration script: Guion de la demostración
+            Expected questions: Preguntas esperadas
+            Answers to the course questions: Respuestas a las preguntas del curso
             Rehearsal on a clean machine: Ensayo en una máquina limpia
             Product backlog: Backlog del producto
             Improvements after the defense: Mejoras tras la defensa
@@ -179,4 +185,7 @@ nav:
       - Improvements after the defense: process/v2-after-defense.md
       - Team: team.md
       - Defense plan: defense/slide-plan.md
+      - Demonstration script: defense/demo-script.md
+      - Expected questions: defense/question-sheet.md
+      - Answers to the course questions: defense/course-questions.md
       - AI usage: ai-usage.md
