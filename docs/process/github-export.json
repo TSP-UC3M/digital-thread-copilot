@@ -1,37 +1,7 @@
 {
   "repository": "TSP-UC3M/digital-thread-copilot",
-  "exported_at": "2026-12-05T19:47:01Z",
+  "exported_at": "2026-12-06T21:52:17Z",
   "milestones": [
-    {
-      "title": "OE1 - State of the art",
-      "due": "",
-      "state": "open",
-      "description": "Analyze the state of the art on digital threads, knowledge graphs and LLMs applied to MBSE. Acceptance: at least 6 works with verified DOI or URL (3 papers, 1 tool), 2 databases, 3 works read in full, comparison table."
-    },
-    {
-      "title": "OE2 - Architecture and ontology",
-      "due": "",
-      "state": "open",
-      "description": "Design the system architecture and the digital thread ontology. Acceptance: ontology covers requirement, model element and test with satisfies, verifies and depends-on; SHACL shapes validate the case study with no errors."
-    },
-    {
-      "title": "OE3 - Graph ingestion",
-      "due": "",
-      "state": "open",
-      "description": "Implement the ingestion of artifacts into the knowledge graph. Acceptance: 3 artifact types ingested (requirements, SysML v2 model, test cases), 100 % of case study artifacts loaded, unit tests in CI."
-    },
-    {
-      "title": "OE4 - Copilot",
-      "due": "",
-      "state": "open",
-      "description": "Implement the copilot connected to the engineering repository, with deterministic tools, artifact generation and guardrails. Acceptance: at least 5 tools, validated generated artifacts, every answer cites existing IDs, confirmed and logged write actions, end-to-end traceability demo, functional tests in CI."
-    },
-    {
-      "title": "OE5 - Hypothesis evaluation",
-      "due": "",
-      "state": "open",
-      "description": "Evaluate the hypothesis with a set of reference questions. Acceptance: 30 questions with reference answers, metrics computed in CI, documented decision to accept or reject the hypothesis; optional portability check on the secondary case study."
-    },
     {
       "title": "OE1",
       "due": "2026-11-22",
@@ -870,7 +840,7 @@
         "ebonnenfant"
       ],
       "created": "2026-11-17",
-      "closed": "2026-11-29",
+      "closed": "2026-12-06",
       "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/56"
     },
     {
@@ -1003,7 +973,7 @@
     {
       "number": 64,
       "title": "[I4] Decide on the hypothesis and document it",
-      "state": "open",
+      "state": "closed",
       "labels": [
         "area:evaluation",
         "priority:must",
@@ -1015,7 +985,7 @@
         "ebonnenfant"
       ],
       "created": "2026-11-17",
-      "closed": "",
+      "closed": "2026-12-05",
       "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/64"
     },
     {
@@ -1058,7 +1028,7 @@
     {
       "number": 67,
       "title": "[J3] Produce the verification report",
-      "state": "open",
+      "state": "closed",
       "labels": [
         "area:docs-vv",
         "priority:must",
@@ -1070,13 +1040,13 @@
         "Selen-e"
       ],
       "created": "2026-11-17",
-      "closed": "",
+      "closed": "2026-12-05",
       "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/67"
     },
     {
       "number": 68,
       "title": "[J4] Script the end-to-end validation scenario",
-      "state": "open",
+      "state": "closed",
       "labels": [
         "area:docs-vv",
         "priority:must",
@@ -1088,7 +1058,7 @@
         "Froostiez"
       ],
       "created": "2026-11-17",
-      "closed": "",
+      "closed": "2026-12-05",
       "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/68"
     },
     {
@@ -1103,7 +1073,7 @@
       "sprint": "4",
       "milestone": "Process and delivery",
       "assignees": [
-        "ebonnenfant"
+        "Froostiez"
       ],
       "created": "2026-11-17",
       "closed": "",
@@ -1170,7 +1140,7 @@
     {
       "number": 73,
       "title": "[K4] Prepare for the final competition",
-      "state": "open",
+      "state": "closed",
       "labels": [
         "area:delivery",
         "priority:must",
@@ -1182,7 +1152,7 @@
         "ebonnenfant"
       ],
       "created": "2026-11-17",
-      "closed": "",
+      "closed": "2026-12-05",
       "url": "https://github.com/TSP-UC3M/digital-thread-copilot/issues/73"
     },
     {

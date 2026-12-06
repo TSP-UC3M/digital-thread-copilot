@@ -49,6 +49,7 @@ A step of the plan is done when its measurable criterion is met and shown (commi
 | Technical and framing decisions | [Decisions](../adr/index.md) |
 | Use of generative AI | [AI usage](../ai-usage.md) |
 | Roles and responsibilities | [Team](../team.md) |
+| Contributions of each member | [Contributions](contributions.md) |
 | Export of issues, milestones and sprints | `docs/process/`, exported by script before the delivery |
 | Plan of the defense | [Defense plan](../defense/slide-plan.md) |
 | Improvements left for a version 2 | [Improvements after the defense](v2-after-defense.md) |
