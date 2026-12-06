@@ -88,7 +88,7 @@ def test_last_result_comes_from_the_evidence_when_given(baseline):
     assert row(page, "FR-ING-01").endswith("| Passed |")
     assert row(page, "FR-ING-02").endswith("| In progress |")
     assert row(page, "FR-ING-03").endswith("| No evidence |")
-    assert row(page, "NFR-OPS-02").endswith("| Pending |")  # inspection: status written in the baseline
+    assert row(page, "NFR-OPS-02").endswith("| Passed |")  # inspection: status written in the baseline
 
 
 def test_without_evidence_test_results_are_not_invented(baseline):

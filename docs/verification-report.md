@@ -30,7 +30,7 @@ Must requirements: 25, of which 22 verified by test (results on the published si
 | FR-TOOL-03 | The system shall provide a tool that returns each artifact reachable from a given artifact through satisfies, verifies and depends-on relationships, transitively. | Test (T) | Not run here | Not run here |
 | FR-TOOL-04 | The system shall provide a tool that runs the test cases linked to a given artifact and returns their results. | Test (T) | Not run here | Not run here |
 | FR-TOOL-05 | The system shall provide a tool that returns each requirement that no test case verifies. | Test (T) | Not run here | Not run here |
-| FR-AGT-01 | The system shall answer natural-language questions about requirements, model elements and test cases using the tools FR-TOOL-01 to FR-TOOL-05. | Analysis (A) | Pending | - |
+| FR-AGT-01 | The system shall answer natural-language questions about requirements, model elements and test cases using the tools FR-TOOL-01 to FR-TOOL-05. | Analysis (A) | Passed | Analysis by Séléné Colle Conte, 2026-12-06: eval/runs/measurement.json (measured runs of step I2, commit 7639a12): 60 runs of configuration C, 20 questions with 3 runs each, no empty answer, no run without a tool call. |
 | FR-AGT-02 | The system shall cite the identifier of each artifact used in an answer. | Test (T) | Not run here | Not run here |
 | FR-GEN-01 | The system shall generate, on request, a draft test case for a requirement that no test case verifies. | Test (T) | Not run here | Not run here |
 | FR-GEN-04 | The system shall validate each generated test case against the test case schema before proposing it. | Test (T) | Not run here | Not run here |
@@ -41,20 +41,16 @@ Must requirements: 25, of which 22 verified by test (results on the published si
 | FR-UI-01 | The system shall provide a web chat to ask questions and read answers. | Test (T) | Not run here | Not run here |
 | FR-EVAL-01 | The system shall compute precision, recall, hallucination rate and time per question on the reference questions, for the copilot and for the two reference configurations of the same LLM without tools. | Test (T) | Not run here | Not run here |
 | NFR-OPS-01 | The system shall be cloned, built, tested, documented, deployed and started in a clean environment with one command and no manual step. | Test (T) | Not run here | Not run here |
-| NFR-OPS-02 | The system shall recompute the metrics of FR-EVAL-01 in continuous integration on each change of the main branch, from the stored runs. | Inspection (I) | Pending | - |
+| NFR-OPS-02 | The system shall recompute the metrics of FR-EVAL-01 in continuous integration on each change of the main branch, from the stored runs. | Inspection (I) | Passed | Inspection by Ferdinand Lacroix, 2026-12-06: .github/workflows/eval.yml runs on push to main, uses no secret and installs only pyyaml; [run 47582622427](https://github.com/TSP-UC3M/digital-thread-copilot/actions/runs/47582622427) on main (commit 694fdf3) passed, with the results table in its summary. |
 | NFR-OPS-03 | The system shall start and run its demonstration scenario without any LLM credential, using recorded answers. | Test (T) | Not run here | Not run here |
-| NFR-SEC-01 | The system shall read the LLM credentials from the execution environment only. | Inspection (I) | Pending | - |
+| NFR-SEC-01 | The system shall read the LLM credentials from the execution environment only. | Inspection (I) | Passed | Inspection by Ferdinand Lacroix, 2026-12-06: [run 47582622468](https://github.com/TSP-UC3M/digital-thread-copilot/actions/runs/47582622468) of security.yml on main (commit 694fdf3) passed, job secrets with gitleaks on the whole history; DTC_API_KEY read only from the environment (src/digital_thread_copilot/llm/live.py); no .env file tracked. |
 | NFR-SEC-02 | The system shall treat the text of each artifact as data, never as instructions to the agent. | Test (T) | Not run here | Not run here |
 
 ## Must requirements not verified
 
 Requirements verified by test are listed here on the published site only, from the results of its run.
 
-| ID | Method | Status | Reason |
-| --- | --- | --- | --- |
-| FR-AGT-01 | Analysis (A) | Pending | Not verified yet: analysis of the measured runs of step I2 by a member planned in step J3, by 2026-12-08; status and evidence are written here only once the member gives the evidence. |
-| NFR-OPS-02 | Inspection (I) | Pending | Not verified yet: inspection of the workflow eval.yml and of its last run on main by a member planned in step J3, by 2026-12-08; status and evidence are written here only once the member gives the evidence. |
-| NFR-SEC-01 | Inspection (I) | Pending | Not verified yet: inspection of the secret scan and of the code that reads the credentials by a member planned in step J3, by 2026-12-08; status and evidence are written here only once the member gives the evidence. |
+None.
 
 ## Other requirements
 
