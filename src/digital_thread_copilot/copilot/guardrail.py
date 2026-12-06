@@ -21,6 +21,7 @@ from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 
 from digital_thread_copilot.copilot.agent import IDENTIFIER, NO_SUPPORTING_ARTIFACT
+from digital_thread_copilot.copilot.commands import Command
 from digital_thread_copilot.copilot.ports import Answer, ToolCall
 
 RETRY_INSTRUCTION = (
@@ -95,6 +96,11 @@ class GuardedAnswer:
     def replaced(self) -> bool:
         """True when the guardrail returned the fixed reply in place of the answers of the agent."""
         return len(self.rejections) == len(self.turns)
+
+    @property
+    def proposals(self) -> tuple[Command, ...]:
+        """The proposals of the accepted turn (plan step H5); none when the fixed reply replaced the answers."""
+        return () if self.replaced else self.turns[-1].proposals
 
     @property
     def raw(self) -> Answer:

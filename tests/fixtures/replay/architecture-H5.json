@@ -1,0 +1,60 @@
+{
+  "format": "dtc-replay/1",
+  "recorded_at": "2026-12-06T17:58:02+00:00",
+  "model": "gpt-6-luna",
+  "requested_model": "auto",
+  "model_digest": "not given",
+  "provider": "GitHub Copilot login",
+  "reasoning_effort": "default",
+  "sdk": "github-copilot-sdk 1.0.34",
+  "fingerprint_sha256": "0315ca1de889cf9f6bbdba45cc627eb77d566205877aab2cdd2e5e1e74f67170",
+  "question": "Propose an architecture for GPCA-R01, GPCA-R02 and GPCA-R03.",
+  "tool_calls": [
+    {
+      "name": "trace",
+      "arguments": {
+        "id": "GPCA-R01"
+      }
+    },
+    {
+      "name": "trace",
+      "arguments": {
+        "id": "GPCA-R02"
+      }
+    },
+    {
+      "name": "trace",
+      "arguments": {
+        "id": "GPCA-R03"
+      }
+    },
+    {
+      "name": "propose_architecture",
+      "arguments": {
+        "requirements": [
+          "GPCA-R01",
+          "GPCA-R02",
+          "GPCA-R03"
+        ],
+        "parts": [
+          {
+            "name": "DeliveryModeController",
+            "doc": "Commands zero drug delivery while the pump is in OFF or IDLE mode.",
+            "satisfies": [
+              "GPCA-R01",
+              "GPCA-R02"
+            ]
+          },
+          {
+            "name": "BasalFlowController",
+            "doc": "Controls drug delivery in BASAL mode to the programmed basal flow rate within the maximum flow tolerance.",
+            "satisfies": [
+              "GPCA-R03"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "answer": "Proposed architecture:\n\n- **GPCA-ME19 — DeliveryModeController:** Commands zero drug delivery in OFF and IDLE modes; satisfies **GPCA-R01** and **GPCA-R02**.\n- **GPCA-ME20 — BasalFlowController:** Controls BASAL-mode delivery to the programmed rate within the maximum flow tolerance; satisfies **GPCA-R03**."
+}

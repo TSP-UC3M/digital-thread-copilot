@@ -13,7 +13,16 @@ from typing import Any
 import jsonschema
 
 from digital_thread_copilot.core.graph import GraphRepository
-from digital_thread_copilot.core.tools import coverage_gaps, draft_test_case, impact, search, test_results, trace
+from digital_thread_copilot.core.tools import (
+    coverage_gaps,
+    draft_test_case,
+    impact,
+    propose_architecture,
+    search,
+    test_results,
+    trace,
+    traceability_report,
+)
 from digital_thread_copilot.core.tools.artifacts import ToolError
 
 __all__ = ["TOOLS", "Tool", "ToolError", "call", "generation_tools", "schemas"]
@@ -39,18 +48,33 @@ TOOLS: dict[str, Tool] = {
 }
 
 
-def generation_tools(test_cases_schema: Mapping[str, Any]) -> dict[str, Tool]:
-    """Tools that propose a new artifact (plan step H4), bound to the schema of the test case file.
+def generation_tools(test_cases_schema: Mapping[str, Any], model: str | None = None) -> dict[str, Tool]:
+    """Tools that propose a new artifact or write a report (plan steps H4 and H5).
 
-    Not in `TOOLS` yet: they reach the agent with the confirmed write of `copilot.commands` (plan step H3),
-    which also changes the tools the model sees and so needs new replay recordings.
+    `draft_test_case` is bound to the schema of the test case file, `propose_architecture` to the text of the
+    SysML v2 model (given only when `model` is given), `traceability_report` reads the graph only. Not in
+    `TOOLS`: the default tools of the agent stay the 5 tools of H1, so the replay recordings of the reading
+    questions stay valid; the generation profile of `copilot.proposals` adds these (decision H5-T).
     """
-    module = draft_test_case
-    return {
-        module.NAME: Tool(
-            module.NAME, module.DESCRIPTION, module.INPUT_SCHEMA, module.OUTPUT_SCHEMA, module.bind(test_cases_schema)
-        )
+    tools = {
+        draft_test_case.NAME: Tool(
+            draft_test_case.NAME,
+            draft_test_case.DESCRIPTION,
+            draft_test_case.INPUT_SCHEMA,
+            draft_test_case.OUTPUT_SCHEMA,
+            draft_test_case.bind(test_cases_schema),
+        ),
+        traceability_report.NAME: Tool.of(traceability_report),
     }
+    if model is not None:
+        tools[propose_architecture.NAME] = Tool(
+            propose_architecture.NAME,
+            propose_architecture.DESCRIPTION,
+            propose_architecture.INPUT_SCHEMA,
+            propose_architecture.OUTPUT_SCHEMA,
+            propose_architecture.bind(model),
+        )
+    return tools
 
 
 def call(
