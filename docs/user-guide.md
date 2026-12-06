@@ -34,6 +34,21 @@ On an empty chat, the questions of the demonstration scenario are suggested; cli
 
 In replay mode, only the recorded questions have an answer; another question gets a message that says so and points to the suggested questions. When the copilot cannot answer for another reason (for example a live model that does not respond), the chat says so in one line; the details are in the log of the server.
 
+## Ask for an architecture or a traceability report
+
+The engineer chooses the mode of each message. A message that starts with `/architecture` is answered with the generation tools of the copilot (plan step H5, decision H5-T); `/draft` followed by a requirement drafts a test case without a model (section [Draft a test case and confirm it](#draft-a-test-case-and-confirm-it)); any other message is a question on the graph, as above.
+
+| Message | Example | What the copilot does |
+| --- | --- | --- |
+| `/architecture` and a request of architecture | `/architecture Propose an architecture for GPCA-R01, GPCA-R02 and GPCA-R03.` (also suggested on an empty chat) | Reads the requirements with its tools, proposes the parts that satisfy them, and checks the SysML v2 snippet before showing it: it parses with 0 error with the parser of the model, every requirement exists and is satisfied by at least one part, no name is already used in the model. New parts take the next model element identifier of the model (`GPCA-ME19`, `GPCA-ME20`, ...). |
+| `/architecture` and a request of report | `/architecture Write the traceability report of GPCA-R01, GPCA-R03 and GPCA-R05.` | Lists, for each requirement, the model elements that satisfy it, the test cases that verify it and their last recorded result, as a Markdown table. Nothing to confirm. |
+
+A proposal of architecture is shown as a SysML v2 snippet with Confirm and Cancel, like a drafted test case: nothing is written until the engineer confirms it. Confirmed, it is added at the end of the package of the model of the working copy (`model/gpca.sysml`, never `data/gpca`): one part definition and one part per proposed component, and one `satisfy` per requirement and component; the copy is ingested again, so the next answers see the new parts and their links, and a second proposal takes the identifiers after them.
+
+In replay mode, only the recorded request has an answer: `/architecture Propose an architecture for GPCA-R01, GPCA-R02 and GPCA-R03.`, recorded with GitHub Copilot `auto` (the model that served it is named in the recording), not with the model of the other recorded questions. Another request needs a live model.
+
+Limit: with qwen3:8b served by Ollama, the request of architecture does not succeed (3 tries on 2026-12-06): the model reads the requirements, then the turn ends without a proposal and the copilot gives the fixed reply. Whether the call of `propose_architecture` was not decoded or the model gave up is not known, because the copilot replaces an empty answer by the fixed reply. Use a model of a GitHub Copilot plan or another provider for this request.
+
 ## Read the answer
 
 1. The steps of the agent: one folded step per tool called on the graph. Its title says what the tool was asked and what it found (for example `trace GPCA-ME09: 3 linked artifacts`); unfold it to read its arguments and its full result. A refused call is shown as an error.

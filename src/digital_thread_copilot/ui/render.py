@@ -222,6 +222,10 @@ class Workspace(Protocol):
         """Run `command` through `Commands.run` with the answer of the engineer; True when it was written."""
         ...
 
+    async def ask_generation(self, question: str) -> GuardedAnswer:
+        """Answer with the profile `generation` of the agent (plan step H5, decision H5-T), behind the guardrail."""
+        ...
+
 
 CONFIRM = "confirm"
 CANCEL = "cancel"
@@ -232,6 +236,11 @@ DRAFT_COMMAND = "/draft"
 
 _DRAFT = re.compile(r"\s*/draft\s+(\S+)\s*", re.IGNORECASE)
 
+ARCHITECTURE_COMMAND = "/architecture"
+"""Chat command that sends the rest of the message to the profile `generation` of the agent (plan step H5)."""
+
+_ARCHITECTURE = re.compile(r"\s*/architecture\s+(.+?)\s*", re.IGNORECASE | re.DOTALL)
+
 NO_WORKSPACE = "This chat cannot write proposals: it was started without a working copy of the case study."
 
 
@@ -241,13 +250,19 @@ def draft_request(text: str) -> str | None:
     return match[1].upper() if match else None
 
 
+def architecture_request(text: str) -> str | None:
+    """The request of an `/architecture <request>` message, without the command; None for any other message."""
+    match = _ARCHITECTURE.fullmatch(text)
+    return match[1] if match else None
+
+
 def proposal_text(command: Command) -> str:
     """The proposal as it will be written, shown before the engineer confirms it."""
     return "\n".join(
         [
             f"**Proposal:** {command.action} {linked(command.artifact)}. Nothing is written until you confirm.",
             "",
-            "```yaml",
+            "```sysml" if command.action == "add architecture" else "```yaml",
             command.describe().rstrip("\n"),
             "```",
         ]

@@ -9,13 +9,18 @@ GPCA case study in a temporary folder (nothing is ever written to data/):
 3. artifact generation: a draft test case for each uncovered requirement, valid against the schema (H4);
 4. action through a tool: the draft written after confirmation, then a new ingestion puts it in the graph (H4);
 5. grounded answers: every identifier cited by the answers exists in the graph and in the tool results;
-6. traceability chain: requirement, model element, test case and test result, link by link.
+6. traceability chain: requirement, model element, test case and test result, link by link;
+7. architecture proposal from requirements (H5): a SysML v2 snippet for GPCA-R01 to GPCA-R03 written after
+   confirmation, its parts and satisfy links in the graph after a new ingestion, and the traceability report
+   of the three requirements equal to the reference links.
 
 Steps 2 and 5 use the model: the replay of the recorded answers (ADR-0010, decision T11), with no credential and
 no network. The scenario runs once per set of recordings, as the demonstration test does: the development model
 (tests/fixtures/replay/) and each subfolder holding the answers of another model (plan step K4). The other steps
 call the tools and the commands directly: the draft of step 3 comes from the tool `draft_test_case`, not from
-the model, and the confirmed write of step 4 is not made through the web chat (decision H8-W).
+the model, the parts of step 7 are given by the test (deterministic, decision H5-T: the answer of a model is
+tested by tests/functional/test_copilot_architecture_proposal.py), and the confirmed write of step 4 is not made
+through the web chat (decision H8-W).
 """
 
 import asyncio
@@ -35,9 +40,9 @@ from digital_thread_copilot.copilot.agent import Agent, cited_identifiers
 from digital_thread_copilot.copilot.commands import Commands
 from digital_thread_copilot.copilot.demo import Outcome, load_scenario, run_scenario
 from digital_thread_copilot.copilot.guardrail import Guardrail, evidence
-from digital_thread_copilot.copilot.proposals import propose_test_case
+from digital_thread_copilot.copilot.proposals import propose_architecture, propose_test_case
 from digital_thread_copilot.core.graph import DTC, GraphRepository
-from digital_thread_copilot.core.tools import call
+from digital_thread_copilot.core.tools import call, generation_tools
 from digital_thread_copilot.core.tools.artifacts import find
 from digital_thread_copilot.core.tools.test_results import STATUSES
 from digital_thread_copilot.llm.replay import ReplayModel
@@ -187,6 +192,51 @@ def step_6_traceability_chain(repository: GraphRepository) -> None:
     assert rows[0]["status"] in STATUSES
 
 
+ARCHITECTURE = (
+    ("GPCA-R01", "GPCA-R02", "GPCA-R03"),
+    [
+        {
+            "name": "DeliveryInterlock",
+            "doc": "Stops the pump mechanism unless the pump is in therapy.",
+            "satisfies": ["GPCA-R01", "GPCA-R02"],
+        },
+        {
+            "name": "BasalFlowRegulator",
+            "doc": "Keeps the basal flow rate within its tolerance.",
+            "satisfies": ["GPCA-R03"],
+        },
+    ],
+)
+"""Requirements and parts of step 7, as a model would propose them (decision H5-T, condition 3)."""
+
+
+def step_7_architecture_proposal_from_requirements(root: Path) -> None:
+    """A snippet for three requirements, confirmed, written, ingested; the report of the three equals D5."""
+    model_file = root / "data" / "gpca" / "model" / "gpca.sysml"
+    requirements, parts = ARCHITECTURE
+    command = propose_architecture(case_study_repository(root), list(requirements), parts, model_file)
+    commands = Commands(confirm=lambda proposed: True)
+    assert commands.run(command) is True
+    assert [entry.action for entry in commands.log] == ["add architecture"]
+
+    after = case_study_repository(root)
+    for part, definition in zip(command.parts, parts, strict=True):
+        for requirement in definition["satisfies"]:
+            assert has_link(after, part, "satisfies", "outgoing", requirement, "requirement")
+    report = call(after, "traceability_report", {"requirements": list(requirements)}, generation_tools({}))
+    links = {(link["source"], link["relation"], link["target"]) for link in report["links"]}
+    gold = (ROOT / "data" / "gpca" / "gold-links.csv").read_text(encoding="utf-8").splitlines()[1:]
+    expected = {
+        tuple(row.split(",")[:3])
+        for row in gold
+        if row.split(",")[1] in ("satisfies", "verifies") and row.split(",")[2] in requirements
+    }
+    new = {(part, "satisfies", r) for part, d in zip(command.parts, parts, strict=True) for r in d["satisfies"]}
+    assert links == expected | new, "the report lists the reference links and the confirmed proposal"
+    original = (ROOT / "data" / "gpca" / "model" / "gpca.sysml").read_text(encoding="utf-8")
+    assert command.parts[0] not in original, "the model of the repository is never written"
+
+
 @pytest.mark.parametrize("folder", RECORDINGS, ids=[folder.name for folder in RECORDINGS])
 def test_the_end_to_end_scenario_passes_in_order(folder, tmp_path):
     root = copy_case_study(tmp_path)
@@ -196,3 +246,4 @@ def test_the_end_to_end_scenario_passes_in_order(folder, tmp_path):
     step_4_action_through_a_tool(root)
     step_5_grounded_answers(repository, outcomes)
     step_6_traceability_chain(repository)
+    step_7_architecture_proposal_from_requirements(root)
