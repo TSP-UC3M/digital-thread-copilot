@@ -1,13 +1,13 @@
 {
   "format": "dtc-replay/1",
-  "recorded_at": "2026-12-05T13:58:45+00:00",
+  "recorded_at": "2026-12-06T18:36:27+00:00",
   "model": "mai-code-2-flash",
   "requested_model": "auto",
   "model_digest": "not exposed by GitHub Copilot",
   "provider": "GitHub Copilot login",
   "reasoning_effort": "default",
   "sdk": "github-copilot-sdk 1.0.34",
-  "fingerprint_sha256": "b9790d58f11f68965b03798a93ebf7f4a04c1d166c75e019992aed3e2d3befd2",
+  "fingerprint_sha256": "1fcc5cb049be5eaf79879f10d9593f27cd4e44accf0d110356f4d7d98bd748ea",
   "question": "What does a change of requirement GPCA-R03 affect? List the model elements and the test cases.",
   "tool_calls": [
     {
@@ -23,5 +23,5 @@
       }
     }
   ],
-  "answer": "- Model elements:\n  - GPCA-ME03 — InfusionController\n  - GPCA-ME09 — FlowSensor\n- Test cases:\n  - GPCA-T03 — Basal flow at the programmed rate"
+  "answer": "A change to **GPCA-R03** affects:\n\n- **Model elements:** GPCA-ME03, GPCA-ME09\n- **Test cases:** GPCA-T03"
 }

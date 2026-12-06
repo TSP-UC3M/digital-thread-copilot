@@ -22,16 +22,11 @@ from importlib.metadata import version
 from pathlib import Path
 
 import pytest
-import rdflib
 import yaml
 
+from digital_thread_copilot.__main__ import case_study_repository
 from digital_thread_copilot.copilot.agent import NO_SUPPORTING_ARTIFACT, SYSTEM_MESSAGE, Agent
 from digital_thread_copilot.copilot.guardrail import Guardrail
-from digital_thread_copilot.core.graph import GraphRepository
-from digital_thread_copilot.ingest.model import ModelAdapter
-from digital_thread_copilot.ingest.pipeline import Source, ingest
-from digital_thread_copilot.ingest.requirements import RequirementsAdapter
-from digital_thread_copilot.ingest.test_cases import JUnitResultsAdapter, TestCasesAdapter
 from digital_thread_copilot.llm import model_from_environment
 from digital_thread_copilot.llm.replay import ReplayModel, recording_of, save
 
@@ -48,16 +43,7 @@ RECORD = os.environ.get("DTC_RECORD") == "1"
 
 @pytest.fixture(scope="module")
 def agent() -> Agent:
-    repository = GraphRepository()
-    sources = [
-        Source(RequirementsAdapter(GPCA / "requirements.schema.json"), GPCA / "requirements.yaml"),
-        Source(ModelAdapter(), GPCA / "model" / "gpca.sysml"),
-        Source(TestCasesAdapter(GPCA / "tests" / "test-cases.schema.json"), GPCA / "tests" / "test-cases.yaml"),
-        Source(JUnitResultsAdapter(), GPCA / "tests" / "results" / "results-2026-11-29.xml"),
-    ]
-    shapes = rdflib.Graph().parse(ROOT / "shapes" / "digital-thread-shapes.ttl", format="turtle")
-    ontology = rdflib.Graph().parse(ROOT / "ontology" / "digital-thread.ttl", format="turtle")
-    ingest(sources, repository, shapes, ontology)
+    repository = case_study_repository()  # computed results, test cases run on the reference model (T7-A)
     model = model_from_environment() if RECORD else ReplayModel(REPLAY)
     return Agent(repository, model)
 
