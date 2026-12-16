@@ -113,15 +113,22 @@ plugins:
             Contributions: Contribuciones
 extra_css:
   - stylesheets/extra.css
+extra_javascript:
+  - javascripts/v2-nav.js
 extra:
   # Status of the decision records (front matter "status:" of MADR), shown on hover in the menu.
   status:
     accepted: Accepted decision
     proposed: Proposed decision, not yet accepted
+    # Pages added for version 2 (front matter "status: v2", decision V2-TEAL), shown in teal.
+    v2: Added after the defense (version 2)
 hooks:
   - scripts/sota_links_hook.py
+  - scripts/v2_pages_hook.py
 markdown_extensions:
   - tables
+  - attr_list
+  - md_in_html
   - admonition
   - toc:
       permalink: true
