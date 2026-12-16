@@ -62,6 +62,7 @@ plugins:
             Process: Processus
             Team: Équipe
             Defense plan: Plan de soutenance
+            Talk script: Texte de la présentation
             Demonstration script: Script de démonstration
             Expected questions: Questions attendues
             Answers to the course questions: Réponses aux questions du cours
@@ -101,6 +102,7 @@ plugins:
             Process: Proceso
             Team: Equipo
             Defense plan: Plan de la defensa
+            Talk script: Texto de la presentación
             Demonstration script: Guion de la demostración
             Expected questions: Preguntas esperadas
             Answers to the course questions: Respuestas a las preguntas del curso
@@ -195,6 +197,7 @@ nav:
           - Improvements after the defense: process/v2-after-defense.md
       - Defense:
           - Defense plan: defense/slide-plan.md
+          - Talk script: defense/talk-script.md
           - Demonstration script: defense/demo-script.md
           - Expected questions: defense/question-sheet.md
           - Answers to the course questions: defense/course-questions.md
