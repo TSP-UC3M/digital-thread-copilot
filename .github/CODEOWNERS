@@ -1,29 +1,5 @@
-# Owners per folder, as in the responsibility table of docs/team.md (column "Folders").
-# The last matching pattern wins. Owners are asked for a review; the ruleset does not
-# require their approval.
+# Since 2026-12-16 the project has a single maintainer (outside the course): every path is owned
+# by Ferdinand Lacroix. Séléné Colle Conte and Elio Bonnenfant keep their access; no review is
+# requested from them. The ruleset does not require the approval of an owner.
 
-*                                      @Froostiez
-/.github/                              @Selen-e
-/scripts/                              @Selen-e
-/tests/                                @Selen-e
-/Dockerfile                            @Selen-e
-/compose.yaml                          @Selen-e
-/docs/                                 @Froostiez @Selen-e @ebonnenfant
-/docs/00-planteamiento*                @Froostiez
-/docs/01-state-of-the-art/            @Froostiez
-/docs/reading-notes/                   @Froostiez
-/docs/02-architecture.md               @Froostiez
-/docs/adr/                             @Froostiez
-/docs/process/                         @Selen-e
-/docs/05-evaluation.md                 @ebonnenfant @Selen-e
-/docs/evaluation-protocol.md           @ebonnenfant @Selen-e
-/docs/defense/                         @Selen-e @Froostiez @ebonnenfant
-/references/                           @Froostiez
-/requirements/                         @ebonnenfant
-/data/                                 @ebonnenfant
-/ontology/                             @ebonnenfant
-/shapes/                               @ebonnenfant
-/src/                                  @Froostiez
-/src/digital_thread_copilot/export/    @ebonnenfant
-/src/digital_thread_copilot/ingest/    @ebonnenfant @Selen-e
-/eval/                                 @ebonnenfant @Selen-e
+*  @Froostiez
