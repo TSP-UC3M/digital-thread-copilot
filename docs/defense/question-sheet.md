@@ -31,6 +31,12 @@ SysML v2 textual notation for the model, ReqIF for requirements, OWL 2 and SHACL
 
 Evidence: [Architecture](../02-architecture.md), [Ontology](../04-ontology.md).
 
+### 25. Why cite IEC 62304? Is your copilot compliant?
+
+IEC 62304 is the international standard for the life cycle of medical device software. It requires traceability: each requirement linked to its design, its tests and their results, with evidence. We cite it to justify the need, not as a claim: our copilot is a prototype, not certified.
+
+Evidence: [Problem statement](../00-planteamiento.md).
+
 ## Architecture and technology
 
 ### 5. How do you prevent hallucinated artifacts?
@@ -74,6 +80,18 @@ Evidence: [User guide](../user-guide.md); plan step H5; decisions H5-T, H5-REC a
 The proposal tool checks its snippet with the SysML v2 parser, so core uses it as an analysis library, like rdflib for the graph. Our dependency rule only forbids core to import the other parts of the project, and import-linter checks that rule in continuous integration.
 
 Evidence: [ADR-0017](../adr/0017-architectural-style-and-design-patterns.md); `pyproject.toml`, section `tool.importlinter`.
+
+### 26. Why does the model never read the graph, only call tools? Was it imposed?
+
+Our choice and our hypothesis; the statement asks for grounded answers and actions through tools. Through tools, the model cannot invent an artifact, queries are exact and repeatable, and the thread need not fit in the prompt. The price: the model must choose the right tool, and it must exist.
+
+Evidence: [Problem statement](../00-planteamiento.md), [Architecture](../02-architecture.md), [ADR-0016](../adr/0016-guardrail-against-ungrounded-identifiers.md).
+
+### 27. What do you call a copilot?
+
+An assistant that works beside the engineer, like the co-pilot of a plane: it answers, proposes and acts on request, but the engineer decides. Ours answers from the graph through tools, cites the identifiers of its sources, and writes nothing without confirmation.
+
+Evidence: [Problem statement](../00-planteamiento.md).
 
 ## Evaluation
 
@@ -136,6 +154,18 @@ Evidence: `eval/runs/measurement.json`; system message in `src/digital_thread_co
 No: it stops invented identifiers, not real ones used wrongly. In Q20 the copilot cited GPCA-R10 and GPCA-R12 as verified by exactly one test; both exist, but no test verified them in the case study. The guardrail let them through, which is one reason why precision is 0.768.
 
 Evidence: [ADR-0016](../adr/0016-guardrail-against-ungrounded-identifiers.md); `eval/runs/measurement.json`.
+
+### 28. So R2 is as good as the copilot?
+
+On this small case, almost: C is better on every mean, but no difference is significant with 20 questions, and with another model they tie. The difference is scale: R2 sends the whole thread, 30 % of the context; C under 5 %, which should not grow with the thread.
+
+Evidence: [Evaluation results](../05-evaluation.md), sections "Secondary comparisons", "Size of the prompts and scaling" and "Replication".
+
+### 29. Why was reasoning turned off? Would it not have helped?
+
+We decided it after the spike of 2026-11-16: with reasoning on, the model skipped one tool call in three. And the 180 runs already took about one night on one computer. Whether reasoning would help it plan several calls was not measured: it is a fair improvement to test.
+
+Evidence: [ADR-0015](../adr/0015-evaluation-model.md), decision of 2026-11-16; [Evaluation protocol](../evaluation-protocol.md), section 3.
 
 ## Process and team
 
