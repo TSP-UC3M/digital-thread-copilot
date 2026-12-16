@@ -60,3 +60,53 @@ body:has(.md-typeset table:not([class]) td > code + br) .md-sidebar--secondary {
 .md-typeset h2#must-requirements + .md-typeset__scrollwrap td:nth-child(5) a {
   overflow-wrap: anywhere;
 }
+
+/* Version 2 (decision V2-TEAL, 2026-12-16): pages and text added after the defense are shown in
+   teal, so that the content delivered as v1.0.0 stays recognisable. A page with the front matter
+   "status: v2" gets the mark of the menu and is wrapped in div.v2 by scripts/v2_pages_hook.py; text
+   added to an older page carries the class v2 ({ .v2 } or <span class="v2">). */
+:root {
+  --v2-color: #00796b;
+  --v2-text: #1c3d39;
+}
+
+[data-md-color-scheme="slate"] {
+  --v2-color: #4db6ac;
+  --v2-text: #d4ebe7;
+}
+
+.md-status--v2::after {
+  -webkit-mask-image: var(--md-status--new);
+  mask-image: var(--md-status--new);
+  background-color: var(--v2-color);
+}
+
+/* On a version 2 page: the text in a colour close to the usual one, slightly tinted with teal, and
+   the titles in teal. On an older page: the paragraph, heading, list item or span marked v2. */
+.md-typeset div.v2 {
+  color: var(--v2-text);
+}
+
+.md-typeset div.v2 :is(h1, h2, h3, h4, h5, h6),
+.md-typeset .v2:not(div) {
+  color: var(--v2-color);
+}
+
+/* On a version 2 page: the table of contents (subtitles in the menu and in the right column). */
+body:has(.md-content div.v2) .md-nav--secondary .md-nav__link {
+  color: var(--v2-color);
+}
+
+/* In the menu: the entry of a version 2 page, and a section whose pages are all version 2 pages
+   (class added by docs/javascripts/v2-nav.js). A section that also holds older pages keeps its colour. */
+.md-nav__link:has(.md-status--v2),
+.md-nav__item--v2 > .md-nav__link,
+.md-nav__item--v2 > .md-nav__container > .md-nav__link {
+  color: var(--v2-color);
+}
+
+/* On a version 2 page: the header bar in teal, in light and dark mode. */
+body:has(.md-content div.v2) .md-header,
+body:has(.md-content div.v2) .md-tabs {
+  background-color: #00796b;
+}

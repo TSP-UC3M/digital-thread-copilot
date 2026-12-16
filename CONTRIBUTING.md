@@ -91,6 +91,16 @@ One task, one issue, one branch, one pull request.
 
 `main` is protected: no direct push, no force push. Its history is never rewritten: a wrong commit title on `main` is recorded, not amended.
 
+## Version 2 content
+
+Since 2026-12-16 (decision V2-TEAL), what is added to the site after `v1.0.0` is shown in teal, so that the delivered content stays recognisable:
+
+- a new page starts with the front matter `status: v2`: the menu marks it, and its titles, its table of contents and the header bar are teal (`scripts/v2_pages_hook.py`); a section of the menu is teal only when all its pages are version 2 pages (`docs/javascripts/v2-nav.js`);
+- a paragraph, a heading or a list item added to an older page ends with `{ .v2 }` on its last line;
+- text added inside a table cell is written `<span class="v2">...</span>`.
+
+The French and Spanish versions of a page carry the same marks.
+
 ## Commit messages
 
 Format, following [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):
