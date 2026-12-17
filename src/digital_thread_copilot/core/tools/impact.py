@@ -10,7 +10,10 @@ satisfies, verifies and depends-on links of the graph:
 4. A changed requirement affects the elements that satisfy it and those that satisfy the requirements that
    depend on it.
 
-The changed artifact is returned apart, never in the affected lists.
+The changed artifact is returned apart, never in the affected lists. Version 2 (plan step X1): the optional
+input `kinds` returns only the affected lists of the kinds a question names, so that an answer about the
+affected model elements does not cite the requirements and test cases as well; without it, the three lists are
+returned as in v1.0.0.
 """
 
 from digital_thread_copilot.core.graph import GraphRepository
@@ -19,14 +22,27 @@ from digital_thread_copilot.core.tools.artifacts import IDENTIFIER, find, ids_of
 NAME = "impact"
 DESCRIPTION = (
     "Return the model elements, requirements and test cases affected, directly or indirectly, when a model "
-    "element or a requirement changes (transitive depends-on, then satisfies, then verifies)."
+    "element or a requirement changes (transitive depends-on, then satisfies, then verifies). One call takes "
+    "one changed element: when several model elements or requirements change, call it once per changed "
+    "element, then combine the answers, keeping which change affects which artifact. Ask only for the kinds of "
+    'artifact the question names with kinds, for example kinds ["model_element"] when the question asks which '
+    "model elements are affected; without kinds, all three lists are returned."
 )
+AFFECTED = {"model_element": "model_elements", "requirement": "requirements", "test_case": "test_cases"}
+"""Kind of artifact named in `kinds` -> list of the output that holds the affected artifacts of that kind."""
 INPUT_SCHEMA = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "impact input",
     "type": "object",
     "properties": {
         "id": {**IDENTIFIER, "description": "Identifier of the changed model element or requirement"},
+        "kinds": {
+            "type": "array",
+            "items": {"enum": list(AFFECTED)},
+            "minItems": 1,
+            "uniqueItems": True,
+            "description": "Kinds of affected artifact to return; absent: all three",
+        },
     },
     "required": ["id"],
     "additionalProperties": False,
@@ -47,7 +63,7 @@ OUTPUT_SCHEMA = {
         "requirements": _IDS,
         "test_cases": _IDS,
     },
-    "required": ["changed", "model_elements", "requirements", "test_cases"],
+    "required": ["changed"],
     "additionalProperties": False,
 }
 # A changed model element ?x (rules 1, 2, 3).
@@ -66,13 +82,12 @@ _QUERIES = {
 }
 
 
-def run(repository: GraphRepository, id: str) -> dict:
+def run(repository: GraphRepository, id: str, kinds: list[str] | None = None) -> dict:
     changed = find(repository, id, ("model_element", "requirement"))
     bindings = {"x": changed.node}
-    elements, requirements, tests = (ids_of(repository, sparql, bindings) for sparql in _QUERIES[changed.kind])
-    return {
-        "changed": {"id": changed.id, "kind": changed.kind},
-        "model_elements": [element for element in elements if element != changed.id],
-        "requirements": [requirement for requirement in requirements if requirement != changed.id],
-        "test_cases": tests,
-    }
+    wanted = set(AFFECTED) if kinds is None else set(kinds)
+    result: dict = {"changed": {"id": changed.id, "kind": changed.kind}}
+    for kind, sparql in zip(AFFECTED, _QUERIES[changed.kind], strict=True):
+        if kind in wanted:
+            result[AFFECTED[kind]] = [found for found in ids_of(repository, sparql, bindings) if found != changed.id]
+    return result

@@ -19,7 +19,9 @@ NAME = "test_results"
 DESCRIPTION = (
     "Return the result of each test case linked to an artifact (the test case itself, or the test cases that verify "
     "a requirement or the requirements of a model element). The linked test cases are run at each call: passed, "
-    "failed, or not-run when one cannot be executed."
+    "failed, or not-run when one cannot be executed. For results over several artifacts, call it once per "
+    "test case, requirement or model element, then combine the answers, counting each test case once even "
+    "when it verifies several requirements."
 )
 STATUSES = ["failed", "no-result", "not-run", "passed"]
 MODES = ["executed", "recorded"]

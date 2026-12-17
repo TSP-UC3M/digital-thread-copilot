@@ -16,7 +16,9 @@ from digital_thread_copilot.core.tools.artifacts import IDENTIFIER, KIND, KINDS,
 NAME = "search"
 DESCRIPTION = (
     "Find the artifacts (by default the requirements) whose identifier, title or text match a text query. "
-    "Returns identifiers, titles and texts, best match first."
+    "Returns identifiers, titles and texts, best match first. One call searches one query in one kind: to find "
+    "several artifacts, or artifacts of several kinds, call it once per query or once per kind (for example "
+    "kind model_element after kind requirement), then pass the identifiers found to the other tools."
 )
 _ANY = "any"
 INPUT_SCHEMA = {

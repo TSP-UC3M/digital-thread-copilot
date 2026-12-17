@@ -96,12 +96,13 @@ def expected_test_cases() -> dict[str, list[str]]:
     return {requirement: sorted(test_cases) for requirement, test_cases in found.items()}
 
 
-def test_the_tool_has_the_shape_of_the_other_tools_and_is_not_registered_yet():
+def test_the_tool_has_the_shape_of_the_other_tools_and_is_a_default_tool():
     assert coverage_matrix.NAME == "coverage_matrix"
     jsonschema.Draft202012Validator.check_schema(coverage_matrix.INPUT_SCHEMA)
     jsonschema.Draft202012Validator.check_schema(coverage_matrix.OUTPUT_SCHEMA)
     assert "counting and comparison questions" in coverage_matrix.DESCRIPTION
-    assert coverage_matrix.NAME not in TOOLS  # registered by step A3, with the replay recordings made again
+    # Registered by step A3 as the last default tool; the replay recordings are made again in step A5.
+    assert list(TOOLS)[-1] == coverage_matrix.NAME and TOOLS[coverage_matrix.NAME] == Tool.of(coverage_matrix)
 
 
 def test_every_requirement_of_the_case_study_with_its_test_cases_and_count(case_study):

@@ -29,7 +29,8 @@ def _load(name):
 run = _load("run")
 analysis = _load("analysis")
 QUESTIONS = yaml.safe_load((ROOT / "eval" / "questions.yaml").read_text(encoding="utf-8"))["questions"]
-BY_TEXT = {question["text"]: question for question in QUESTIONS}
+HELDOUT = yaml.safe_load((ROOT / "eval" / "questions-heldout.yaml").read_text(encoding="utf-8"))["questions"]
+BY_TEXT = {question["text"]: question for question in QUESTIONS + HELDOUT}
 IDENTIFIER = re.compile(r"\bGPCA-(?:R|ME|T)\d+(?:-RES)?\b")
 
 
@@ -247,7 +248,7 @@ class FakeClient:
 
 @pytest.mark.req("FR-EVAL-01")
 def test_a_live_run_records_the_setup_the_loaded_context_and_the_token_usage(tmp_path, monkeypatch):
-    monkeypatch.setattr(run, "frozen_questions", lambda: True)
+    monkeypatch.setattr(run, "frozen_questions", lambda question_set="frozen": True)
     out = tmp_path / "runs.json"
     client = FakeClient()
     environ = {"DTC_BASE_URL": "http://localhost:11434/v1", "DTC_REASONING_EFFORT": "none", "DTC_WIRE_API": "responses"}
@@ -269,7 +270,7 @@ def test_a_live_run_records_the_setup_the_loaded_context_and_the_token_usage(tmp
 
 
 def test_a_live_run_stops_when_the_server_loads_another_context(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(run, "frozen_questions", lambda: True)
+    monkeypatch.setattr(run, "frozen_questions", lambda question_set="frozen": True)
     out = tmp_path / "runs.json"
     environ = {"DTC_BASE_URL": "http://localhost:11434/v1", "DTC_WIRE_API": "responses"}
     model = LiveModel("qwen3-8b-ctx24k", {"type": "openai", "base_url": environ["DTC_BASE_URL"]})
@@ -282,7 +283,7 @@ def test_a_live_run_stops_when_the_server_loads_another_context(tmp_path, monkey
 
 
 def test_a_live_run_refuses_questions_that_differ_from_the_freeze_tag(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(run, "frozen_questions", lambda: False)
+    monkeypatch.setattr(run, "frozen_questions", lambda question_set="frozen": False)
     model = LiveModel("qwen3-8b-ctx24k")
     assert run.main(["--out", str(tmp_path / "r.json")], model=model, environ={}, client_factory=FakeClient()) == 2
     assert "frozen" in capsys.readouterr().err
@@ -371,7 +372,7 @@ def test_the_timeout_of_a_turn_is_fixed_and_recorded(tmp_path, capsys):
 
 def test_a_live_run_on_ollama_refuses_another_api_than_responses(tmp_path, monkeypatch, capsys):
     # Through `completions` the SDK loses the reasoning setting and Qwen3 reasons at every call.
-    monkeypatch.setattr(run, "frozen_questions", lambda: True)
+    monkeypatch.setattr(run, "frozen_questions", lambda question_set="frozen": True)
     environ = {"DTC_BASE_URL": "http://localhost:11434/v1", "DTC_REASONING_EFFORT": "none"}
     model = LiveModel("qwen3-8b-ctx24k", {"type": "openai", "base_url": environ["DTC_BASE_URL"]})
     arguments = ["--out", str(tmp_path / "r.json"), "--questions", "Q01", "--repetitions", "1"]
@@ -393,7 +394,7 @@ def test_the_identifier_of_the_question_is_neutral_in_the_run_file(tmp_path):
 
 
 def test_a_replication_through_the_copilot_login_records_the_served_models(tmp_path, monkeypatch):
-    monkeypatch.setattr(run, "frozen_questions", lambda: True)
+    monkeypatch.setattr(run, "frozen_questions", lambda question_set="frozen": True)
     out = tmp_path / "replication.json"
     arguments = ["--out", str(out), "--questions", "Q01", "--repetitions", "1", "--purpose", "replication"]
     client = FakeClient(served="mai-code-2-flash")
@@ -416,3 +417,66 @@ def test_the_limit_stops_after_the_new_runs_and_the_same_command_resumes(tmp_pat
     assert run.main(arguments, model=ScriptedModel(), environ={}) == 0
     document = json.loads(out.read_text("utf-8"))
     assert len(document["runs"]) == 3 and "served_models" not in document
+
+
+# Held-out questions of version 2 (plan step A5)
+
+
+def test_the_heldout_file_is_frozen_by_its_sha256(tmp_path, monkeypatch):
+    assert run.sha256_lf(run.HELDOUT) == run.HELDOUT_SHA256
+    assert run.frozen_questions("heldout") is True
+    assert run.freeze_of("heldout") == f"sha256:{run.HELDOUT_SHA256}" and run.freeze_of("frozen") == run.FREEZE_TAG
+    crlf = tmp_path / "crlf.yaml"
+    crlf.write_bytes(run.HELDOUT.read_bytes().replace(b"\n", b"\r\n"))
+    monkeypatch.setattr(run, "HELDOUT", crlf)
+    assert run.frozen_questions("heldout") is True
+    changed = tmp_path / "changed.yaml"
+    changed.write_text(run.HELDOUT.read_text("utf-8").replace("GPCA-R06", "GPCA-R07", 1), encoding="utf-8")
+    monkeypatch.setattr(run, "HELDOUT", changed)
+    assert run.frozen_questions("heldout") is False
+
+
+@pytest.mark.req("FR-EVAL-01")
+def test_the_heldout_set_writes_its_runs_in_the_format_read_by_the_analysis(tmp_path):
+    out = tmp_path / "heldout.json"
+    arguments = ["--question-set", "heldout", "--out", str(out), "--seed", "11"]
+    assert run.main(arguments, model=ScriptedModel(), environ={}) == 0
+    document = analysis.load_runs(out, HELDOUT)
+    assert len(document["runs"]) == len(HELDOUT) * 3 * 3
+    assert document["selection"]["questions_file"] == "eval/questions-heldout.yaml"
+    assert document["selection"]["questions"] == [q["id"] for q in HELDOUT]
+    assert {r["question"] for r in document["runs"]} == {q["id"] for q in HELDOUT}
+    page = tmp_path / "page.md"
+    assert analysis.main([str(out), "--questions", str(run.HELDOUT), "--out", str(page)]) == 0
+    assert f"| Questions | {len(HELDOUT)} (" in page.read_text("utf-8")
+
+
+def test_a_run_file_is_never_resumed_with_the_other_question_set(tmp_path, capsys):
+    out = tmp_path / "runs.json"
+    frozen = ["--out", str(out), "--questions", "Q01", "--repetitions", "1"]
+    assert run.main(frozen, model=ScriptedModel(), environ={}) == 0
+    heldout = ["--question-set", "heldout", "--out", str(out), "--questions", "H01", "--repetitions", "1"]
+    assert run.main(heldout, model=ScriptedModel(), environ={}) == 2
+    assert "another setup (selection)" in capsys.readouterr().err
+
+
+def test_a_run_file_written_before_version_2_is_still_resumed(tmp_path):
+    out = tmp_path / "runs.json"
+    arguments = ["--out", str(out), "--questions", "Q01", "Q02", "--repetitions", "1", "--seed", "3", "--limit", "2"]
+    assert run.main(arguments, model=ScriptedModel(), environ={}) == 0
+    document = json.loads(out.read_text("utf-8"))
+    del document["selection"]["questions_file"]
+    out.write_text(json.dumps(document), encoding="utf-8")
+    assert run.main(arguments[:-2], model=ScriptedModel(), environ={}) == 0
+    assert len(json.loads(out.read_text("utf-8"))["runs"]) == 6
+
+
+def test_a_live_run_of_the_heldout_set_records_its_sha256_and_refuses_another_file(tmp_path, monkeypatch, capsys):
+    out = tmp_path / "heldout.json"
+    arguments = ["--question-set", "heldout", "--out", str(out), "--questions", "H01", "--repetitions", "1"]
+    assert run.main(arguments, model=LiveModel("auto"), environ={}, client_factory=FakeClient(served="m")) == 0
+    assert json.loads(out.read_text("utf-8"))["freeze_tag"] == f"sha256:{run.HELDOUT_SHA256}"
+    monkeypatch.setattr(run, "HELDOUT_SHA256", "0" * 64)
+    other = ["--question-set", "heldout", "--out", str(tmp_path / "other.json"), "--questions", "H01"]
+    assert run.main(other, model=LiveModel("auto"), environ={}, client_factory=FakeClient()) == 2
+    assert "does not have the SHA-256" in capsys.readouterr().err
