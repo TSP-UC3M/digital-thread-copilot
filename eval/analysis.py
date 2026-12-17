@@ -995,8 +995,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--replication", type=Path, help="JSON file of a replication, shown apart and never in the verdict"
     )
+    parser.add_argument(
+        "--questions",
+        type=Path,
+        default=QUESTIONS,
+        help="question file of the runs (default: eval/questions.yaml; eval/questions-heldout.yaml for version 2)",
+    )
     args = parser.parse_args(argv)
-    questions = yaml.safe_load(QUESTIONS.read_text(encoding="utf-8"))["questions"]
+    questions = yaml.safe_load(args.questions.read_text(encoding="utf-8"))["questions"]
     try:
         document = load_measurement(args.runs, questions)
         replication = None

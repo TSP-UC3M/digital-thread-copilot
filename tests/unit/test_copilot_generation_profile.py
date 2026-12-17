@@ -53,7 +53,8 @@ def test_the_default_profile_is_unchanged(repository):
 
     assert agent.system_message == SYSTEM_MESSAGE
     assert agent.tools == tool_specs() and [spec.name for spec in agent.tools] == list(TOOLS)
-    assert len(TOOLS) == 5, "a new default tool makes every replay recording stale (decision H5-T)"
+    # 5 tools of H1, then coverage_matrix (plan step A3, recordings made again in step A5).
+    assert len(TOOLS) == 6, "a new default tool makes every replay recording stale (decision H5-T)"
 
 
 def test_the_generation_profile_adds_the_generation_tools_and_its_system_message():

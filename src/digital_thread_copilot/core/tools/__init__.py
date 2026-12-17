@@ -15,6 +15,7 @@ import jsonschema
 from digital_thread_copilot.core.graph import GraphRepository
 from digital_thread_copilot.core.tools import (
     coverage_gaps,
+    coverage_matrix,
     draft_test_case,
     impact,
     propose_architecture,
@@ -44,8 +45,9 @@ class Tool:
 
 
 TOOLS: dict[str, Tool] = {
-    tool.name: tool for tool in map(Tool.of, (search, trace, impact, test_results, coverage_gaps))
+    tool.name: tool for tool in map(Tool.of, (search, trace, impact, test_results, coverage_gaps, coverage_matrix))
 }
+"""Default tools of the agent: the 5 tools of H1, then `coverage_matrix` (version 2, plan steps A2 and A3)."""
 
 
 def generation_tools(test_cases_schema: Mapping[str, Any], model: str | None = None) -> dict[str, Tool]:
@@ -53,8 +55,9 @@ def generation_tools(test_cases_schema: Mapping[str, Any], model: str | None = N
 
     `draft_test_case` is bound to the schema of the test case file, `propose_architecture` to the text of the
     SysML v2 model (given only when `model` is given), `traceability_report` reads the graph only. Not in
-    `TOOLS`: the default tools of the agent stay the 5 tools of H1, so the replay recordings of the reading
-    questions stay valid; the generation profile of `copilot.proposals` adds these (decision H5-T).
+    `TOOLS`: the default tools of the agent stay the reading tools (the 5 tools of H1 and, in version 2,
+    `coverage_matrix`), so the replay recordings of the reading questions stay valid; the generation profile
+    of `copilot.proposals` adds these (decision H5-T).
     """
     tools = {
         draft_test_case.NAME: Tool(

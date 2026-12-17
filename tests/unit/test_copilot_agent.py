@@ -1,19 +1,28 @@
 """Unit tests of the agent of the copilot (plan step H2, FR-AGT-02), with a scripted fake model.
 
 The fake model replays the hand-written turns of tests/fixtures/copilot/fixture-turns.yaml (fixtures, not
-recordings of a model) against the real tools of `core.tools` on the whole case study.
+recordings of a model) against the real tools of `core.tools` on the whole case study. The tests of the
+system message of version 2 (plan step A3) check its worked examples: v1.0.0 text first, fictional identifiers
+only, no question of the evaluation.
 """
 
 import asyncio
+import re
 from pathlib import Path
 
 import pytest
 import rdflib
 import yaml
 
-from digital_thread_copilot.copilot.agent import NO_SUPPORTING_ARTIFACT, SYSTEM_MESSAGE, Agent, cited_identifiers
+from digital_thread_copilot.copilot.agent import (
+    IDENTIFIER,
+    NO_SUPPORTING_ARTIFACT,
+    SYSTEM_MESSAGE,
+    Agent,
+    cited_identifiers,
+)
 from digital_thread_copilot.core.graph import GraphRepository
-from digital_thread_copilot.core.tools import TOOLS
+from digital_thread_copilot.core.tools import TOOLS, ToolError, call
 from digital_thread_copilot.ingest.model import ModelAdapter
 from digital_thread_copilot.ingest.pipeline import Source, ingest
 from digital_thread_copilot.ingest.requirements import RequirementsAdapter
@@ -76,7 +85,7 @@ def test_answer_keeps_the_cited_identifiers_and_the_tool_evidence(repository):
     assert model.seen["results"][0] == answer.tool_calls[0].result
 
 
-def test_the_model_gets_the_agent_system_message_and_the_five_tools(repository):
+def test_the_model_gets_the_agent_system_message_and_the_default_tools(repository):
     _, model = ask(repository, "fixture-trace")
     assert model.seen["system"] == SYSTEM_MESSAGE
     assert NO_SUPPORTING_ARTIFACT in SYSTEM_MESSAGE
@@ -109,3 +118,63 @@ def test_an_empty_answer_becomes_the_no_supporting_artifact_reply(repository):
 )
 def test_cited_identifiers_are_those_of_the_case_study_in_order(text, expected):
     assert cited_identifiers(text) == expected
+
+
+# System message of v1.0.0: the system message of version 2 starts with it (plan step A3).
+V1_SYSTEM_MESSAGE = (
+    "You are an engineering assistant for a digital thread made of requirements, model elements and test "
+    "cases. Answer only from the results of the tools you are given: call a tool before answering and never "
+    "answer from memory. Cite identifiers exactly as the tools return them. If no tool result supports an "
+    f"answer, reply exactly: {NO_SUPPORTING_ARTIFACT} Do not modify files and do not run commands."
+)
+EXAMPLE_QUESTION = re.compile(r"Example \d\. Question: (.+?\?)")
+QUESTION_FILES = ("questions.yaml", "questions-heldout.yaml")
+"""The frozen questions of v1.0.0 and the held-out questions of version 2 (plan step A4), when present."""
+
+
+def test_the_system_message_keeps_v1_then_adds_three_worked_examples():
+    assert SYSTEM_MESSAGE.startswith(V1_SYSTEM_MESSAGE + " ")
+    added = SYSTEM_MESSAGE[len(V1_SYSTEM_MESSAGE) :]
+    assert "make every call the question needs before answering" in added
+    assert [line.split(".")[0] for line in re.findall(r"Example \d\.", added)] == [
+        "Example 1",
+        "Example 2",
+        "Example 3",
+    ]
+    assert "counted once" in added and "listed once" in added
+
+
+def test_the_system_message_names_only_default_tools():
+    named = set(re.findall(r"\b([a-z_]+) \{", SYSTEM_MESSAGE)) | {"coverage_matrix", "test_results"}
+    assert named <= set(TOOLS), named - set(TOOLS)
+    for other in ("draft_test_case", "propose_architecture", "traceability_report"):
+        assert other not in SYSTEM_MESSAGE
+
+
+def test_the_example_identifiers_exist_in_no_artifact_of_the_case_study():
+    identifiers = cited_identifiers(SYSTEM_MESSAGE)
+    assert len(identifiers) >= 10
+    assert all(re.fullmatch(r"GPCA-(?:R|ME|T)9\d", identifier) for identifier in identifiers), identifiers
+    for path in sorted(p for p in GPCA.rglob("*") if p.is_file()):
+        found = set(IDENTIFIER.findall(path.read_text("utf-8", errors="replace")))
+        assert not found & set(identifiers), (path.name, sorted(found & set(identifiers)))
+
+
+def test_the_example_identifiers_are_unknown_to_the_tools(repository):
+    for identifier in cited_identifiers(SYSTEM_MESSAGE):
+        with pytest.raises(ToolError):
+            call(repository, "trace", {"id": identifier})
+
+
+@pytest.mark.parametrize("name", QUESTION_FILES)
+def test_the_examples_share_no_identifier_and_no_question_with_the_evaluation(name):
+    path = ROOT / "eval" / name
+    if not path.exists():
+        pytest.skip(f"eval/{name} is not in this tree")
+    questions = yaml.safe_load(path.read_text("utf-8"))["questions"]
+    used = set(IDENTIFIER.findall(path.read_text("utf-8")))
+    assert not used & set(cited_identifiers(SYSTEM_MESSAGE))
+    texts = {question["text"].strip().lower() for question in questions}
+    examples = EXAMPLE_QUESTION.findall(SYSTEM_MESSAGE)
+    assert len(examples) == 3
+    assert not texts & {example.strip().lower() for example in examples}

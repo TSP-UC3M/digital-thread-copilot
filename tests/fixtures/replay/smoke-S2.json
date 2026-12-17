@@ -1,21 +1,24 @@
 {
   "format": "dtc-replay/1",
-  "recorded_at": "2026-12-06T18:17:44+00:00",
+  "recorded_at": "2026-12-17T13:13:03+00:00",
   "model": "qwen3:8b",
   "requested_model": "qwen3:8b",
   "model_digest": "500a1f067a9f",
   "provider": "http://localhost:11434/v1",
   "reasoning_effort": "none",
   "sdk": "github-copilot-sdk 1.0.34",
-  "fingerprint_sha256": "1fcc5cb049be5eaf79879f10d9593f27cd4e44accf0d110356f4d7d98bd748ea",
+  "fingerprint_sha256": "16673ef4c3d89dfcdc2c57bfe31a1d4f24eac2795c2d63da7926ade3ac17dab5",
   "question": "If component GPCA-ME04 changes, which test cases are affected?",
   "tool_calls": [
     {
       "name": "impact",
       "arguments": {
-        "id": "GPCA-ME04"
+        "id": "GPCA-ME04",
+        "kinds": [
+          "test_case"
+        ]
       }
     }
   ],
-  "answer": "The test cases affected by changes to component GPCA-ME04 are:\n\n- GPCA-T05\n- GPCA-T06\n- GPCA-T07\n\nThese test cases are impacted through transitive dependencies via the requirements GPCA-R04 and GPCA-R05."
+  "answer": "The test cases affected by the change in GPCA-ME04 are GPCA-T05, GPCA-T06, and GPCA-T07."
 }

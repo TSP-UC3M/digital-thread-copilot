@@ -6,7 +6,10 @@ from digital_thread_copilot.core.tools.artifacts import IDENTIFIER, KIND, ToolEr
 NAME = "trace"
 DESCRIPTION = (
     "Return an artifact (requirement, model element, test case or test result) with its text, and every "
-    "artifact directly linked to it: satisfies, verifies, depends-on and reports-on, outgoing and incoming."
+    "artifact directly linked to it: satisfies, verifies, depends-on and reports-on, outgoing and incoming. "
+    "One call traces one artifact: for a question about several artifacts, call it once per artifact. For "
+    "example, to compare how many test cases verify each requirement, call it once per requirement, count the "
+    "incoming verifies links of each answer, then compare the counts."
 )
 RELATIONS = {
     DTC.satisfies: "satisfies",

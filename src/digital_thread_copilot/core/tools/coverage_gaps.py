@@ -6,7 +6,9 @@ from digital_thread_copilot.core.tools.artifacts import IDENTIFIER, find, ids_of
 NAME = "coverage_gaps"
 DESCRIPTION = (
     "Return each requirement that no test case verifies; with satisfied_by, only the requirements satisfied by "
-    "that model element."
+    "that model element. Without satisfied_by, one call answers for all requirements. To compare model "
+    "elements, call it once per model element with satisfied_by. It lists only the requirements with no test "
+    "case: to count the test cases of each requirement, call coverage_matrix once."
 )
 INPUT_SCHEMA = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",

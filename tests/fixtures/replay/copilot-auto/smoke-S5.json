@@ -1,13 +1,13 @@
 {
   "format": "dtc-replay/1",
-  "recorded_at": "2026-12-06T18:36:36+00:00",
+  "recorded_at": "2026-12-17T13:26:26+00:00",
   "model": "mai-code-2-flash",
   "requested_model": "auto",
   "model_digest": "not exposed by GitHub Copilot",
   "provider": "GitHub Copilot login",
   "reasoning_effort": "default",
   "sdk": "github-copilot-sdk 1.0.34",
-  "fingerprint_sha256": "1fcc5cb049be5eaf79879f10d9593f27cd4e44accf0d110356f4d7d98bd748ea",
+  "fingerprint_sha256": "16673ef4c3d89dfcdc2c57bfe31a1d4f24eac2795c2d63da7926ade3ac17dab5",
   "question": "Is requirement GPCA-R12 verified by any test case?",
   "tool_calls": [
     {
@@ -17,9 +17,11 @@
       }
     },
     {
-      "name": "test_results",
+      "name": "coverage_matrix",
       "arguments": {
-        "id": "GPCA-R12"
+        "ids": [
+          "GPCA-R12"
+        ]
       }
     }
   ],

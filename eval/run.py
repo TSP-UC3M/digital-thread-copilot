@@ -39,10 +39,17 @@ and for the file), and the file is marked `--purpose replication`. `--limit` sto
 that the quota can be checked before the same command resumes:
 
     python eval/run.py --out eval/runs/replication-copilot-auto.json --purpose replication --limit 20
+
+Held-out questions (version 2, plan step A5): `--question-set heldout` runs eval/questions-heldout.yaml instead,
+frozen by its SHA-256 (`HELDOUT_SHA256`) rather than by a git tag; the file and its freeze are recorded in the run
+file, and a run file is never resumed with the other set:
+
+    python eval/run.py --question-set heldout --out eval/runs/v2-heldout.json
 """
 
 import argparse
 import asyncio
+import hashlib
 import importlib.util
 import json
 import os
@@ -86,6 +93,11 @@ FORMAT = "dtc-eval-runs/1"
 CONFIGURATIONS = ("C", "R1", "R2")
 REPETITIONS = 3
 FREEZE_TAG = "eval-questions-v1"
+HELDOUT = ROOT / "eval" / "questions-heldout.yaml"
+HELDOUT_SHA256 = "049382ceb169cc610b5cf2e41fa254b739fb3849e1923750e4bea7c309168a3c"
+"""SHA-256 of eval/questions-heldout.yaml (LF line ends) frozen by plan step A4 before any run of version 2."""
+QUESTION_SETS = {"frozen": QUESTIONS, "heldout": HELDOUT}
+"""Question files the harness can run: the 20 frozen questions (default) or the held-out questions of version 2."""
 EXPECTED_CONTEXT = 24576
 TIMEOUT = 1200.0
 """Seconds that one turn of the model may take (one `send_and_wait` of the SDK), fixed for every run."""
@@ -306,8 +318,20 @@ def commit() -> str:
     return f"{head} (uncommitted changes)" if changes else head
 
 
-def frozen_questions() -> bool:
-    """True when eval/questions.yaml is the file of the freeze tag."""
+def sha256_lf(path: Path) -> str:
+    """SHA-256 of a text file with LF line ends, so a checkout with CRLF gives the same value."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def freeze_of(question_set: str) -> str:
+    """How a question set is frozen: the git tag of the 20 questions, the SHA-256 of the held-out file."""
+    return FREEZE_TAG if question_set == "frozen" else f"sha256:{HELDOUT_SHA256}"
+
+
+def frozen_questions(question_set: str = "frozen") -> bool:
+    """True when the question file is the frozen one: same text as the freeze tag, or same SHA-256 (held-out)."""
+    if question_set == "heldout":
+        return HELDOUT.exists() and sha256_lf(HELDOUT) == HELDOUT_SHA256
     tagged = _git("show", f"{FREEZE_TAG}:eval/questions.yaml")
     current = QUESTIONS.read_text(encoding="utf-8")
     return tagged is not None and tagged.replace("\r\n", "\n") == current.replace("\r\n", "\n")
@@ -317,7 +341,9 @@ def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-def setup(model: Model, live: bool, env: Mapping[str, str], fetch: Fetch) -> dict[str, Any]:
+def setup(
+    model: Model, live: bool, env: Mapping[str, str], fetch: Fetch, question_set: str = "frozen"
+) -> dict[str, Any]:
     """Setup fields of the run file (protocol, sections 3 and 9)."""
     try:
         sdk = f"github-copilot-sdk {version('github-copilot-sdk')}"
@@ -343,7 +369,11 @@ def setup(model: Model, live: bool, env: Mapping[str, str], fetch: Fetch) -> dic
             "timeout_seconds": TIMEOUT,
             "wire_api": fictitious,
         }
-    if not frozen_questions():
+    if not frozen_questions(question_set):
+        if question_set == "heldout":
+            raise HarnessError(
+                f"eval/questions-heldout.yaml does not have the SHA-256 {HELDOUT_SHA256}: the questions are frozen"
+            )
         raise HarnessError(f"eval/questions.yaml differs from the tag {FREEZE_TAG}: the questions are frozen")
     fields: dict[str, Any] = {
         "model_version": "not pinned by the provider",
@@ -366,7 +396,7 @@ def setup(model: Model, live: bool, env: Mapping[str, str], fetch: Fetch) -> dic
         "reasoning": env.get("DTC_REASONING_EFFORT") or "provider default",
         "sdk_version": sdk,
         "commit": commit(),
-        "freeze_tag": FREEZE_TAG,
+        "freeze_tag": freeze_of(question_set),
         "timeout_seconds": TIMEOUT,
         "wire_api": wire_api,
     }
@@ -450,8 +480,8 @@ async def run_one(
     return record
 
 
-def _load_questions(selected: Sequence[str] | None) -> list[dict]:
-    questions = yaml.safe_load(QUESTIONS.read_text(encoding="utf-8"))["questions"]
+def _load_questions(selected: Sequence[str] | None, question_set: str = "frozen") -> list[dict]:
+    questions = yaml.safe_load(QUESTION_SETS[question_set].read_text(encoding="utf-8"))["questions"]
     if selected:
         unknown = sorted(set(selected) - {q["id"] for q in questions})
         if unknown:
@@ -495,7 +525,10 @@ def _open(path: Path, header: dict[str, Any], seed: int | None) -> dict[str, Any
             "runs": [],
         }
     document = json.loads(path.read_text(encoding="utf-8"))
-    changed = [key for key in SAME_ON_RESUME if document.get(key) != header.get(key)]
+    stored = dict(document)
+    if isinstance(stored.get("selection"), dict):  # files written before version 2 name no question file
+        stored["selection"] = {"questions_file": "eval/questions.yaml", **stored["selection"]}
+    changed = [key for key in SAME_ON_RESUME if stored.get(key) != header.get(key)]
     if seed is not None and seed != document.get("order_seed"):
         changed.append("order_seed")
     if document.get("format") != FORMAT or changed:
@@ -516,7 +549,13 @@ def main(
 ) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, required=True, help="run file to write or resume")
-    parser.add_argument("--questions", nargs="+", help="question identifiers (default: all 20)")
+    parser.add_argument(
+        "--question-set",
+        choices=tuple(QUESTION_SETS),
+        default="frozen",
+        help="frozen: the 20 questions of eval/questions.yaml; heldout: eval/questions-heldout.yaml (version 2)",
+    )
+    parser.add_argument("--questions", nargs="+", help="question identifiers (default: all of the set)")
     parser.add_argument("--configurations", nargs="+", choices=CONFIGURATIONS, default=list(CONFIGURATIONS))
     parser.add_argument("--repetitions", type=int, default=REPETITIONS)
     parser.add_argument("--seed", type=int, help="seed of the order of the runs (default: drawn and recorded)")
@@ -530,16 +569,17 @@ def main(
     args = parser.parse_args(argv)
     env = os.environ if environ is None else environ
     try:
-        questions = _load_questions(args.questions)
+        questions = _load_questions(args.questions, args.question_set)
         if model is None:
             model = model_from_environment(env)
         live = isinstance(model, LiveModel)
         if live:
             model.timeout = TIMEOUT
             model = MeteredModel(model, client_factory)
-        header = setup(model, live, env, fetch)
+        header = setup(model, live, env, fetch, args.question_set)
         header["purpose"] = args.purpose
         header["selection"] = {
+            "questions_file": QUESTION_SETS[args.question_set].relative_to(ROOT).as_posix(),
             "questions": [q["id"] for q in questions],
             "configurations": list(args.configurations),
             "repetitions": args.repetitions,
