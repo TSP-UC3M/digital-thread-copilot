@@ -646,11 +646,12 @@ def prompt_table(sizes: dict[str, Prompt]) -> list[str]:
     return lines
 
 
-def requirement_count() -> int | None:
-    """Number of requirements of the case study, read from data/gpca/requirements.yaml."""
-    if not REQUIREMENTS.exists():
+def requirement_count(case_study: str | None = None) -> int | None:
+    """Number of requirements of the case study, read from its requirements.yaml (default data/gpca)."""
+    path = REQUIREMENTS if case_study is None else ROOT / case_study / "requirements.yaml"
+    if not path.exists():
         return None
-    return len(yaml.safe_load(REQUIREMENTS.read_text(encoding="utf-8"))["requirements"])
+    return len(yaml.safe_load(path.read_text(encoding="utf-8"))["requirements"])
 
 
 def scaling_section(document: dict) -> list[str]:
@@ -669,6 +670,20 @@ def scaling_section(document: dict) -> list[str]:
     r2, c = sizes["R2"], sizes["C"]
     if not _is_number(context) or context <= 0:
         return lines + ["Context length of the model not given: no projection.", ""]
+    cut = document.get("r2_text") or {}
+    if cut.get("cut"):
+        kept, whole = cut["message_chars"], cut["whole_chars"]
+        return lines + [
+            f"- The thread of `{cut['case_study']}` does not fit in the context of the model ({context:,} tokens): "
+            f"the harness cut the text given to R2 to {kept:,} of its {whole:,} characters ({percent(kept / whole)}), "
+            f"keeping {cut['answer_room_tokens']:,} tokens for the answer and {cut['question_room_tokens']:,} for the "
+            f"question (decision DP-B2 (a)); R2 sent {r2.median_largest_call:,.0f} tokens (median of its largest "
+            f"call), {percent(r2.median_largest_call / context)} of the context.",
+            f"- C sends only what its tools return: {c.median_largest_call:,.0f} tokens for its largest call "
+            f"(median), {c.largest_call:,} at most over all its runs, {percent(c.largest_call / context)} of the "
+            "context.",
+            "",
+        ]
     factor = context / r2.median_largest_call
     correction = (
         "- The factor above scales the whole prompt of R2 and keeps no room for the answer of the model, which "
@@ -693,7 +708,7 @@ def scaling_section(document: dict) -> list[str]:
             f"{median_out:,.0f}, at most {most_out:,} output tokens), the factor is between "
             f"{corrected(most_out):.2f} and {corrected(median_out):.2f}."
         )
-    requirements = requirement_count()
+    requirements = requirement_count(document.get("case_study"))
     size_text = (
         f", that is about {requirements * factor:.0f} requirements with their model and test cases in the same "
         f"proportion as the {requirements} of the case study"
@@ -1001,6 +1016,10 @@ def main(argv: list[str] | None = None) -> int:
         default=QUESTIONS,
         help="question file of the runs (default: eval/questions.yaml; eval/questions-heldout.yaml for version 2)",
     )
+    parser.add_argument(
+        "--v2-title",
+        help="title of a version 2 page: the page starts with the front matter status: v2 and this title",
+    )
     args = parser.parse_args(argv)
     questions = yaml.safe_load(args.questions.read_text(encoding="utf-8"))["questions"]
     try:
@@ -1013,6 +1032,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     source = _source(args.runs)
     page = render(document, questions, source, replication)
+    if args.v2_title:
+        page = v2_page(page, args.v2_title)
     if args.check:
         current = args.out.read_text(encoding="utf-8") if args.out.exists() else ""
         if current != page:
@@ -1025,6 +1046,14 @@ def main(argv: list[str] | None = None) -> int:
     args.out.write_text(page, encoding="utf-8")
     print(f"Wrote {args.out}")
     return 0
+
+
+def v2_page(page: str, title: str) -> str:
+    """The generated page as a version 2 page: front matter `status: v2` and another title (decision V2-TEAL)."""
+    first, _, rest = page.partition("\n")
+    if not first.startswith("# "):
+        raise ValueError("the generated page does not start with a title")
+    return f"---\nstatus: v2\n---\n\n# {title}\n{rest}"
 
 
 def _source(path: Path) -> str:

@@ -45,6 +45,17 @@ frozen by its SHA-256 (`HELDOUT_SHA256`) rather than by a git tag; the file and 
 file, and a run file is never resumed with the other set:
 
     python eval/run.py --question-set heldout --out eval/runs/v2-heldout.json
+
+Another case study (version 2, plan step B1): `--case-study <folder>` builds the graph of C and the text of R2 from
+that folder (default `data/gpca`, as at v1.0.0); `--question-set xl` runs eval/questions-xl.yaml, frozen by its
+SHA-256 (`XL_SHA256`), on `data/gpca-xl` (plan step B5). When the text of the artifacts does not fit in the context
+of the model of R2, the harness cuts it itself (decision DP-B2 (a), docs/evaluation/v2-scale-protocol.md, section
+4): every file keeps the same share of its text, from its start to the end of a line, with one line saying how
+much was left out, so that the prompt plus a fixed room for the question and the answer fits in the context. The
+cut is the same at every run and is recorded in the run file (`r2_text`). It never applies to `data/gpca`, whose
+text fits:
+
+    python eval/run.py --question-set xl --out eval/runs/v2-scale.json
 """
 
 import argparse
@@ -96,8 +107,16 @@ FREEZE_TAG = "eval-questions-v1"
 HELDOUT = ROOT / "eval" / "questions-heldout.yaml"
 HELDOUT_SHA256 = "049382ceb169cc610b5cf2e41fa254b739fb3849e1923750e4bea7c309168a3c"
 """SHA-256 of eval/questions-heldout.yaml (LF line ends) frozen by plan step A4 before any run of version 2."""
-QUESTION_SETS = {"frozen": QUESTIONS, "heldout": HELDOUT}
-"""Question files the harness can run: the 20 frozen questions (default) or the held-out questions of version 2."""
+XL = ROOT / "eval" / "questions-xl.yaml"
+XL_SHA256 = "cbfbad7d11fd9fcbb02df8769ff3ae2c693ac783bb6ec4586906f5da5a4e8445"
+"""SHA-256 of eval/questions-xl.yaml (LF line ends) frozen by plan step B5 before any run on data/gpca-xl."""
+QUESTION_SETS = {"frozen": QUESTIONS, "heldout": HELDOUT, "xl": XL}
+"""Question files the harness can run: the 20 frozen questions (default), the held-out questions of version 2, or
+the questions of the grown case study of scenario B."""
+SHA256_SETS = ("heldout", "xl")
+"""Question sets frozen by the SHA-256 of their file instead of a git tag."""
+CASE_STUDIES = {"frozen": "data/gpca", "heldout": "data/gpca", "xl": "data/gpca-xl"}
+"""Case study of each question set, when `--case-study` is not given."""
 EXPECTED_CONTEXT = 24576
 TIMEOUT = 1200.0
 """Seconds that one turn of the model may take (one `send_and_wait` of the SDK), fixed for every run."""
@@ -108,6 +127,17 @@ ARTIFACTS = (
     "data/gpca/tests/results/results-2026-11-29.xml",
 )
 """The text of all artifacts of the case study, given to configuration R2 (protocol, section 3)."""
+R2_ANSWER_ROOM = 2048
+"""Tokens of the context kept for the answer of R2 when its text is cut (largest answer of R2 at v1.0.0: 665)."""
+R2_QUESTION_ROOM = 256
+"""Tokens of the context kept for the question and the wrapping of the messages when the text of R2 is cut."""
+R2_CHARS_PER_TOKEN = 3.0
+"""Characters per token used to turn the room left in the context into characters (`--r2-chars-per-token`).
+
+Below the about 3.5 measured on the text of data/gpca at v1.0.0 (26,734 characters plus the instructions gave
+7,540 tokens), so that the cut text fits; scripts/thread_size.py measures the value of a case study with the
+Ollama server.
+"""
 
 R2_SYSTEM_MESSAGE = (
     "You are an engineering assistant for a digital thread made of requirements, model elements and test "
@@ -160,24 +190,98 @@ metrics = _module("metrics")
 # Case study
 
 
-def r2_system_message(root: Path = ROOT) -> str:
-    """System message of R2: instructions, then each artifact file with its path."""
-    parts = [R2_SYSTEM_MESSAGE, "", "Artifacts of the digital thread:"]
-    for path in ARTIFACTS:
-        text = (root / path).read_text(encoding="utf-8").replace("\r\n", "\n").rstrip("\n")
-        parts += ["", f"File {path}:", "```", text, "```"]
-    return "\n".join(parts)
+def artifact_paths(case_study: str = "data/gpca", root: Path = ROOT) -> tuple[str, ...]:
+    """Requirements, model, test cases and results of a case study folder, relative to the root.
+
+    `data/gpca` gives `ARTIFACTS`, the files of v1.0.0; another folder has one model in `model/` and one results
+    file in `tests/results/` (`results-computed.xml` when there are several), as `data/gpca-xl`.
+    """
+    case_study = case_study.replace("\\", "/").strip("/")
+    if case_study == "data/gpca":
+        return ARTIFACTS
+    folder = root / case_study
+    models = sorted((folder / "model").glob("*.sysml"))
+    results = sorted((folder / "tests" / "results").glob("*.xml"))
+    if len(results) > 1:
+        results = [path for path in results if path.name == "results-computed.xml"]
+    if len(models) != 1 or len(results) != 1:
+        raise HarnessError(f"{case_study}: expected one model in model/ and one results file in tests/results/")
+    paths = [folder / "requirements.yaml", models[0], folder / "tests" / "test-cases.yaml", results[0]]
+    missing = [path.name for path in paths if not path.exists()]
+    if missing:
+        raise HarnessError(f"{case_study}: missing {', '.join(missing)}")
+    return tuple(path.relative_to(root).as_posix() for path in paths)
 
 
-def build_repository(root: Path = ROOT) -> GraphRepository:
+def r2_budget(context: int | None, chars_per_token: float = R2_CHARS_PER_TOKEN) -> int | None:
+    """Characters of the system message of R2 that fit in the context with the rooms; None: no known context."""
+    if not context:
+        return None
+    return int((context - R2_ANSWER_ROOM - R2_QUESTION_ROOM) * chars_per_token)
+
+
+def _cut_line(kept: int, total: int) -> str:
+    return (
+        f"[cut by the harness: {total - kept} of the {total} characters of this file are left out to fit the context]"
+    )
+
+
+def r2_text(root: Path = ROOT, case_study: str = "data/gpca", budget: int | None = None) -> tuple[str, dict[str, Any]]:
+    """System message of R2 (instructions, then each artifact file with its path) and what was kept of it.
+
+    When the message is longer than `budget` characters, every file keeps the same share of its text, from its
+    start to the end of a line, followed by one line saying how much was left out (decision DP-B2 (a)).
+    """
+    paths = artifact_paths(case_study, root)
+    texts = [(root / path).read_text(encoding="utf-8").replace("\r\n", "\n").rstrip("\n") for path in paths]
+
+    def message(bodies: Sequence[str]) -> str:
+        parts = [R2_SYSTEM_MESSAGE, "", "Artifacts of the digital thread:"]
+        for path, body in zip(paths, bodies, strict=True):
+            parts += ["", f"File {path}:", "```", body, "```"]
+        return "\n".join(parts)
+
+    whole = message(texts)
+    kept = [len(text) for text in texts]
+    bodies = list(texts)
+    if budget is not None and len(whole) > budget:
+        frame = len(message([""] * len(texts))) + sum(len(_cut_line(n, n)) + 1 for n in kept)
+        share = max(0, budget - frame) / sum(kept)
+        for index, text in enumerate(texts):
+            end = text.rfind("\n", 0, int(len(text) * share) + 1)
+            end = max(end, 0)
+            kept[index] = end
+            bodies[index] = (text[:end] + "\n" if end else "") + _cut_line(end, len(text))
+    result = message(bodies)
+    record = {
+        "case_study": case_study,
+        "budget_chars": budget,
+        "message_chars": len(result),
+        "whole_chars": len(whole),
+        "cut": result != whole,
+        "files": [
+            {"path": path, "chars": len(text), "kept_chars": n}
+            for path, text, n in zip(paths, texts, kept, strict=True)
+        ],
+    }
+    return result, record
+
+
+def r2_system_message(root: Path = ROOT, case_study: str = "data/gpca") -> str:
+    """System message of R2: instructions, then each artifact file with its path, never cut."""
+    return r2_text(root, case_study)[0]
+
+
+def build_repository(root: Path = ROOT, case_study: str = "data/gpca") -> GraphRepository:
     """The graph of the case study, built as the copilot builds it."""
-    gpca = root / "data" / "gpca"
+    requirements, model, test_cases, results = (root / path for path in artifact_paths(case_study, root))
+    folder = root / case_study
     repository = GraphRepository()
     sources = [
-        Source(RequirementsAdapter(gpca / "requirements.schema.json"), gpca / "requirements.yaml"),
-        Source(ModelAdapter(), gpca / "model" / "gpca.sysml"),
-        Source(TestCasesAdapter(gpca / "tests" / "test-cases.schema.json"), gpca / "tests" / "test-cases.yaml"),
-        Source(JUnitResultsAdapter(), gpca / "tests" / "results" / "results-2026-11-29.xml"),
+        Source(RequirementsAdapter(folder / "requirements.schema.json"), requirements),
+        Source(ModelAdapter(), model),
+        Source(TestCasesAdapter(folder / "tests" / "test-cases.schema.json"), test_cases),
+        Source(JUnitResultsAdapter(), results),
     ]
     shapes = rdflib.Graph().parse(root / "shapes" / "digital-thread-shapes.ttl", format="turtle")
     ontology = rdflib.Graph().parse(root / "ontology" / "digital-thread.ttl", format="turtle")
@@ -323,15 +427,21 @@ def sha256_lf(path: Path) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
+def _sha256_freeze(question_set: str) -> tuple[Path, str]:
+    """File and frozen SHA-256 of a question set frozen by its hash (read at each call)."""
+    return (HELDOUT, HELDOUT_SHA256) if question_set == "heldout" else (XL, XL_SHA256)
+
+
 def freeze_of(question_set: str) -> str:
-    """How a question set is frozen: the git tag of the 20 questions, the SHA-256 of the held-out file."""
-    return FREEZE_TAG if question_set == "frozen" else f"sha256:{HELDOUT_SHA256}"
+    """How a question set is frozen: the git tag of the 20 questions, the SHA-256 of the other files."""
+    return FREEZE_TAG if question_set == "frozen" else f"sha256:{_sha256_freeze(question_set)[1]}"
 
 
 def frozen_questions(question_set: str = "frozen") -> bool:
-    """True when the question file is the frozen one: same text as the freeze tag, or same SHA-256 (held-out)."""
-    if question_set == "heldout":
-        return HELDOUT.exists() and sha256_lf(HELDOUT) == HELDOUT_SHA256
+    """True when the question file is the frozen one: same text as the freeze tag, or same SHA-256 (other sets)."""
+    if question_set in SHA256_SETS:
+        path, frozen = _sha256_freeze(question_set)
+        return path.exists() and sha256_lf(path) == frozen
     tagged = _git("show", f"{FREEZE_TAG}:eval/questions.yaml")
     current = QUESTIONS.read_text(encoding="utf-8")
     return tagged is not None and tagged.replace("\r\n", "\n") == current.replace("\r\n", "\n")
@@ -370,10 +480,9 @@ def setup(
             "wire_api": fictitious,
         }
     if not frozen_questions(question_set):
-        if question_set == "heldout":
-            raise HarnessError(
-                f"eval/questions-heldout.yaml does not have the SHA-256 {HELDOUT_SHA256}: the questions are frozen"
-            )
+        if question_set in SHA256_SETS:
+            path, frozen = _sha256_freeze(question_set)
+            raise HarnessError(f"{path.name} does not have the SHA-256 {frozen}: the questions are frozen")
         raise HarnessError(f"eval/questions.yaml differs from the tag {FREEZE_TAG}: the questions are frozen")
     fields: dict[str, Any] = {
         "model_version": "not pinned by the provider",
@@ -508,6 +617,8 @@ SAME_ON_RESUME = (
     "wire_api",
     "selection",
 )
+SAME_ON_RESUME_SINCE_B1 = ("case_study", "r2_text")
+"""Fields written since plan step B1: compared when the stored file has them (older files resume as before)."""
 
 
 def _open(path: Path, header: dict[str, Any], seed: int | None) -> dict[str, Any]:
@@ -529,6 +640,7 @@ def _open(path: Path, header: dict[str, Any], seed: int | None) -> dict[str, Any
     if isinstance(stored.get("selection"), dict):  # files written before version 2 name no question file
         stored["selection"] = {"questions_file": "eval/questions.yaml", **stored["selection"]}
     changed = [key for key in SAME_ON_RESUME if stored.get(key) != header.get(key)]
+    changed += [key for key in SAME_ON_RESUME_SINCE_B1 if key in stored and stored[key] != header.get(key)]
     if seed is not None and seed != document.get("order_seed"):
         changed.append("order_seed")
     if document.get("format") != FORMAT or changed:
@@ -553,7 +665,18 @@ def main(
         "--question-set",
         choices=tuple(QUESTION_SETS),
         default="frozen",
-        help="frozen: the 20 questions of eval/questions.yaml; heldout: eval/questions-heldout.yaml (version 2)",
+        help="frozen: the 20 questions of eval/questions.yaml; heldout: eval/questions-heldout.yaml (version 2); "
+        "xl: eval/questions-xl.yaml (grown case study, scenario B)",
+    )
+    parser.add_argument(
+        "--case-study",
+        help="folder of the case study, relative to the repository (default: data/gpca, or data/gpca-xl for xl)",
+    )
+    parser.add_argument(
+        "--r2-chars-per-token",
+        type=float,
+        default=R2_CHARS_PER_TOKEN,
+        help=f"characters per token used to cut the text of R2 to the context (default {R2_CHARS_PER_TOKEN})",
     )
     parser.add_argument("--questions", nargs="+", help="question identifiers (default: all of the set)")
     parser.add_argument("--configurations", nargs="+", choices=CONFIGURATIONS, default=list(CONFIGURATIONS))
@@ -569,6 +692,11 @@ def main(
     args = parser.parse_args(argv)
     env = os.environ if environ is None else environ
     try:
+        case_study = (args.case_study or CASE_STUDIES[args.question_set]).replace("\\", "/").strip("/")
+        if not (ROOT / case_study).is_dir():
+            raise HarnessError(f"no case study folder {case_study}")
+        if args.r2_chars_per_token <= 0:
+            raise HarnessError("--r2-chars-per-token must be positive")
         questions = _load_questions(args.questions, args.question_set)
         if model is None:
             model = model_from_environment(env)
@@ -584,14 +712,27 @@ def main(
             "configurations": list(args.configurations),
             "repetitions": args.repetitions,
         }
+        header["case_study"] = case_study
+        budget = r2_budget(header.get("context_length"), args.r2_chars_per_token)
+        r2_message, r2_record = r2_text(ROOT, case_study, budget)
+        header["r2_text"] = {
+            **r2_record,
+            "answer_room_tokens": R2_ANSWER_ROOM,
+            "question_room_tokens": R2_QUESTION_ROOM,
+            "chars_per_token": args.r2_chars_per_token,
+        }
         document = _open(args.out, header, args.seed)
     except HarnessError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
     by_id = {q["id"]: q for q in questions}
-    repository = build_repository()
+    repository = build_repository(ROOT, case_study)
     graph = frozenset(identifiers(repository).values())
-    r2_message = r2_system_message()
+    if r2_record["cut"] and "R2" in args.configurations:
+        print(
+            f"R2: text cut to {r2_record['message_chars']} of {r2_record['whole_chars']} characters to fit the context",
+            file=sys.stderr,
+        )
     done = {(r["question"], r["configuration"], r["repetition"]) for r in document["runs"]}
     order = plan(list(by_id), args.configurations, args.repetitions, document["order_seed"])
     new_runs = 0
