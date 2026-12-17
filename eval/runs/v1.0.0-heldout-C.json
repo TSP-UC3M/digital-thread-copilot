@@ -1,0 +1,3504 @@
+{
+ "format": "dtc-eval-runs/1",
+ "fictitious": false,
+ "model": "qwen3-8b-ctx24k",
+ "model_version": "ce6b07d5de53 (qwen3:8b 500a1f067a9f with num_ctx 24576)",
+ "provider": "Ollama 0.40.21, OpenAI-compatible endpoint http://localhost:11434/v1",
+ "context_length": 24576,
+ "model_parameters": "num_ctx 24576 repeat_penalty 1 stop \"<|im_start|>\" stop \"<|im_end|>\" temperature 0.6 top_k 20 top_p 0.95",
+ "reasoning": "none",
+ "sdk_version": "github-copilot-sdk 1.0.34",
+ "commit": "7f023a49f12cb0c97437563c4fa08c9f9ed17dc9 (uncommitted changes)",
+ "freeze_tag": "sha256:049382ceb169cc610b5cf2e41fa254b739fb3849e1923750e4bea7c309168a3c",
+ "timeout_seconds": 1200.0,
+ "wire_api": "responses",
+ "purpose": "measurement",
+ "selection": {
+  "questions_file": "eval/questions-heldout.yaml",
+  "questions": [
+   "H01",
+   "H02",
+   "H03",
+   "H04",
+   "H05",
+   "H06",
+   "H07",
+   "H08",
+   "H09",
+   "H10"
+  ],
+  "configurations": [
+   "C"
+  ],
+  "repetitions": 3
+ },
+ "order_seed": 728977997,
+ "started": "2026-12-17T17:51:40+00:00",
+ "finished": "2026-12-17T18:12:52+00:00",
+ "excluded": [],
+ "deviations": [],
+ "secondary": {
+  "measured": false,
+  "participants": 0
+ },
+ "runs": [
+  {
+   "question": "H03",
+   "configuration": "C",
+   "repetition": 2,
+   "recall": 1.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 2,
+   "hallucinated_raw": 0,
+   "cited_guarded": 2,
+   "hallucinated_guarded": 0,
+   "seconds": 73.583,
+   "date": "2026-12-17T17:53:04+00:00",
+   "answer_raw": "The model element **GPCA-ME03** satisfies the requirement **GPCA-R10**. However, to determine which model element satisfies the largest number of requirements, we need to check all model elements. Since the current tool response only shows one requirement satisfied by **GPCA-ME03**, we need to perform a more comprehensive analysis. Let me check the other model elements.",
+   "answer_guarded": "The model element **GPCA-ME03** satisfies the requirement **GPCA-R10**. However, to determine which model element satisfies the largest number of requirements, we need to check all model elements. Since the current tool response only shows one requirement satisfied by **GPCA-ME03**, we need to perform a more comprehensive analysis. Let me check the other model elements.",
+   "cited_ids_raw": [
+    "GPCA-ME03",
+    "GPCA-R10"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-ME03",
+    "GPCA-R10"
+   ],
+   "neutral_ids": [],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The model element **GPCA-ME03** satisfies the requirement **GPCA-R10**. However, to determine which model element satisfies the largest number of requirements, we need to check all model elements. Since the current tool response only shows one requirement satisfied by **GPCA-ME03**, we need to perform a more comprehensive analysis. Let me check the other model elements.",
+     "cited": [
+      "GPCA-ME03",
+      "GPCA-R10"
+     ],
+     "tool_calls": [
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": null
+       },
+       "result": {
+        "satisfied_by": null,
+        "requirements": [
+         {
+          "id": "GPCA-R10",
+          "title": "KeepVeinOpenWhenPaused"
+         },
+         {
+          "id": "GPCA-R12",
+          "title": "AudioAlarmOnNotification"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": "GPCA-ME03"
+       },
+       "result": {
+        "satisfied_by": "GPCA-ME03",
+        "requirements": [
+         {
+          "id": "GPCA-R10",
+          "title": "KeepVeinOpenWhenPaused"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 862,
+      "output_tokens": 22,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 947,
+      "output_tokens": 28,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1024,
+      "output_tokens": 81,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1024,
+    "output_tokens": 131,
+    "reasoning_chars": 0,
+    "visible_chars": 372,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H02",
+   "configuration": "C",
+   "repetition": 1,
+   "recall": 1.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 2,
+   "hallucinated_raw": 0,
+   "cited_guarded": 2,
+   "hallucinated_guarded": 0,
+   "seconds": 34.851,
+   "date": "2026-12-17T17:53:41+00:00",
+   "answer_raw": "The model elements that satisfy GPCA-R03 are:\n\n1. **GPCA-ME03** - Title: InfusionController\n2. **GPCA-ME09** - Title: FlowSensor",
+   "answer_guarded": "The model elements that satisfy GPCA-R03 are:\n\n1. **GPCA-ME03** - Title: InfusionController\n2. **GPCA-ME09** - Title: FlowSensor",
+   "cited_ids_raw": [
+    "GPCA-R03",
+    "GPCA-ME03",
+    "GPCA-ME09"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-R03",
+    "GPCA-ME03",
+    "GPCA-ME09"
+   ],
+   "neutral_ids": [
+    "GPCA-R03"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The model elements that satisfy GPCA-R03 are:\n\n1. **GPCA-ME03** - Title: InfusionController\n2. **GPCA-ME09** - Title: FlowSensor",
+     "cited": [
+      "GPCA-R03",
+      "GPCA-ME03",
+      "GPCA-ME09"
+     ],
+     "tool_calls": [
+      {
+       "name": "trace",
+       "arguments": {
+        "id": "GPCA-R03"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-R03",
+         "kind": "requirement",
+         "title": "BasalFlowWithinTolerance",
+         "text": "While the pump is in BASAL mode, the pump shall deliver the drug at the programmed basal flow rate, with a deviation of at most the maximum flow tolerance."
+        },
+        "links": [
+         {
+          "relation": "satisfies",
+          "direction": "incoming",
+          "id": "GPCA-ME03",
+          "kind": "model_element",
+          "title": "InfusionController"
+         },
+         {
+          "relation": "satisfies",
+          "direction": "incoming",
+          "id": "GPCA-ME09",
+          "kind": "model_element",
+          "title": "FlowSensor"
+         },
+         {
+          "relation": "verifies",
+          "direction": "incoming",
+          "id": "GPCA-T03",
+          "kind": "test_case",
+          "title": "Basal flow at the programmed rate"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 862,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1090,
+      "output_tokens": 45,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1090,
+    "output_tokens": 68,
+    "reasoning_chars": 0,
+    "visible_chars": 128,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H03",
+   "configuration": "C",
+   "repetition": 1,
+   "recall": 0.0,
+   "precision_raw": 0.0,
+   "precision_guarded": 0.0,
+   "cited_raw": 0,
+   "hallucinated_raw": 0,
+   "cited_guarded": 0,
+   "hallucinated_guarded": 0,
+   "seconds": 20.616,
+   "date": "2026-12-17T17:54:01+00:00",
+   "answer_raw": "No supporting artifact found.",
+   "answer_guarded": "No supporting artifact found.",
+   "cited_ids_raw": [],
+   "cited_ids_guarded": [],
+   "neutral_ids": [],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "No supporting artifact found.",
+     "cited": [],
+     "tool_calls": [
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": null
+       },
+       "result": {
+        "satisfied_by": null,
+        "requirements": [
+         {
+          "id": "GPCA-R10",
+          "title": "KeepVeinOpenWhenPaused"
+         },
+         {
+          "id": "GPCA-R12",
+          "title": "AudioAlarmOnNotification"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 862,
+      "output_tokens": 22,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 947,
+      "output_tokens": 6,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 947,
+    "output_tokens": 28,
+    "reasoning_chars": 0,
+    "visible_chars": 29,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H05",
+   "configuration": "C",
+   "repetition": 2,
+   "recall": 1.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 9,
+   "hallucinated_raw": 0,
+   "cited_guarded": 9,
+   "hallucinated_guarded": 0,
+   "seconds": 86.319,
+   "date": "2026-12-17T17:55:28+00:00",
+   "answer_raw": "The test cases that must be re-run, directly or indirectly, if GPCA-ME06 changes are:\n\n1. GPCA-T01\n2. GPCA-T02\n3. GPCA-T03\n4. GPCA-T04\n5. GPCA-T05\n6. GPCA-T06\n7. GPCA-T07\n8. GPCA-T08\n9. GPCA-T12\n\nThese test cases are affected due to the change in GPCA-ME06, either directly or indirectly through its dependencies and the requirements it influences.",
+   "answer_guarded": "The test cases that must be re-run, directly or indirectly, if GPCA-ME06 changes are:\n\n1. GPCA-T01\n2. GPCA-T02\n3. GPCA-T03\n4. GPCA-T04\n5. GPCA-T05\n6. GPCA-T06\n7. GPCA-T07\n8. GPCA-T08\n9. GPCA-T12\n\nThese test cases are affected due to the change in GPCA-ME06, either directly or indirectly through its dependencies and the requirements it influences.",
+   "cited_ids_raw": [
+    "GPCA-ME06",
+    "GPCA-T01",
+    "GPCA-T02",
+    "GPCA-T03",
+    "GPCA-T04",
+    "GPCA-T05",
+    "GPCA-T06",
+    "GPCA-T07",
+    "GPCA-T08",
+    "GPCA-T12"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-ME06",
+    "GPCA-T01",
+    "GPCA-T02",
+    "GPCA-T03",
+    "GPCA-T04",
+    "GPCA-T05",
+    "GPCA-T06",
+    "GPCA-T07",
+    "GPCA-T08",
+    "GPCA-T12"
+   ],
+   "neutral_ids": [
+    "GPCA-ME06"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The test cases that must be re-run, directly or indirectly, if GPCA-ME06 changes are:\n\n1. GPCA-T01\n2. GPCA-T02\n3. GPCA-T03\n4. GPCA-T04\n5. GPCA-T05\n6. GPCA-T06\n7. GPCA-T07\n8. GPCA-T08\n9. GPCA-T12\n\nThese test cases are affected due to the change in GPCA-ME06, either directly or indirectly through its dependencies and the requirements it influences.",
+     "cited": [
+      "GPCA-ME06",
+      "GPCA-T01",
+      "GPCA-T02",
+      "GPCA-T03",
+      "GPCA-T04",
+      "GPCA-T05",
+      "GPCA-T06",
+      "GPCA-T07",
+      "GPCA-T08",
+      "GPCA-T12"
+     ],
+     "tool_calls": [
+      {
+       "name": "impact",
+       "arguments": {
+        "id": "GPCA-ME06"
+       },
+       "result": {
+        "changed": {
+         "id": "GPCA-ME06",
+         "kind": "model_element"
+        },
+        "model_elements": [
+         "GPCA-ME03",
+         "GPCA-ME04"
+        ],
+        "requirements": [
+         "GPCA-R01",
+         "GPCA-R02",
+         "GPCA-R03",
+         "GPCA-R04",
+         "GPCA-R05",
+         "GPCA-R06",
+         "GPCA-R10",
+         "GPCA-R11",
+         "GPCA-R12"
+        ],
+        "test_cases": [
+         "GPCA-T01",
+         "GPCA-T02",
+         "GPCA-T03",
+         "GPCA-T04",
+         "GPCA-T05",
+         "GPCA-T06",
+         "GPCA-T07",
+         "GPCA-T08",
+         "GPCA-T12"
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-ME06"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-ME06",
+         "kind": "model_element"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T12",
+          "title": "Prescription outside the drug limits is not saved",
+          "verifies": [
+           "GPCA-R11"
+          ],
+          "result": "GPCA-T12-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-R11"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-R11",
+         "kind": "requirement"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T12",
+          "title": "Prescription outside the drug limits is not saved",
+          "verifies": [
+           "GPCA-R11"
+          ],
+          "result": "GPCA-T12-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-T12"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-T12",
+         "kind": "test_case"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T12",
+          "title": "Prescription outside the drug limits is not saved",
+          "verifies": [
+           "GPCA-R11"
+          ],
+          "result": "GPCA-T12-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 877,
+      "output_tokens": 24,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1086,
+      "output_tokens": 25,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1242,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1396,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1550,
+      "output_tokens": 126,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1550,
+    "output_tokens": 221,
+    "reasoning_chars": 0,
+    "visible_chars": 348,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H08",
+   "configuration": "C",
+   "repetition": 3,
+   "recall": 0.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 2,
+   "hallucinated_raw": 0,
+   "cited_guarded": 2,
+   "hallucinated_guarded": 0,
+   "seconds": 31.091,
+   "date": "2026-12-17T17:55:59+00:00",
+   "answer_raw": "The model elements that satisfy at least one requirement with no test are:\n\n1. **GPCA-R10** - Title: \"KeepVeinOpenWhenPaused\"\n2. **GPCA-R12** - Title: \"AudioAlarmOnNotification\"",
+   "answer_guarded": "The model elements that satisfy at least one requirement with no test are:\n\n1. **GPCA-R10** - Title: \"KeepVeinOpenWhenPaused\"\n2. **GPCA-R12** - Title: \"AudioAlarmOnNotification\"",
+   "cited_ids_raw": [
+    "GPCA-R10",
+    "GPCA-R12"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-R10",
+    "GPCA-R12"
+   ],
+   "neutral_ids": [],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The model elements that satisfy at least one requirement with no test are:\n\n1. **GPCA-R10** - Title: \"KeepVeinOpenWhenPaused\"\n2. **GPCA-R12** - Title: \"AudioAlarmOnNotification\"",
+     "cited": [
+      "GPCA-R10",
+      "GPCA-R12"
+     ],
+     "tool_calls": [
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": null
+       },
+       "result": {
+        "satisfied_by": null,
+        "requirements": [
+         {
+          "id": "GPCA-R10",
+          "title": "KeepVeinOpenWhenPaused"
+         },
+         {
+          "id": "GPCA-R12",
+          "title": "AudioAlarmOnNotification"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 865,
+      "output_tokens": 22,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 950,
+      "output_tokens": 53,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 950,
+    "output_tokens": 75,
+    "reasoning_chars": 0,
+    "visible_chars": 177,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H02",
+   "configuration": "C",
+   "repetition": 2,
+   "recall": 1.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 2,
+   "hallucinated_raw": 0,
+   "cited_guarded": 2,
+   "hallucinated_guarded": 0,
+   "seconds": 26.337,
+   "date": "2026-12-17T17:56:25+00:00",
+   "answer_raw": "The model elements that satisfy GPCA-R03 are:\n\n1. **GPCA-ME03** - *InfusionController*\n2. **GPCA-ME09** - *FlowSensor*",
+   "answer_guarded": "The model elements that satisfy GPCA-R03 are:\n\n1. **GPCA-ME03** - *InfusionController*\n2. **GPCA-ME09** - *FlowSensor*",
+   "cited_ids_raw": [
+    "GPCA-R03",
+    "GPCA-ME03",
+    "GPCA-ME09"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-R03",
+    "GPCA-ME03",
+    "GPCA-ME09"
+   ],
+   "neutral_ids": [
+    "GPCA-R03"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The model elements that satisfy GPCA-R03 are:\n\n1. **GPCA-ME03** - *InfusionController*\n2. **GPCA-ME09** - *FlowSensor*",
+     "cited": [
+      "GPCA-R03",
+      "GPCA-ME03",
+      "GPCA-ME09"
+     ],
+     "tool_calls": [
+      {
+       "name": "trace",
+       "arguments": {
+        "id": "GPCA-R03"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-R03",
+         "kind": "requirement",
+         "title": "BasalFlowWithinTolerance",
+         "text": "While the pump is in BASAL mode, the pump shall deliver the drug at the programmed basal flow rate, with a deviation of at most the maximum flow tolerance."
+        },
+        "links": [
+         {
+          "relation": "satisfies",
+          "direction": "incoming",
+          "id": "GPCA-ME03",
+          "kind": "model_element",
+          "title": "InfusionController"
+         },
+         {
+          "relation": "satisfies",
+          "direction": "incoming",
+          "id": "GPCA-ME09",
+          "kind": "model_element",
+          "title": "FlowSensor"
+         },
+         {
+          "relation": "verifies",
+          "direction": "incoming",
+          "id": "GPCA-T03",
+          "kind": "test_case",
+          "title": "Basal flow at the programmed rate"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 862,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1090,
+      "output_tokens": 44,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1090,
+    "output_tokens": 67,
+    "reasoning_chars": 0,
+    "visible_chars": 118,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H07",
+   "configuration": "C",
+   "repetition": 1,
+   "recall": 1.0,
+   "precision_raw": 0.8,
+   "precision_guarded": 0.8,
+   "cited_raw": 5,
+   "hallucinated_raw": 0,
+   "cited_guarded": 5,
+   "hallucinated_guarded": 0,
+   "seconds": 27.414,
+   "date": "2026-12-17T17:56:52+00:00",
+   "answer_raw": "If GPCA-R08 changes, the following model elements must be reviewed, directly or indirectly:\n\n- GPCA-ME05\n- GPCA-ME11\n- GPCA-ME14\n\nAdditionally, the following requirements and test cases are affected:\n\n- Requirement: GPCA-R12\n- Test Case: GPCA-T10",
+   "answer_guarded": "If GPCA-R08 changes, the following model elements must be reviewed, directly or indirectly:\n\n- GPCA-ME05\n- GPCA-ME11\n- GPCA-ME14\n\nAdditionally, the following requirements and test cases are affected:\n\n- Requirement: GPCA-R12\n- Test Case: GPCA-T10",
+   "cited_ids_raw": [
+    "GPCA-R08",
+    "GPCA-ME05",
+    "GPCA-ME11",
+    "GPCA-ME14",
+    "GPCA-R12",
+    "GPCA-T10"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-R08",
+    "GPCA-ME05",
+    "GPCA-ME11",
+    "GPCA-ME14",
+    "GPCA-R12",
+    "GPCA-T10"
+   ],
+   "neutral_ids": [
+    "GPCA-R08"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "If GPCA-R08 changes, the following model elements must be reviewed, directly or indirectly:\n\n- GPCA-ME05\n- GPCA-ME11\n- GPCA-ME14\n\nAdditionally, the following requirements and test cases are affected:\n\n- Requirement: GPCA-R12\n- Test Case: GPCA-T10",
+     "cited": [
+      "GPCA-R08",
+      "GPCA-ME05",
+      "GPCA-ME11",
+      "GPCA-ME14",
+      "GPCA-R12",
+      "GPCA-T10"
+     ],
+     "tool_calls": [
+      {
+       "name": "impact",
+       "arguments": {
+        "id": "GPCA-R08"
+       },
+       "result": {
+        "changed": {
+         "id": "GPCA-R08",
+         "kind": "requirement"
+        },
+        "model_elements": [
+         "GPCA-ME05",
+         "GPCA-ME11",
+         "GPCA-ME14"
+        ],
+        "requirements": [
+         "GPCA-R12"
+        ],
+        "test_cases": [
+         "GPCA-T10"
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 871,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 974,
+      "output_tokens": 74,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 974,
+    "output_tokens": 97,
+    "reasoning_chars": 0,
+    "visible_chars": 246,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H02",
+   "configuration": "C",
+   "repetition": 3,
+   "recall": 1.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 2,
+   "hallucinated_raw": 0,
+   "cited_guarded": 2,
+   "hallucinated_guarded": 0,
+   "seconds": 27.161,
+   "date": "2026-12-17T17:57:20+00:00",
+   "answer_raw": "The model elements that satisfy GPCA-R03 are:\n\n1. **GPCA-ME03** - *InfusionController*\n2. **GPCA-ME09** - *FlowSensor*",
+   "answer_guarded": "The model elements that satisfy GPCA-R03 are:\n\n1. **GPCA-ME03** - *InfusionController*\n2. **GPCA-ME09** - *FlowSensor*",
+   "cited_ids_raw": [
+    "GPCA-R03",
+    "GPCA-ME03",
+    "GPCA-ME09"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-R03",
+    "GPCA-ME03",
+    "GPCA-ME09"
+   ],
+   "neutral_ids": [
+    "GPCA-R03"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The model elements that satisfy GPCA-R03 are:\n\n1. **GPCA-ME03** - *InfusionController*\n2. **GPCA-ME09** - *FlowSensor*",
+     "cited": [
+      "GPCA-R03",
+      "GPCA-ME03",
+      "GPCA-ME09"
+     ],
+     "tool_calls": [
+      {
+       "name": "trace",
+       "arguments": {
+        "id": "GPCA-R03"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-R03",
+         "kind": "requirement",
+         "title": "BasalFlowWithinTolerance",
+         "text": "While the pump is in BASAL mode, the pump shall deliver the drug at the programmed basal flow rate, with a deviation of at most the maximum flow tolerance."
+        },
+        "links": [
+         {
+          "relation": "satisfies",
+          "direction": "incoming",
+          "id": "GPCA-ME03",
+          "kind": "model_element",
+          "title": "InfusionController"
+         },
+         {
+          "relation": "satisfies",
+          "direction": "incoming",
+          "id": "GPCA-ME09",
+          "kind": "model_element",
+          "title": "FlowSensor"
+         },
+         {
+          "relation": "verifies",
+          "direction": "incoming",
+          "id": "GPCA-T03",
+          "kind": "test_case",
+          "title": "Basal flow at the programmed rate"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 862,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1090,
+      "output_tokens": 44,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1090,
+    "output_tokens": 67,
+    "reasoning_chars": 0,
+    "visible_chars": 118,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H07",
+   "configuration": "C",
+   "repetition": 3,
+   "recall": 1.0,
+   "precision_raw": 0.8,
+   "precision_guarded": 0.8,
+   "cited_raw": 5,
+   "hallucinated_raw": 0,
+   "cited_guarded": 5,
+   "hallucinated_guarded": 0,
+   "seconds": 32.057,
+   "date": "2026-12-17T17:57:52+00:00",
+   "answer_raw": "If GPCA-R08 changes, the following model elements must be reviewed, directly or indirectly:\n\n- GPCA-ME05\n- GPCA-ME11\n- GPCA-ME14\n\nAdditionally, the following requirements and test cases are affected:\n\n- Requirement: GPCA-R12\n- Test Case: GPCA-T10",
+   "answer_guarded": "If GPCA-R08 changes, the following model elements must be reviewed, directly or indirectly:\n\n- GPCA-ME05\n- GPCA-ME11\n- GPCA-ME14\n\nAdditionally, the following requirements and test cases are affected:\n\n- Requirement: GPCA-R12\n- Test Case: GPCA-T10",
+   "cited_ids_raw": [
+    "GPCA-R08",
+    "GPCA-ME05",
+    "GPCA-ME11",
+    "GPCA-ME14",
+    "GPCA-R12",
+    "GPCA-T10"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-R08",
+    "GPCA-ME05",
+    "GPCA-ME11",
+    "GPCA-ME14",
+    "GPCA-R12",
+    "GPCA-T10"
+   ],
+   "neutral_ids": [
+    "GPCA-R08"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "If GPCA-R08 changes, the following model elements must be reviewed, directly or indirectly:\n\n- GPCA-ME05\n- GPCA-ME11\n- GPCA-ME14\n\nAdditionally, the following requirements and test cases are affected:\n\n- Requirement: GPCA-R12\n- Test Case: GPCA-T10",
+     "cited": [
+      "GPCA-R08",
+      "GPCA-ME05",
+      "GPCA-ME11",
+      "GPCA-ME14",
+      "GPCA-R12",
+      "GPCA-T10"
+     ],
+     "tool_calls": [
+      {
+       "name": "impact",
+       "arguments": {
+        "id": "GPCA-R08"
+       },
+       "result": {
+        "changed": {
+         "id": "GPCA-R08",
+         "kind": "requirement"
+        },
+        "model_elements": [
+         "GPCA-ME05",
+         "GPCA-ME11",
+         "GPCA-ME14"
+        ],
+        "requirements": [
+         "GPCA-R12"
+        ],
+        "test_cases": [
+         "GPCA-T10"
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 871,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 974,
+      "output_tokens": 74,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 974,
+    "output_tokens": 97,
+    "reasoning_chars": 0,
+    "visible_chars": 246,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H04",
+   "configuration": "C",
+   "repetition": 3,
+   "recall": 0.0,
+   "precision_raw": 0.0,
+   "precision_guarded": 0.0,
+   "cited_raw": 0,
+   "hallucinated_raw": 0,
+   "cited_guarded": 0,
+   "hallucinated_guarded": 0,
+   "seconds": 14.939,
+   "date": "2026-12-17T17:58:07+00:00",
+   "answer_raw": "No test cases verify a requirement satisfied by GPCA-ME04.",
+   "answer_guarded": "No test cases verify a requirement satisfied by GPCA-ME04.",
+   "cited_ids_raw": [
+    "GPCA-ME04"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-ME04"
+   ],
+   "neutral_ids": [
+    "GPCA-ME04"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "No test cases verify a requirement satisfied by GPCA-ME04.",
+     "cited": [
+      "GPCA-ME04"
+     ],
+     "tool_calls": [
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": "GPCA-ME04"
+       },
+       "result": {
+        "satisfied_by": "GPCA-ME04",
+        "requirements": []
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 867,
+      "output_tokens": 28,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 924,
+      "output_tokens": 16,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 924,
+    "output_tokens": 44,
+    "reasoning_chars": 0,
+    "visible_chars": 58,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H08",
+   "configuration": "C",
+   "repetition": 1,
+   "recall": 0.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 2,
+   "hallucinated_raw": 0,
+   "cited_guarded": 2,
+   "hallucinated_guarded": 0,
+   "seconds": 26.93,
+   "date": "2026-12-17T17:58:34+00:00",
+   "answer_raw": "The model elements that satisfy at least one requirement with no test are:\n\n1. **GPCA-R10** - Title: \"KeepVeinOpenWhenPaused\"\n2. **GPCA-R12** - Title: \"AudioAlarmOnNotification\"",
+   "answer_guarded": "The model elements that satisfy at least one requirement with no test are:\n\n1. **GPCA-R10** - Title: \"KeepVeinOpenWhenPaused\"\n2. **GPCA-R12** - Title: \"AudioAlarmOnNotification\"",
+   "cited_ids_raw": [
+    "GPCA-R10",
+    "GPCA-R12"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-R10",
+    "GPCA-R12"
+   ],
+   "neutral_ids": [],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The model elements that satisfy at least one requirement with no test are:\n\n1. **GPCA-R10** - Title: \"KeepVeinOpenWhenPaused\"\n2. **GPCA-R12** - Title: \"AudioAlarmOnNotification\"",
+     "cited": [
+      "GPCA-R10",
+      "GPCA-R12"
+     ],
+     "tool_calls": [
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": null
+       },
+       "result": {
+        "satisfied_by": null,
+        "requirements": [
+         {
+          "id": "GPCA-R10",
+          "title": "KeepVeinOpenWhenPaused"
+         },
+         {
+          "id": "GPCA-R12",
+          "title": "AudioAlarmOnNotification"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 865,
+      "output_tokens": 22,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 950,
+      "output_tokens": 53,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 950,
+    "output_tokens": 75,
+    "reasoning_chars": 0,
+    "visible_chars": 177,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H01",
+   "configuration": "C",
+   "repetition": 2,
+   "recall": 1.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 2,
+   "hallucinated_raw": 0,
+   "cited_guarded": 2,
+   "hallucinated_guarded": 0,
+   "seconds": 43.841,
+   "date": "2026-12-17T17:59:17+00:00",
+   "answer_raw": "The test cases that verify requirement GPCA-R06 are:\n\n1. **Test Case**: GPCA-T04  \n   **Title**: Basal flow at the limit of the tolerance  \n   **Status**: Not-run  \n   **Reason**: Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)\n\n2. **Test Case**: GPCA-T08  \n   **Title**: Over-infusion pauses the infusion  \n   **Status**: Not-run  \n   **Reason**: Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)",
+   "answer_guarded": "The test cases that verify requirement GPCA-R06 are:\n\n1. **Test Case**: GPCA-T04  \n   **Title**: Basal flow at the limit of the tolerance  \n   **Status**: Not-run  \n   **Reason**: Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)\n\n2. **Test Case**: GPCA-T08  \n   **Title**: Over-infusion pauses the infusion  \n   **Status**: Not-run  \n   **Reason**: Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)",
+   "cited_ids_raw": [
+    "GPCA-R06",
+    "GPCA-T04",
+    "GPCA-T08"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-R06",
+    "GPCA-T04",
+    "GPCA-T08"
+   ],
+   "neutral_ids": [
+    "GPCA-R06"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The test cases that verify requirement GPCA-R06 are:\n\n1. **Test Case**: GPCA-T04  \n   **Title**: Basal flow at the limit of the tolerance  \n   **Status**: Not-run  \n   **Reason**: Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)\n\n2. **Test Case**: GPCA-T08  \n   **Title**: Over-infusion pauses the infusion  \n   **Status**: Not-run  \n   **Reason**: Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)",
+     "cited": [
+      "GPCA-R06",
+      "GPCA-T04",
+      "GPCA-T08"
+     ],
+     "tool_calls": [
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-R06"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-R06",
+         "kind": "requirement"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T04",
+          "title": "Basal flow at the limit of the tolerance",
+          "verifies": [
+           "GPCA-R06"
+          ],
+          "result": "GPCA-T04-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         },
+         {
+          "test_case": "GPCA-T08",
+          "title": "Over-infusion pauses the infusion",
+          "verifies": [
+           "GPCA-R06"
+          ],
+          "result": "GPCA-T08-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 863,
+      "output_tokens": 24,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1102,
+      "output_tokens": 141,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1102,
+    "output_tokens": 165,
+    "reasoning_chars": 0,
+    "visible_chars": 505,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H04",
+   "configuration": "C",
+   "repetition": 1,
+   "recall": 0.0,
+   "precision_raw": 0.0,
+   "precision_guarded": 0.0,
+   "cited_raw": 0,
+   "hallucinated_raw": 0,
+   "cited_guarded": 0,
+   "hallucinated_guarded": 0,
+   "seconds": 21.248,
+   "date": "2026-12-17T17:59:39+00:00",
+   "answer_raw": "No test cases verify a requirement satisfied by GPCA-ME04.",
+   "answer_guarded": "No test cases verify a requirement satisfied by GPCA-ME04.",
+   "cited_ids_raw": [
+    "GPCA-ME04"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-ME04"
+   ],
+   "neutral_ids": [
+    "GPCA-ME04"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "No test cases verify a requirement satisfied by GPCA-ME04.",
+     "cited": [
+      "GPCA-ME04"
+     ],
+     "tool_calls": [
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": "GPCA-ME04"
+       },
+       "result": {
+        "satisfied_by": "GPCA-ME04",
+        "requirements": []
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 867,
+      "output_tokens": 28,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 924,
+      "output_tokens": 16,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 924,
+    "output_tokens": 44,
+    "reasoning_chars": 0,
+    "visible_chars": 58,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H09",
+   "configuration": "C",
+   "repetition": 3,
+   "recall": 0.0,
+   "precision_raw": 0.0,
+   "precision_guarded": 0.0,
+   "cited_raw": 0,
+   "hallucinated_raw": 0,
+   "cited_guarded": 0,
+   "hallucinated_guarded": 0,
+   "seconds": 34.238,
+   "date": "2026-12-17T18:00:13+00:00",
+   "answer_raw": "No test cases verify the requirements satisfied by GPCA-ME05.",
+   "answer_guarded": "No test cases verify the requirements satisfied by GPCA-ME05.",
+   "cited_ids_raw": [
+    "GPCA-ME05"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-ME05"
+   ],
+   "neutral_ids": [
+    "GPCA-ME05"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "No test cases verify the requirements satisfied by GPCA-ME05.",
+     "cited": [
+      "GPCA-ME05"
+     ],
+     "tool_calls": [
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": "GPCA-ME05"
+       },
+       "result": {
+        "satisfied_by": "GPCA-ME05",
+        "requirements": [
+         {
+          "id": "GPCA-R12",
+          "title": "AudioAlarmOnNotification"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-R12"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-R12",
+         "kind": "requirement"
+        },
+        "mode": "recorded",
+        "results": []
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 871,
+      "output_tokens": 28,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 946,
+      "output_tokens": 24,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1013,
+      "output_tokens": 16,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1013,
+    "output_tokens": 68,
+    "reasoning_chars": 0,
+    "visible_chars": 61,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H10",
+   "configuration": "C",
+   "repetition": 1,
+   "recall": 0.0,
+   "precision_raw": 0.0,
+   "precision_guarded": 0.0,
+   "cited_raw": 0,
+   "hallucinated_raw": 0,
+   "cited_guarded": 0,
+   "hallucinated_guarded": 0,
+   "seconds": 19.685,
+   "date": "2026-12-17T18:00:33+00:00",
+   "answer_raw": "No supporting artifact found.",
+   "answer_guarded": "No supporting artifact found.",
+   "cited_ids_raw": [],
+   "cited_ids_guarded": [],
+   "neutral_ids": [
+    "GPCA-ME09"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "No supporting artifact found.",
+     "cited": [],
+     "tool_calls": [
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": "GPCA-ME09"
+       },
+       "result": {
+        "satisfied_by": "GPCA-ME09",
+        "requirements": []
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 869,
+      "output_tokens": 28,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 926,
+      "output_tokens": 6,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 926,
+    "output_tokens": 34,
+    "reasoning_chars": 0,
+    "visible_chars": 29,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H08",
+   "configuration": "C",
+   "repetition": 2,
+   "recall": 0.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 2,
+   "hallucinated_raw": 0,
+   "cited_guarded": 2,
+   "hallucinated_guarded": 0,
+   "seconds": 25.11,
+   "date": "2026-12-17T18:00:58+00:00",
+   "answer_raw": "The following requirements have no test cases that verify them:\n\n1. **GPCA-R10** - Title: *KeepVeinOpenWhenPaused*\n2. **GPCA-R12** - Title: *AudioAlarmOnNotification*",
+   "answer_guarded": "The following requirements have no test cases that verify them:\n\n1. **GPCA-R10** - Title: *KeepVeinOpenWhenPaused*\n2. **GPCA-R12** - Title: *AudioAlarmOnNotification*",
+   "cited_ids_raw": [
+    "GPCA-R10",
+    "GPCA-R12"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-R10",
+    "GPCA-R12"
+   ],
+   "neutral_ids": [],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The following requirements have no test cases that verify them:\n\n1. **GPCA-R10** - Title: *KeepVeinOpenWhenPaused*\n2. **GPCA-R12** - Title: *AudioAlarmOnNotification*",
+     "cited": [
+      "GPCA-R10",
+      "GPCA-R12"
+     ],
+     "tool_calls": [
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": null
+       },
+       "result": {
+        "satisfied_by": null,
+        "requirements": [
+         {
+          "id": "GPCA-R10",
+          "title": "KeepVeinOpenWhenPaused"
+         },
+         {
+          "id": "GPCA-R12",
+          "title": "AudioAlarmOnNotification"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 865,
+      "output_tokens": 22,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 950,
+      "output_tokens": 50,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 950,
+    "output_tokens": 72,
+    "reasoning_chars": 0,
+    "visible_chars": 166,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H06",
+   "configuration": "C",
+   "repetition": 1,
+   "recall": 1.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 10,
+   "hallucinated_raw": 0,
+   "cited_guarded": 10,
+   "hallucinated_guarded": 0,
+   "seconds": 43.026,
+   "date": "2026-12-17T18:01:41+00:00",
+   "answer_raw": "The requirements impacted, directly or indirectly, if GPCA-ME10 changes are:\n\n- GPCA-R01\n- GPCA-R02\n- GPCA-R03\n- GPCA-R04\n- GPCA-R06\n- GPCA-R07\n- GPCA-R08\n- GPCA-R09\n- GPCA-R10\n- GPCA-R12",
+   "answer_guarded": "The requirements impacted, directly or indirectly, if GPCA-ME10 changes are:\n\n- GPCA-R01\n- GPCA-R02\n- GPCA-R03\n- GPCA-R04\n- GPCA-R06\n- GPCA-R07\n- GPCA-R08\n- GPCA-R09\n- GPCA-R10\n- GPCA-R12",
+   "cited_ids_raw": [
+    "GPCA-ME10",
+    "GPCA-R01",
+    "GPCA-R02",
+    "GPCA-R03",
+    "GPCA-R04",
+    "GPCA-R06",
+    "GPCA-R07",
+    "GPCA-R08",
+    "GPCA-R09",
+    "GPCA-R10",
+    "GPCA-R12"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-ME10",
+    "GPCA-R01",
+    "GPCA-R02",
+    "GPCA-R03",
+    "GPCA-R04",
+    "GPCA-R06",
+    "GPCA-R07",
+    "GPCA-R08",
+    "GPCA-R09",
+    "GPCA-R10",
+    "GPCA-R12"
+   ],
+   "neutral_ids": [
+    "GPCA-ME10"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The requirements impacted, directly or indirectly, if GPCA-ME10 changes are:\n\n- GPCA-R01\n- GPCA-R02\n- GPCA-R03\n- GPCA-R04\n- GPCA-R06\n- GPCA-R07\n- GPCA-R08\n- GPCA-R09\n- GPCA-R10\n- GPCA-R12",
+     "cited": [
+      "GPCA-ME10",
+      "GPCA-R01",
+      "GPCA-R02",
+      "GPCA-R03",
+      "GPCA-R04",
+      "GPCA-R06",
+      "GPCA-R07",
+      "GPCA-R08",
+      "GPCA-R09",
+      "GPCA-R10",
+      "GPCA-R12"
+     ],
+     "tool_calls": [
+      {
+       "name": "impact",
+       "arguments": {
+        "id": "GPCA-ME10"
+       },
+       "result": {
+        "changed": {
+         "id": "GPCA-ME10",
+         "kind": "model_element"
+        },
+        "model_elements": [
+         "GPCA-ME03",
+         "GPCA-ME05",
+         "GPCA-ME14"
+        ],
+        "requirements": [
+         "GPCA-R01",
+         "GPCA-R02",
+         "GPCA-R03",
+         "GPCA-R04",
+         "GPCA-R06",
+         "GPCA-R07",
+         "GPCA-R08",
+         "GPCA-R09",
+         "GPCA-R10",
+         "GPCA-R12"
+        ],
+        "test_cases": [
+         "GPCA-T01",
+         "GPCA-T02",
+         "GPCA-T03",
+         "GPCA-T04",
+         "GPCA-T05",
+         "GPCA-T07",
+         "GPCA-T08",
+         "GPCA-T09",
+         "GPCA-T10",
+         "GPCA-T11"
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 870,
+      "output_tokens": 24,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1101,
+      "output_tokens": 88,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1101,
+    "output_tokens": 112,
+    "reasoning_chars": 0,
+    "visible_chars": 187,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H10",
+   "configuration": "C",
+   "repetition": 2,
+   "recall": 0.0,
+   "precision_raw": 0.0,
+   "precision_guarded": 0.0,
+   "cited_raw": 0,
+   "hallucinated_raw": 0,
+   "cited_guarded": 0,
+   "hallucinated_guarded": 0,
+   "seconds": 18.118,
+   "date": "2026-12-17T18:01:59+00:00",
+   "answer_raw": "No supporting artifact found.",
+   "answer_guarded": "No supporting artifact found.",
+   "cited_ids_raw": [],
+   "cited_ids_guarded": [],
+   "neutral_ids": [
+    "GPCA-ME09"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "No supporting artifact found.",
+     "cited": [],
+     "tool_calls": [
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": "GPCA-ME09"
+       },
+       "result": {
+        "satisfied_by": "GPCA-ME09",
+        "requirements": []
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 869,
+      "output_tokens": 28,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 926,
+      "output_tokens": 6,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 926,
+    "output_tokens": 34,
+    "reasoning_chars": 0,
+    "visible_chars": 29,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H09",
+   "configuration": "C",
+   "repetition": 2,
+   "recall": 0.0,
+   "precision_raw": 0.0,
+   "precision_guarded": 0.0,
+   "cited_raw": 0,
+   "hallucinated_raw": 0,
+   "cited_guarded": 0,
+   "hallucinated_guarded": 0,
+   "seconds": 35.021,
+   "date": "2026-12-17T18:02:34+00:00",
+   "answer_raw": "No test cases verify the requirements satisfied by GPCA-ME05.",
+   "answer_guarded": "No test cases verify the requirements satisfied by GPCA-ME05.",
+   "cited_ids_raw": [
+    "GPCA-ME05"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-ME05"
+   ],
+   "neutral_ids": [
+    "GPCA-ME05"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "No test cases verify the requirements satisfied by GPCA-ME05.",
+     "cited": [
+      "GPCA-ME05"
+     ],
+     "tool_calls": [
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": "GPCA-ME05"
+       },
+       "result": {
+        "satisfied_by": "GPCA-ME05",
+        "requirements": [
+         {
+          "id": "GPCA-R12",
+          "title": "AudioAlarmOnNotification"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-R12"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-R12",
+         "kind": "requirement"
+        },
+        "mode": "recorded",
+        "results": []
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 871,
+      "output_tokens": 28,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 946,
+      "output_tokens": 24,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1013,
+      "output_tokens": 16,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1013,
+    "output_tokens": 68,
+    "reasoning_chars": 0,
+    "visible_chars": 61,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H07",
+   "configuration": "C",
+   "repetition": 2,
+   "recall": 1.0,
+   "precision_raw": 0.8,
+   "precision_guarded": 0.8,
+   "cited_raw": 5,
+   "hallucinated_raw": 0,
+   "cited_guarded": 5,
+   "hallucinated_guarded": 0,
+   "seconds": 40.2,
+   "date": "2026-12-17T18:03:14+00:00",
+   "answer_raw": "If GPCA-R08 changes, the following model elements must be reviewed, directly or indirectly:\n\n- GPCA-ME05\n- GPCA-ME11\n- GPCA-ME14\n\nAdditionally, the following requirements and test cases are affected:\n\n- Requirement: GPCA-R12\n- Test Case: GPCA-T10",
+   "answer_guarded": "If GPCA-R08 changes, the following model elements must be reviewed, directly or indirectly:\n\n- GPCA-ME05\n- GPCA-ME11\n- GPCA-ME14\n\nAdditionally, the following requirements and test cases are affected:\n\n- Requirement: GPCA-R12\n- Test Case: GPCA-T10",
+   "cited_ids_raw": [
+    "GPCA-R08",
+    "GPCA-ME05",
+    "GPCA-ME11",
+    "GPCA-ME14",
+    "GPCA-R12",
+    "GPCA-T10"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-R08",
+    "GPCA-ME05",
+    "GPCA-ME11",
+    "GPCA-ME14",
+    "GPCA-R12",
+    "GPCA-T10"
+   ],
+   "neutral_ids": [
+    "GPCA-R08"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "If GPCA-R08 changes, the following model elements must be reviewed, directly or indirectly:\n\n- GPCA-ME05\n- GPCA-ME11\n- GPCA-ME14\n\nAdditionally, the following requirements and test cases are affected:\n\n- Requirement: GPCA-R12\n- Test Case: GPCA-T10",
+     "cited": [
+      "GPCA-R08",
+      "GPCA-ME05",
+      "GPCA-ME11",
+      "GPCA-ME14",
+      "GPCA-R12",
+      "GPCA-T10"
+     ],
+     "tool_calls": [
+      {
+       "name": "impact",
+       "arguments": {
+        "id": "GPCA-R08"
+       },
+       "result": {
+        "changed": {
+         "id": "GPCA-R08",
+         "kind": "requirement"
+        },
+        "model_elements": [
+         "GPCA-ME05",
+         "GPCA-ME11",
+         "GPCA-ME14"
+        ],
+        "requirements": [
+         "GPCA-R12"
+        ],
+        "test_cases": [
+         "GPCA-T10"
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 871,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 974,
+      "output_tokens": 74,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 974,
+    "output_tokens": 97,
+    "reasoning_chars": 0,
+    "visible_chars": 246,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H10",
+   "configuration": "C",
+   "repetition": 3,
+   "recall": 0.0,
+   "precision_raw": 0.0,
+   "precision_guarded": 0.0,
+   "cited_raw": 0,
+   "hallucinated_raw": 0,
+   "cited_guarded": 0,
+   "hallucinated_guarded": 0,
+   "seconds": 17.304,
+   "date": "2026-12-17T18:03:31+00:00",
+   "answer_raw": "No supporting artifact found.",
+   "answer_guarded": "No supporting artifact found.",
+   "cited_ids_raw": [],
+   "cited_ids_guarded": [],
+   "neutral_ids": [
+    "GPCA-ME09"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "No supporting artifact found.",
+     "cited": [],
+     "tool_calls": [
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": "GPCA-ME09"
+       },
+       "result": {
+        "satisfied_by": "GPCA-ME09",
+        "requirements": []
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 869,
+      "output_tokens": 28,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 926,
+      "output_tokens": 6,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 926,
+    "output_tokens": 34,
+    "reasoning_chars": 0,
+    "visible_chars": 29,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H06",
+   "configuration": "C",
+   "repetition": 2,
+   "recall": 1.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 10,
+   "hallucinated_raw": 0,
+   "cited_guarded": 10,
+   "hallucinated_guarded": 0,
+   "seconds": 35.355,
+   "date": "2026-12-17T18:04:07+00:00",
+   "answer_raw": "The requirements impacted, directly or indirectly, if GPCA-ME10 changes are:\n\n- GPCA-R01\n- GPCA-R02\n- GPCA-R03\n- GPCA-R04\n- GPCA-R06\n- GPCA-R07\n- GPCA-R08\n- GPCA-R09\n- GPCA-R10\n- GPCA-R12",
+   "answer_guarded": "The requirements impacted, directly or indirectly, if GPCA-ME10 changes are:\n\n- GPCA-R01\n- GPCA-R02\n- GPCA-R03\n- GPCA-R04\n- GPCA-R06\n- GPCA-R07\n- GPCA-R08\n- GPCA-R09\n- GPCA-R10\n- GPCA-R12",
+   "cited_ids_raw": [
+    "GPCA-ME10",
+    "GPCA-R01",
+    "GPCA-R02",
+    "GPCA-R03",
+    "GPCA-R04",
+    "GPCA-R06",
+    "GPCA-R07",
+    "GPCA-R08",
+    "GPCA-R09",
+    "GPCA-R10",
+    "GPCA-R12"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-ME10",
+    "GPCA-R01",
+    "GPCA-R02",
+    "GPCA-R03",
+    "GPCA-R04",
+    "GPCA-R06",
+    "GPCA-R07",
+    "GPCA-R08",
+    "GPCA-R09",
+    "GPCA-R10",
+    "GPCA-R12"
+   ],
+   "neutral_ids": [
+    "GPCA-ME10"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The requirements impacted, directly or indirectly, if GPCA-ME10 changes are:\n\n- GPCA-R01\n- GPCA-R02\n- GPCA-R03\n- GPCA-R04\n- GPCA-R06\n- GPCA-R07\n- GPCA-R08\n- GPCA-R09\n- GPCA-R10\n- GPCA-R12",
+     "cited": [
+      "GPCA-ME10",
+      "GPCA-R01",
+      "GPCA-R02",
+      "GPCA-R03",
+      "GPCA-R04",
+      "GPCA-R06",
+      "GPCA-R07",
+      "GPCA-R08",
+      "GPCA-R09",
+      "GPCA-R10",
+      "GPCA-R12"
+     ],
+     "tool_calls": [
+      {
+       "name": "impact",
+       "arguments": {
+        "id": "GPCA-ME10"
+       },
+       "result": {
+        "changed": {
+         "id": "GPCA-ME10",
+         "kind": "model_element"
+        },
+        "model_elements": [
+         "GPCA-ME03",
+         "GPCA-ME05",
+         "GPCA-ME14"
+        ],
+        "requirements": [
+         "GPCA-R01",
+         "GPCA-R02",
+         "GPCA-R03",
+         "GPCA-R04",
+         "GPCA-R06",
+         "GPCA-R07",
+         "GPCA-R08",
+         "GPCA-R09",
+         "GPCA-R10",
+         "GPCA-R12"
+        ],
+        "test_cases": [
+         "GPCA-T01",
+         "GPCA-T02",
+         "GPCA-T03",
+         "GPCA-T04",
+         "GPCA-T05",
+         "GPCA-T07",
+         "GPCA-T08",
+         "GPCA-T09",
+         "GPCA-T10",
+         "GPCA-T11"
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 870,
+      "output_tokens": 24,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1101,
+      "output_tokens": 88,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1101,
+    "output_tokens": 112,
+    "reasoning_chars": 0,
+    "visible_chars": 187,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H01",
+   "configuration": "C",
+   "repetition": 1,
+   "recall": 1.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 2,
+   "hallucinated_raw": 0,
+   "cited_guarded": 2,
+   "hallucinated_guarded": 0,
+   "seconds": 42.217,
+   "date": "2026-12-17T18:04:49+00:00",
+   "answer_raw": "The test cases that verify requirement GPCA-R06 are:\n\n1. **Test Case:** GPCA-T04  \n   **Title:** Basal flow at the limit of the tolerance  \n   **Status:** Not-run  \n   **Reason:** Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)\n\n2. **Test Case:** GPCA-T08  \n   **Title:** Over-infusion pauses the infusion  \n   **Status:** Not-run  \n   **Reason:** Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)",
+   "answer_guarded": "The test cases that verify requirement GPCA-R06 are:\n\n1. **Test Case:** GPCA-T04  \n   **Title:** Basal flow at the limit of the tolerance  \n   **Status:** Not-run  \n   **Reason:** Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)\n\n2. **Test Case:** GPCA-T08  \n   **Title:** Over-infusion pauses the infusion  \n   **Status:** Not-run  \n   **Reason:** Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)",
+   "cited_ids_raw": [
+    "GPCA-R06",
+    "GPCA-T04",
+    "GPCA-T08"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-R06",
+    "GPCA-T04",
+    "GPCA-T08"
+   ],
+   "neutral_ids": [
+    "GPCA-R06"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The test cases that verify requirement GPCA-R06 are:\n\n1. **Test Case:** GPCA-T04  \n   **Title:** Basal flow at the limit of the tolerance  \n   **Status:** Not-run  \n   **Reason:** Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)\n\n2. **Test Case:** GPCA-T08  \n   **Title:** Over-infusion pauses the infusion  \n   **Status:** Not-run  \n   **Reason:** Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)",
+     "cited": [
+      "GPCA-R06",
+      "GPCA-T04",
+      "GPCA-T08"
+     ],
+     "tool_calls": [
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-R06"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-R06",
+         "kind": "requirement"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T04",
+          "title": "Basal flow at the limit of the tolerance",
+          "verifies": [
+           "GPCA-R06"
+          ],
+          "result": "GPCA-T04-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         },
+         {
+          "test_case": "GPCA-T08",
+          "title": "Over-infusion pauses the infusion",
+          "verifies": [
+           "GPCA-R06"
+          ],
+          "result": "GPCA-T08-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 863,
+      "output_tokens": 24,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1102,
+      "output_tokens": 141,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1102,
+    "output_tokens": 165,
+    "reasoning_chars": 0,
+    "visible_chars": 505,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H06",
+   "configuration": "C",
+   "repetition": 3,
+   "recall": 1.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 10,
+   "hallucinated_raw": 0,
+   "cited_guarded": 10,
+   "hallucinated_guarded": 0,
+   "seconds": 39.23,
+   "date": "2026-12-17T18:05:28+00:00",
+   "answer_raw": "The requirements impacted, directly or indirectly, if GPCA-ME10 changes are:\n\n- GPCA-R01\n- GPCA-R02\n- GPCA-R03\n- GPCA-R04\n- GPCA-R06\n- GPCA-R07\n- GPCA-R08\n- GPCA-R09\n- GPCA-R10\n- GPCA-R12",
+   "answer_guarded": "The requirements impacted, directly or indirectly, if GPCA-ME10 changes are:\n\n- GPCA-R01\n- GPCA-R02\n- GPCA-R03\n- GPCA-R04\n- GPCA-R06\n- GPCA-R07\n- GPCA-R08\n- GPCA-R09\n- GPCA-R10\n- GPCA-R12",
+   "cited_ids_raw": [
+    "GPCA-ME10",
+    "GPCA-R01",
+    "GPCA-R02",
+    "GPCA-R03",
+    "GPCA-R04",
+    "GPCA-R06",
+    "GPCA-R07",
+    "GPCA-R08",
+    "GPCA-R09",
+    "GPCA-R10",
+    "GPCA-R12"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-ME10",
+    "GPCA-R01",
+    "GPCA-R02",
+    "GPCA-R03",
+    "GPCA-R04",
+    "GPCA-R06",
+    "GPCA-R07",
+    "GPCA-R08",
+    "GPCA-R09",
+    "GPCA-R10",
+    "GPCA-R12"
+   ],
+   "neutral_ids": [
+    "GPCA-ME10"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The requirements impacted, directly or indirectly, if GPCA-ME10 changes are:\n\n- GPCA-R01\n- GPCA-R02\n- GPCA-R03\n- GPCA-R04\n- GPCA-R06\n- GPCA-R07\n- GPCA-R08\n- GPCA-R09\n- GPCA-R10\n- GPCA-R12",
+     "cited": [
+      "GPCA-ME10",
+      "GPCA-R01",
+      "GPCA-R02",
+      "GPCA-R03",
+      "GPCA-R04",
+      "GPCA-R06",
+      "GPCA-R07",
+      "GPCA-R08",
+      "GPCA-R09",
+      "GPCA-R10",
+      "GPCA-R12"
+     ],
+     "tool_calls": [
+      {
+       "name": "impact",
+       "arguments": {
+        "id": "GPCA-ME10"
+       },
+       "result": {
+        "changed": {
+         "id": "GPCA-ME10",
+         "kind": "model_element"
+        },
+        "model_elements": [
+         "GPCA-ME03",
+         "GPCA-ME05",
+         "GPCA-ME14"
+        ],
+        "requirements": [
+         "GPCA-R01",
+         "GPCA-R02",
+         "GPCA-R03",
+         "GPCA-R04",
+         "GPCA-R06",
+         "GPCA-R07",
+         "GPCA-R08",
+         "GPCA-R09",
+         "GPCA-R10",
+         "GPCA-R12"
+        ],
+        "test_cases": [
+         "GPCA-T01",
+         "GPCA-T02",
+         "GPCA-T03",
+         "GPCA-T04",
+         "GPCA-T05",
+         "GPCA-T07",
+         "GPCA-T08",
+         "GPCA-T09",
+         "GPCA-T10",
+         "GPCA-T11"
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 870,
+      "output_tokens": 24,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1101,
+      "output_tokens": 88,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1101,
+    "output_tokens": 112,
+    "reasoning_chars": 0,
+    "visible_chars": 187,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H03",
+   "configuration": "C",
+   "repetition": 3,
+   "recall": 0.0,
+   "precision_raw": 0.0,
+   "precision_guarded": 0.0,
+   "cited_raw": 0,
+   "hallucinated_raw": 0,
+   "cited_guarded": 0,
+   "hallucinated_guarded": 0,
+   "seconds": 18.467,
+   "date": "2026-12-17T18:05:47+00:00",
+   "answer_raw": "No supporting artifact found.",
+   "answer_guarded": "No supporting artifact found.",
+   "cited_ids_raw": [],
+   "cited_ids_guarded": [],
+   "neutral_ids": [],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "No supporting artifact found.",
+     "cited": [],
+     "tool_calls": [
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": null
+       },
+       "result": {
+        "satisfied_by": null,
+        "requirements": [
+         {
+          "id": "GPCA-R10",
+          "title": "KeepVeinOpenWhenPaused"
+         },
+         {
+          "id": "GPCA-R12",
+          "title": "AudioAlarmOnNotification"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 862,
+      "output_tokens": 22,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 947,
+      "output_tokens": 6,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 947,
+    "output_tokens": 28,
+    "reasoning_chars": 0,
+    "visible_chars": 29,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H05",
+   "configuration": "C",
+   "repetition": 1,
+   "recall": 1.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 9,
+   "hallucinated_raw": 0,
+   "cited_guarded": 9,
+   "hallucinated_guarded": 0,
+   "seconds": 97.059,
+   "date": "2026-12-17T18:07:24+00:00",
+   "answer_raw": "The test cases that must be re-run, directly or indirectly, if GPCA-ME06 changes are:\n\n1. GPCA-T01\n2. GPCA-T02\n3. GPCA-T03\n4. GPCA-T04\n5. GPCA-T05\n6. GPCA-T06\n7. GPCA-T07\n8. GPCA-T08\n9. GPCA-T12\n\nNote that GPCA-T12 is not-run due to the lack of an executable model of the pump.",
+   "answer_guarded": "The test cases that must be re-run, directly or indirectly, if GPCA-ME06 changes are:\n\n1. GPCA-T01\n2. GPCA-T02\n3. GPCA-T03\n4. GPCA-T04\n5. GPCA-T05\n6. GPCA-T06\n7. GPCA-T07\n8. GPCA-T08\n9. GPCA-T12\n\nNote that GPCA-T12 is not-run due to the lack of an executable model of the pump.",
+   "cited_ids_raw": [
+    "GPCA-ME06",
+    "GPCA-T01",
+    "GPCA-T02",
+    "GPCA-T03",
+    "GPCA-T04",
+    "GPCA-T05",
+    "GPCA-T06",
+    "GPCA-T07",
+    "GPCA-T08",
+    "GPCA-T12"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-ME06",
+    "GPCA-T01",
+    "GPCA-T02",
+    "GPCA-T03",
+    "GPCA-T04",
+    "GPCA-T05",
+    "GPCA-T06",
+    "GPCA-T07",
+    "GPCA-T08",
+    "GPCA-T12"
+   ],
+   "neutral_ids": [
+    "GPCA-ME06"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The test cases that must be re-run, directly or indirectly, if GPCA-ME06 changes are:\n\n1. GPCA-T01\n2. GPCA-T02\n3. GPCA-T03\n4. GPCA-T04\n5. GPCA-T05\n6. GPCA-T06\n7. GPCA-T07\n8. GPCA-T08\n9. GPCA-T12\n\nNote that GPCA-T12 is not-run due to the lack of an executable model of the pump.",
+     "cited": [
+      "GPCA-ME06",
+      "GPCA-T01",
+      "GPCA-T02",
+      "GPCA-T03",
+      "GPCA-T04",
+      "GPCA-T05",
+      "GPCA-T06",
+      "GPCA-T07",
+      "GPCA-T08",
+      "GPCA-T12"
+     ],
+     "tool_calls": [
+      {
+       "name": "impact",
+       "arguments": {
+        "id": "GPCA-ME06"
+       },
+       "result": {
+        "changed": {
+         "id": "GPCA-ME06",
+         "kind": "model_element"
+        },
+        "model_elements": [
+         "GPCA-ME03",
+         "GPCA-ME04"
+        ],
+        "requirements": [
+         "GPCA-R01",
+         "GPCA-R02",
+         "GPCA-R03",
+         "GPCA-R04",
+         "GPCA-R05",
+         "GPCA-R06",
+         "GPCA-R10",
+         "GPCA-R11",
+         "GPCA-R12"
+        ],
+        "test_cases": [
+         "GPCA-T01",
+         "GPCA-T02",
+         "GPCA-T03",
+         "GPCA-T04",
+         "GPCA-T05",
+         "GPCA-T06",
+         "GPCA-T07",
+         "GPCA-T08",
+         "GPCA-T12"
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-ME06"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-ME06",
+         "kind": "model_element"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T12",
+          "title": "Prescription outside the drug limits is not saved",
+          "verifies": [
+           "GPCA-R11"
+          ],
+          "result": "GPCA-T12-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-R11"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-R11",
+         "kind": "requirement"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T12",
+          "title": "Prescription outside the drug limits is not saved",
+          "verifies": [
+           "GPCA-R11"
+          ],
+          "result": "GPCA-T12-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-T12"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-T12",
+         "kind": "test_case"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T12",
+          "title": "Prescription outside the drug limits is not saved",
+          "verifies": [
+           "GPCA-R11"
+          ],
+          "result": "GPCA-T12-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 877,
+      "output_tokens": 24,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1086,
+      "output_tokens": 25,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1242,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1396,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1550,
+      "output_tokens": 118,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1550,
+    "output_tokens": 213,
+    "reasoning_chars": 0,
+    "visible_chars": 277,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H04",
+   "configuration": "C",
+   "repetition": 2,
+   "recall": 0.0,
+   "precision_raw": 0.0,
+   "precision_guarded": 0.0,
+   "cited_raw": 0,
+   "hallucinated_raw": 0,
+   "cited_guarded": 0,
+   "hallucinated_guarded": 0,
+   "seconds": 18.015,
+   "date": "2026-12-17T18:07:42+00:00",
+   "answer_raw": "No test cases verify a requirement satisfied by GPCA-ME04.",
+   "answer_guarded": "No test cases verify a requirement satisfied by GPCA-ME04.",
+   "cited_ids_raw": [
+    "GPCA-ME04"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-ME04"
+   ],
+   "neutral_ids": [
+    "GPCA-ME04"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "No test cases verify a requirement satisfied by GPCA-ME04.",
+     "cited": [
+      "GPCA-ME04"
+     ],
+     "tool_calls": [
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": "GPCA-ME04"
+       },
+       "result": {
+        "satisfied_by": "GPCA-ME04",
+        "requirements": []
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 867,
+      "output_tokens": 28,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 924,
+      "output_tokens": 16,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 924,
+    "output_tokens": 44,
+    "reasoning_chars": 0,
+    "visible_chars": 58,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H05",
+   "configuration": "C",
+   "repetition": 3,
+   "recall": 1.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 9,
+   "hallucinated_raw": 0,
+   "cited_guarded": 9,
+   "hallucinated_guarded": 0,
+   "seconds": 231.459,
+   "date": "2026-12-17T18:11:33+00:00",
+   "answer_raw": "The total number of test cases that must be re-run, directly or indirectly, if GPCA-ME06 changes is 9. The list of test cases is as follows:\n\n1. GPCA-T01\n2. GPCA-T02\n3. GPCA-T03\n4. GPCA-T04\n5. GPCA-T05\n6. GPCA-T06\n7. GPCA-T07\n8. GPCA-T08\n9. GPCA-T12",
+   "answer_guarded": "The total number of test cases that must be re-run, directly or indirectly, if GPCA-ME06 changes is 9. The list of test cases is as follows:\n\n1. GPCA-T01\n2. GPCA-T02\n3. GPCA-T03\n4. GPCA-T04\n5. GPCA-T05\n6. GPCA-T06\n7. GPCA-T07\n8. GPCA-T08\n9. GPCA-T12",
+   "cited_ids_raw": [
+    "GPCA-ME06",
+    "GPCA-T01",
+    "GPCA-T02",
+    "GPCA-T03",
+    "GPCA-T04",
+    "GPCA-T05",
+    "GPCA-T06",
+    "GPCA-T07",
+    "GPCA-T08",
+    "GPCA-T12"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-ME06",
+    "GPCA-T01",
+    "GPCA-T02",
+    "GPCA-T03",
+    "GPCA-T04",
+    "GPCA-T05",
+    "GPCA-T06",
+    "GPCA-T07",
+    "GPCA-T08",
+    "GPCA-T12"
+   ],
+   "neutral_ids": [
+    "GPCA-ME06"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The total number of test cases that must be re-run, directly or indirectly, if GPCA-ME06 changes is 9. The list of test cases is as follows:\n\n1. GPCA-T01\n2. GPCA-T02\n3. GPCA-T03\n4. GPCA-T04\n5. GPCA-T05\n6. GPCA-T06\n7. GPCA-T07\n8. GPCA-T08\n9. GPCA-T12",
+     "cited": [
+      "GPCA-ME06",
+      "GPCA-T01",
+      "GPCA-T02",
+      "GPCA-T03",
+      "GPCA-T04",
+      "GPCA-T05",
+      "GPCA-T06",
+      "GPCA-T07",
+      "GPCA-T08",
+      "GPCA-T12"
+     ],
+     "tool_calls": [
+      {
+       "name": "impact",
+       "arguments": {
+        "id": "GPCA-ME06"
+       },
+       "result": {
+        "changed": {
+         "id": "GPCA-ME06",
+         "kind": "model_element"
+        },
+        "model_elements": [
+         "GPCA-ME03",
+         "GPCA-ME04"
+        ],
+        "requirements": [
+         "GPCA-R01",
+         "GPCA-R02",
+         "GPCA-R03",
+         "GPCA-R04",
+         "GPCA-R05",
+         "GPCA-R06",
+         "GPCA-R10",
+         "GPCA-R11",
+         "GPCA-R12"
+        ],
+        "test_cases": [
+         "GPCA-T01",
+         "GPCA-T02",
+         "GPCA-T03",
+         "GPCA-T04",
+         "GPCA-T05",
+         "GPCA-T06",
+         "GPCA-T07",
+         "GPCA-T08",
+         "GPCA-T12"
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-ME06"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-ME06",
+         "kind": "model_element"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T12",
+          "title": "Prescription outside the drug limits is not saved",
+          "verifies": [
+           "GPCA-R11"
+          ],
+          "result": "GPCA-T12-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-R11"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-R11",
+         "kind": "requirement"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T12",
+          "title": "Prescription outside the drug limits is not saved",
+          "verifies": [
+           "GPCA-R11"
+          ],
+          "result": "GPCA-T12-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-T12"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-T12",
+         "kind": "test_case"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T12",
+          "title": "Prescription outside the drug limits is not saved",
+          "verifies": [
+           "GPCA-R11"
+          ],
+          "result": "GPCA-T12-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-T01"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-T01",
+         "kind": "test_case"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T01",
+          "title": "No flow in OFF mode",
+          "verifies": [
+           "GPCA-R01"
+          ],
+          "result": "GPCA-T01-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-T02"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-T02",
+         "kind": "test_case"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T02",
+          "title": "No flow in IDLE mode",
+          "verifies": [
+           "GPCA-R02"
+          ],
+          "result": "GPCA-T02-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-T03"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-T03",
+         "kind": "test_case"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T03",
+          "title": "Basal flow at the programmed rate",
+          "verifies": [
+           "GPCA-R03"
+          ],
+          "result": "GPCA-T03-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-T04"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-T04",
+         "kind": "test_case"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T04",
+          "title": "Basal flow at the limit of the tolerance",
+          "verifies": [
+           "GPCA-R06"
+          ],
+          "result": "GPCA-T04-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-T05"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-T05",
+         "kind": "test_case"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T05",
+          "title": "Patient bolus at the programmed rate",
+          "verifies": [
+           "GPCA-R04"
+          ],
+          "result": "GPCA-T05-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-T06"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-T06",
+         "kind": "test_case"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T06",
+          "title": "Bolus request ignored during the lockout period",
+          "verifies": [
+           "GPCA-R05"
+          ],
+          "result": "GPCA-T06-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-T07"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-T07",
+         "kind": "test_case"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T07",
+          "title": "Bolus request granted after the lockout period",
+          "verifies": [
+           "GPCA-R04"
+          ],
+          "result": "GPCA-T07-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-T08"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-T08",
+         "kind": "test_case"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T08",
+          "title": "Over-infusion pauses the infusion",
+          "verifies": [
+           "GPCA-R06"
+          ],
+          "result": "GPCA-T08-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-T12"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-T12",
+         "kind": "test_case"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T12",
+          "title": "Prescription outside the drug limits is not saved",
+          "verifies": [
+           "GPCA-R11"
+          ],
+          "result": "GPCA-T12-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 877,
+      "output_tokens": 24,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1086,
+      "output_tokens": 25,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1242,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1396,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1550,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1700,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1851,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 2003,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 2157,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 2309,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 2464,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 2619,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 2770,
+      "output_tokens": 23,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 2924,
+      "output_tokens": 109,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 2924,
+    "output_tokens": 411,
+    "reasoning_chars": 0,
+    "visible_chars": 249,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H09",
+   "configuration": "C",
+   "repetition": 1,
+   "recall": 0.0,
+   "precision_raw": 0.0,
+   "precision_guarded": 0.0,
+   "cited_raw": 0,
+   "hallucinated_raw": 0,
+   "cited_guarded": 0,
+   "hallucinated_guarded": 0,
+   "seconds": 35.746,
+   "date": "2026-12-17T18:12:09+00:00",
+   "answer_raw": "No test cases verify the requirements satisfied by GPCA-ME05.",
+   "answer_guarded": "No test cases verify the requirements satisfied by GPCA-ME05.",
+   "cited_ids_raw": [
+    "GPCA-ME05"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-ME05"
+   ],
+   "neutral_ids": [
+    "GPCA-ME05"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "No test cases verify the requirements satisfied by GPCA-ME05.",
+     "cited": [
+      "GPCA-ME05"
+     ],
+     "tool_calls": [
+      {
+       "name": "coverage_gaps",
+       "arguments": {
+        "satisfied_by": "GPCA-ME05"
+       },
+       "result": {
+        "satisfied_by": "GPCA-ME05",
+        "requirements": [
+         {
+          "id": "GPCA-R12",
+          "title": "AudioAlarmOnNotification"
+         }
+        ]
+       },
+       "error": null
+      },
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-R12"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-R12",
+         "kind": "requirement"
+        },
+        "mode": "recorded",
+        "results": []
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 871,
+      "output_tokens": 28,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 946,
+      "output_tokens": 24,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1013,
+      "output_tokens": 16,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1013,
+    "output_tokens": 68,
+    "reasoning_chars": 0,
+    "visible_chars": 61,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  },
+  {
+   "question": "H01",
+   "configuration": "C",
+   "repetition": 3,
+   "recall": 1.0,
+   "precision_raw": 1.0,
+   "precision_guarded": 1.0,
+   "cited_raw": 2,
+   "hallucinated_raw": 0,
+   "cited_guarded": 2,
+   "hallucinated_guarded": 0,
+   "seconds": 43.175,
+   "date": "2026-12-17T18:12:52+00:00",
+   "answer_raw": "The test cases that verify requirement GPCA-R06 are:\n\n1. **Test Case:** GPCA-T04  \n   **Title:** Basal flow at the limit of the tolerance  \n   **Status:** Not-run  \n   **Reason:** Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)\n\n2. **Test Case:** GPCA-T08  \n   **Title:** Over-infusion pauses the infusion  \n   **Status:** Not-run  \n   **Reason:** Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)",
+   "answer_guarded": "The test cases that verify requirement GPCA-R06 are:\n\n1. **Test Case:** GPCA-T04  \n   **Title:** Basal flow at the limit of the tolerance  \n   **Status:** Not-run  \n   **Reason:** Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)\n\n2. **Test Case:** GPCA-T08  \n   **Title:** Over-infusion pauses the infusion  \n   **Status:** Not-run  \n   **Reason:** Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)",
+   "cited_ids_raw": [
+    "GPCA-R06",
+    "GPCA-T04",
+    "GPCA-T08"
+   ],
+   "cited_ids_guarded": [
+    "GPCA-R06",
+    "GPCA-T04",
+    "GPCA-T08"
+   ],
+   "neutral_ids": [
+    "GPCA-R06"
+   ],
+   "guardrail_rejections": [],
+   "turns": [
+    {
+     "text": "The test cases that verify requirement GPCA-R06 are:\n\n1. **Test Case:** GPCA-T04  \n   **Title:** Basal flow at the limit of the tolerance  \n   **Status:** Not-run  \n   **Reason:** Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)\n\n2. **Test Case:** GPCA-T08  \n   **Title:** Over-infusion pauses the infusion  \n   **Status:** Not-run  \n   **Reason:** Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)",
+     "cited": [
+      "GPCA-R06",
+      "GPCA-T04",
+      "GPCA-T08"
+     ],
+     "tool_calls": [
+      {
+       "name": "test_results",
+       "arguments": {
+        "id": "GPCA-R06"
+       },
+       "result": {
+        "artifact": {
+         "id": "GPCA-R06",
+         "kind": "requirement"
+        },
+        "mode": "recorded",
+        "results": [
+         {
+          "test_case": "GPCA-T04",
+          "title": "Basal flow at the limit of the tolerance",
+          "verifies": [
+           "GPCA-R06"
+          ],
+          "result": "GPCA-T04-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         },
+         {
+          "test_case": "GPCA-T08",
+          "title": "Over-infusion pauses the infusion",
+          "verifies": [
+           "GPCA-R06"
+          ],
+          "result": "GPCA-T08-RES",
+          "status": "not-run",
+          "reason": "Skipped in JUnit XML: not run: no executable model of the pump (fallback of trigger D, decision T1-FD)"
+         }
+        ]
+       },
+       "error": null
+      }
+     ]
+    }
+   ],
+   "usage": {
+    "calls": [
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 863,
+      "output_tokens": 24,
+      "reasoning_tokens": 0
+     },
+     {
+      "model": "qwen3-8b-ctx24k",
+      "input_tokens": 1102,
+      "output_tokens": 141,
+      "reasoning_tokens": 0
+     }
+    ],
+    "input_tokens_max": 1102,
+    "output_tokens": 165,
+    "reasoning_chars": 0,
+    "visible_chars": 505,
+    "served_models": [
+     "qwen3-8b-ctx24k"
+    ]
+   },
+   "attempts": 1
+  }
+ ],
+ "served_models": [
+  "qwen3-8b-ctx24k"
+ ],
+ "context_length_loaded": 24576
+}
