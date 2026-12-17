@@ -205,6 +205,7 @@ nav:
           - Contributions: process/contributions.md
           - Rehearsal on a clean machine: process/rehearsal-clean-machine.md
           - Improvements after the defense: process/v2-after-defense.md
+          - "Spike: forcing a tool call": process/v2-tool-choice-spike.md
       - Defense:
           - Defense plan: defense/slide-plan.md
           - Talk script: defense/talk-script.md
