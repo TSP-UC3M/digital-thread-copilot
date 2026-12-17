@@ -6,7 +6,8 @@
 Run it from the repository root. Inputs: ontology/digital-thread.ttl, the SPARQL files of
 ontology/competency-questions/ and shapes/digital-thread-shapes.ttl. The page is never edited by hand;
 a unit test checks that it is up to date. A question whose second line is `# status: v2` was added for
-version 2: its heading is marked `{ .v2 }` (decision V2-TEAL).
+version 2: its heading is marked `{ .v2 }` (decision V2-TEAL). A term of the ontology with
+`owl:versionInfo "v2"` was added for version 2: its rows (term, shape rules) sit in `<span class="v2">`.
 """
 
 import pathlib
@@ -19,6 +20,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 ONTOLOGY = ROOT / "ontology" / "digital-thread.ttl"
 QUESTIONS = ROOT / "ontology" / "competency-questions"
 V2_MARK = "# status: v2"
+V2_TERM = rdflib.Literal("v2")
 SHAPES = ROOT / "shapes" / "digital-thread-shapes.ttl"
 SH = rdflib.Namespace("http://www.w3.org/ns/shacl#")
 OUTPUT = ROOT / "docs" / "04-ontology.md"
@@ -81,8 +83,20 @@ def questions() -> list[tuple[str, str, bool]]:
     return result
 
 
+def v2_terms(graph: rdflib.Graph) -> set[str]:
+    """Return the prefixed names, between backticks, of the terms added for version 2."""
+    return {name(graph, term) for term in graph.subjects(OWL.versionInfo, V2_TERM)}
+
+
+def row(cells: list[str], v2: bool = False) -> str:
+    """Return a table row; the non-empty cells of a row added for version 2 sit in a span of class v2."""
+    if v2:
+        cells = [f'<span class="v2">{cell}</span>' if cell else cell for cell in cells]
+    return "| " + " | ".join(cells) + " |"
+
+
 def shape_rules() -> list[tuple[str, str, str]]:
-    """Return (target, path, message) for each property constraint of the SHACL shapes."""
+    """Return (target, path, message) for each constraint of the SHACL shapes; path is empty for a node rule."""
     graph = rdflib.Graph()
     graph.parse(SHAPES, format="turtle")
     rows = []
@@ -93,6 +107,8 @@ def shape_rules() -> list[tuple[str, str, str]]:
             (name(graph, graph.value(prop, SH.path)), text(graph, prop, SH.message))
             for prop in graph.objects(shape, SH.property)
         ]
+        if graph.value(shape, SH.message) is not None:
+            constraints.append(("", text(graph, shape, SH.message)))
         rows += [(label, path, message) for path, message in sorted(constraints)]
     return rows
 
@@ -100,6 +116,7 @@ def shape_rules() -> list[tuple[str, str, str]]:
 def render() -> str:
     """Return the Markdown text of the page."""
     graph = load()
+    v2 = v2_terms(graph)
     ontology = next(graph.subjects(RDF.type, OWL.Ontology))
     out = [
         "# Ontology",
@@ -120,17 +137,14 @@ def render() -> str:
     ]
     for term in local_terms(graph, OWL.Class):
         parents = ", ".join(name(graph, parent) for parent in sorted(graph.objects(term, RDFS.subClassOf)))
-        out.append(
-            f"| {name(graph, term)} | {text(graph, term, RDFS.label)} | {parents} "
-            f"| {text(graph, term, DTC.sysmlMetaclass)} | {text(graph, term, RDFS.comment)} |"
-        )
+        cells = [name(graph, term), text(graph, term, RDFS.label), parents, text(graph, term, DTC.sysmlMetaclass)]
+        out.append(row([*cells, text(graph, term, RDFS.comment)], name(graph, term) in v2))
     out += ["", "## Object properties", "", "| Term | Label | Domain | Range | Comment |"]
     out.append("| --- | --- | --- | --- | --- |")
     for term in local_terms(graph, OWL.ObjectProperty):
-        out.append(
-            f"| {name(graph, term)} | {text(graph, term, RDFS.label)} | {name(graph, graph.value(term, RDFS.domain))} "
-            f"| {name(graph, graph.value(term, RDFS.range))} | {text(graph, term, RDFS.comment)} |"
-        )
+        cells = [name(graph, term), text(graph, term, RDFS.label), name(graph, graph.value(term, RDFS.domain))]
+        cells += [name(graph, graph.value(term, RDFS.range)), text(graph, term, RDFS.comment)]
+        out.append(row(cells, name(graph, term) in v2))
     out += ["", "## Verification methods", "", "| Individual | Label | Comment |", "| --- | --- | --- |"]
     for term in local_terms(graph, OWL.NamedIndividual):
         out.append(f"| {name(graph, term)} | {text(graph, term, RDFS.label)} | {text(graph, term, RDFS.comment)} |")
@@ -149,7 +163,10 @@ def render() -> str:
         "| Target | Path | Rule |",
         "| --- | --- | --- |",
     ]
-    out += [f"| {target} | {path} | {message} |" for target, path, message in shape_rules()]
+    out += [
+        row([target, path, message], any(term in f"{target} {path}" for term in v2))
+        for target, path, message in shape_rules()
+    ]
     out += ["", "## Competency questions", "", "Each query returns at least one row on the example graph."]
     out += [
         "",

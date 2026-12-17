@@ -14,7 +14,7 @@
 <https://tsp-uc3m.github.io/digital-thread-copilot/ontology> a owl:Ontology ;
     dcterms:title "Digital thread ontology"@en ;
     dcterms:description "Requirements, model elements, test cases and test results of a system, with the satisfies, verifies and depends-on links between them."@en ;
-    owl:versionInfo "0.2.0" .
+    owl:versionInfo "0.3.0" .
 
 # Annotation property: name of the SysML v2 metaclass a term is derived from (a name, not an IRI:
 # no stable IRI of the SysML v2 metamodel was verified).
@@ -62,6 +62,16 @@ dtc:TestResult a owl:Class ;
     rdfs:subClassOf dtc:Artifact , oslc_qm:TestResult ;
     rdfs:label "Test result"@en ;
     rdfs:comment "The outcome of one execution of a test case."@en .
+
+# Requirement usages (added for version 2, plan step X16; owl:versionInfo "v2" marks the terms of version 2 on the
+# ontology page). A usage has no short name in the model: no identifier, so it is not an artifact for the tools.
+
+dtc:RequirementUsage a owl:Class ;
+    owl:disjointWith dtc:Artifact ;
+    rdfs:label "Requirement usage"@en ;
+    rdfs:comment "A use of a requirement in the model of the system (requirement r01 : NoDeliveryWhenOff), named but without identifier: not an artifact. The satisfy relationships of the model stay on the requirement."@en ;
+    dtc:sysmlMetaclass "RequirementUsage" ;
+    owl:versionInfo "v2" .
 
 [] a owl:AllDisjointClasses ;
     owl:members ( dtc:Requirement dtc:ModelElement dtc:TestCase dtc:TestResult ) .
@@ -129,6 +139,22 @@ dtc:hasVerificationMethod a owl:ObjectProperty , owl:FunctionalProperty ;
     rdfs:range dtc:VerificationMethod ;
     rdfs:label "has verification method"@en ;
     rdfs:comment "The requirement (subject) is to be verified by the method (object); one method per requirement, as in the verification matrix."@en .
+
+dtc:hasPort a owl:ObjectProperty ;
+    rdfs:domain dtc:PartDefinition ;
+    rdfs:range dtc:PortDefinition ;
+    rdfs:label "has port"@en ;
+    rdfs:comment "The part definition (subject) has a port typed by the port definition (object). No OSLC counterpart."@en ;
+    dtc:sysmlMetaclass "PortUsage" ;
+    owl:versionInfo "v2" .
+
+dtc:usageOf a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain dtc:RequirementUsage ;
+    rdfs:range dtc:Requirement ;
+    rdfs:label "usage of"@en ;
+    rdfs:comment "The requirement usage (subject) is typed by the requirement (object)."@en ;
+    dtc:sysmlMetaclass "FeatureTyping" ;
+    owl:versionInfo "v2" .
 
 # Terms reused as they are, without a local copy:
 #   dcterms:identifier   identifier of the artifact, unique in the graph

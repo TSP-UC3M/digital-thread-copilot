@@ -1,9 +1,12 @@
 """Adapter of the SysML v2 model (ADR-0004) to RDF, for the ingestion pipeline (plan step G2).
 
-Parsed with sysmlpy, the parser chosen in D3. Rule of fallback G (T1-FG): part definitions and satisfy
-relationships only, plus the dependencies of the model (decision G2-FIRST); ports and requirement usages
-are not ingested. The requirement nodes come from the requirements YAML (G1): the model only links to them
-by short name. Every element is named by its short name (`<'GPCA-ME02'>`), as in the reference links.
+Parsed with sysmlpy, the parser chosen in D3. Part definitions, satisfy relationships and the dependencies
+of the model (decision G2-FIRST); since version 2 (plan step X16), also the port definitions, the ports of
+each part definition and the requirement usages. The requirement nodes come from the requirements YAML
+(G1): the model only links to them by short name. Every definition is named by its short name
+(`<'GPCA-ME02'>`), as in the reference links. A requirement usage (`requirement r01 : NoDeliveryWhenOff;`)
+has no short name: it gets no identifier, is not an artifact for the tools, and points to its requirement
+with `dtc:usageOf`; the satisfy relationships stay on the requirement, as before.
 """
 
 import re
@@ -43,16 +46,34 @@ def map_model(model) -> rdflib.Graph:
         for r in requirements
         if not r._is_definition and r.name and r._typed_by_name in requirement_ids
     }
-    part_ids = {name: short_name(part) for name, part in part_defs.items()}
+    port_defs = {c.name: c for c in children if type(c).__name__ == "Port" and c._is_definition}
+    part_ids = {name: short_name(part, "part") for name, part in part_defs.items()}
+    port_ids = {name: short_name(port, "port") for name, port in port_defs.items()}
 
     graph = rdflib.Graph()
+    for definitions, ids, rdf_class in (
+        (part_defs, part_ids, DTC.PartDefinition),
+        (port_defs, port_ids, DTC.PortDefinition),
+    ):
+        for name, definition in definitions.items():
+            node = GPCA[ids[name]]
+            graph.add((node, RDF.type, rdf_class))
+            graph.add((node, DCTERMS.identifier, rdflib.Literal(ids[name])))
+            graph.add((node, DCTERMS.title, rdflib.Literal(name)))
+            if definition.doc:
+                graph.add((node, DCTERMS.description, rdflib.Literal(definition.doc)))
+
     for name, part in part_defs.items():
-        node = GPCA[part_ids[name]]
-        graph.add((node, RDF.type, DTC.PartDefinition))
-        graph.add((node, DCTERMS.identifier, rdflib.Literal(part_ids[name])))
-        graph.add((node, DCTERMS.title, rdflib.Literal(name)))
-        if part.doc:
-            graph.add((node, DCTERMS.description, rdflib.Literal(part.doc)))
+        for port in (child for child in part.children if type(child).__name__ == "Port"):
+            definition = lookup(port_defs, port._typed_by_name, "port definition")
+            graph.add((GPCA[part_ids[name]], DTC.hasPort, GPCA[port_ids[definition.name]]))
+
+    for usage in (r for r in requirements if not r._is_definition and r.name and not r.requirement):
+        requirement = lookup(requirement_ids, usage._typed_by_name, "requirement definition")
+        node = GPCA[f"{requirement}/{usage.name}"]
+        graph.add((node, RDF.type, DTC.RequirementUsage))
+        graph.add((node, DCTERMS.title, rdflib.Literal(usage.name)))
+        graph.add((node, DTC.usageOf, GPCA[requirement]))
 
     for satisfy in (r for r in requirements if r.requirement):
         requirement = lookup(usage_ids, satisfy.requirement, "requirement usage")
@@ -70,12 +91,12 @@ def map_model(model) -> rdflib.Graph:
     return graph
 
 
-def short_name(part) -> str:
-    """Short name of a definition; sysmlpy 0.106.1 keeps it in the grammar tree only."""
-    declared = part.grammar.definition.declaration.identification.declaredShortName
+def short_name(definition, kind: str) -> str:
+    """Short name of a part or port definition; sysmlpy 0.106.1 keeps it in the grammar tree only."""
+    declared = definition.grammar.definition.declaration.identification.declaredShortName
     match = SHORT_NAME.match(declared or "")
     if not match:
-        raise ValueError(f"part definition {part.name} has no short name")
+        raise ValueError(f"{kind} definition {definition.name} has no short name")
     return match.group(1)
 
 

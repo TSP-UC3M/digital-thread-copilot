@@ -218,7 +218,7 @@ Extensions outside the committed scope, built only if time allows: re-ingestion 
 
 ## Known limits
 
-- Only the subset of SysML v2 used by the case study is parsed. The ingestion keeps part definitions, satisfy relationships and dependencies (fallback G, T1-FG): ports and requirement usages are not in the graph, and the parser sysmlpy 0.106.1 gives the short names of parts through its grammar tree only.
+- Only the subset of SysML v2 used by the case study is parsed. The ingestion keeps part definitions, satisfy relationships and dependencies (fallback G, T1-FG), <span class="v2">and since version 2 the port definitions, the ports of each part definition and the requirement usages (plan step X16); the tools still list the part definitions only as model elements</span>, and the parser sysmlpy 0.106.1 gives the short names of parts through its grammar tree only.
 - The graph lives in memory: nothing is claimed about large models.
 - No executable model of the pump (fallback of trigger D, decision D4-RES): the results of the case study test cases are recorded in JUnit XML as skipped, ingested as not-run with their reason (decision G3-SKIP), and returned as recorded by the test execution tool.
 - The agent's own instructions come with the SDK and cannot be fully replaced; their effect is part of what the evaluation measures.

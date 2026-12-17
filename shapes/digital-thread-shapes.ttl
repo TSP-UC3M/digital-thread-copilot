@@ -56,6 +56,23 @@ dtcsh:TestResultShape a sh:NodeShape ;
     sh:property [ sh:path dcterms:description ; sh:maxCount 1 ;
                   sh:message "A test result has at most one description (the reason of a test skipped in JUnit XML)." ] .
 
+# Version 2 (plan step X16): ports of a part definition and requirement usages of the model.
+dtcsh:HasPortShape a sh:NodeShape ;
+    sh:targetSubjectsOf dtc:hasPort ;
+    sh:class dtc:PartDefinition ;
+    sh:message "Only a part definition has ports." ;
+    sh:property [ sh:path dtc:hasPort ; sh:class dtc:PortDefinition ;
+                  sh:message "has-port points to a port definition that exists in the graph." ] .
+
+dtcsh:RequirementUsageShape a sh:NodeShape ;
+    sh:targetClass dtc:RequirementUsage ;
+    sh:property [ sh:path dcterms:title ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "A requirement usage has exactly one name." ] ;
+    sh:property [ sh:path dcterms:identifier ; sh:maxCount 0 ;
+                  sh:message "A requirement usage has no identifier: it is not an artifact." ] ;
+    sh:property [ sh:path dtc:usageOf ; sh:minCount 1 ; sh:maxCount 1 ; sh:class dtc:Requirement ;
+                  sh:message "A requirement usage is the usage of exactly one requirement of the graph." ] .
+
 dtcsh:DependsOnShape a sh:NodeShape ;
     sh:targetSubjectsOf dtc:dependsOn ;
     sh:property [ sh:path dtc:dependsOn ; sh:class dtc:Artifact ;
