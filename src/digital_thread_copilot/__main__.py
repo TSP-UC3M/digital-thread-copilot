@@ -77,6 +77,8 @@ class CaseStudyCopy:
         self._conflicts: dict[Path, str] = {}
         self._lock = threading.RLock()
         self._model = model
+        self._source_graph: tuple[str, object] | None = None
+        """Hash of the files of `source` and their graph, ingested when `/review` first compares (plan step X18)."""
         self._confirmed = False
         self.commands = Commands(lambda command: self._confirmed)
         self._load()
@@ -85,6 +87,7 @@ class CaseStudyCopy:
         from digital_thread_copilot.copilot.agent import Agent
         from digital_thread_copilot.copilot.guardrail import Guardrail
         from digital_thread_copilot.copilot.proposals import generation_profile
+        from digital_thread_copilot.copilot.review import review_profile
         from digital_thread_copilot.ingest.pipeline import content_hash
 
         # hashed before the ingestion: a file changed while it runs is ingested again at the next check
@@ -95,6 +98,7 @@ class CaseStudyCopy:
         self.repository = repository
         self._guardrail = Guardrail(Agent(repository, self._model).answer)
         self._generation = Guardrail(Agent(repository, self._model, profile=profile).answer)
+        self._review = Guardrail(Agent(repository, self._model, profile=review_profile()).answer)
         self._ingested = ingested  # set last: after a failed ingestion the next check tries again
 
     @property
@@ -151,6 +155,29 @@ class CaseStudyCopy:
         """Answer with the profile `generation` of the agent on the copy (plan step H5), behind the same guardrail."""
         await asyncio.to_thread(self.refresh)
         return await self._generation.answer(question)
+
+    async def ask_review(self, changed):
+        """Review the change of the artifacts `changed` with the profile `review` on the copy (plan steps X4, X18)."""
+        from digital_thread_copilot.copilot.review import review_request
+
+        question = review_request(changed)
+        await asyncio.to_thread(self.refresh)
+        return await self._review.answer(question)
+
+    def review_changes(self):
+        """What the copy changed, added or removed against the case study it follows (plan steps X4, X6 and X18).
+
+        The graph of `source` is ingested again only when one of its files changed since the last comparison.
+        """
+        from digital_thread_copilot.copilot.review import working_copy_changes
+        from digital_thread_copilot.ingest.pipeline import content_hash
+
+        with self._lock:
+            self.refresh()
+            current = content_hash(self.source / name for name in case_study_files(self.source))
+            if self._source_graph is None or self._source_graph[0] != current:
+                self._source_graph = (current, case_study_repository(gpca=self.source))
+            return working_copy_changes(self._source_graph[1], self.repository)
 
     def draft(self, requirement: str):
         """Draft a test case for `requirement` on the current graph; nothing is written (plan step H4)."""
