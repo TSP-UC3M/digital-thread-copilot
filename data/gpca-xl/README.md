@@ -1,0 +1,57 @@
+# Grown GPCA case study (`data/gpca-xl`)
+
+Version 2, scenario B (I4-SCALE). This folder holds a larger copy of the GPCA case study, grown until the whole
+digital thread no longer fits in the context of the model of configuration R2 (24,576 tokens), so that the
+evaluation can be run again on a thread that R2 cannot hold.
+
+`data/gpca/` is the case study of `v1.0.0` and is never changed for this work: tests, replay recordings, the
+demo, the web chat and the frozen v1 evaluation read it, some by hash.
+
+## Sources and provenance
+
+The sources, their licences and the rules of use are those of
+[`data/gpca/PROVENANCE.md`](../gpca/PROVENANCE.md); they are not repeated here. In short: every source is
+linked, never copied; each requirement is written in our own words (EARS pattern) with the `REQ n` number,
+section and page of S1 in its `source` field, and `checked_by` gives the member who checked it against S1.
+
+## Content
+
+Same layout and file formats as `data/gpca/` (ADR-0004, ADR-0005, ADR-0006), read by the same code:
+
+| File | Content |
+| --- | --- |
+| `requirements.yaml`, `requirements.schema.json` | Requirements `GPCA-R01` and on |
+| `model/gpca.sysml` | SysML v2 logical model: model elements `GPCA-ME01` and on, satisfy and dependency links |
+| `tests/test-cases.yaml`, `tests/test-cases.schema.json` | Test cases `GPCA-T01` and on (2 or 3 digits) |
+| `tests/results/results-computed.xml` | Results computed on the reference model, never written by hand |
+| `reference_model/` | Executable reference model and runner (decision T7-A) |
+| `gold-links.csv` | Reference links, checked against the model and the test cases |
+
+The results file of the measured v1 runs (`data/gpca/tests/results/results-2026-11-29.xml`) is not copied: on
+this folder the computed results are used for C and R2 alike.
+
+## Rules of growth
+
+1. The folder only grows: the 12 requirements, 18 model elements and 12 test cases of `v1.0.0` keep their
+   identifiers, texts and links. New identifiers continue the v1 ones (`GPCA-R13`, `GPCA-ME19`, `GPCA-T13`).
+2. Requirements are added in batches, in the order of S1, one pull request per batch.
+3. Every new test case runs on the reference model, which is extended with each batch; a test case whose
+   behaviour the model cannot express gets the result `not-run`, with the reason in the report of its batch.
+4. About one requirement in six of each batch has no test case, so that coverage questions keep a non-trivial
+   answer; these are listed in `untested_on_purpose`.
+5. Growth stops at the first batch after which the measured R2 prompt is at least 1.5 times the context, or
+   when S1 has no more requirement that can be encoded.
+
+## Checks
+
+```
+python scripts/gpca_run_tests.py --folder data/gpca-xl --check
+python scripts/check_gold_links.py --folder data/gpca-xl
+python -m pytest tests/unit/test_gpca_xl_data.py
+```
+
+## Growth log
+
+| Batch | Requirements | Model elements | Test cases | Untested on purpose | Gold links | R2 prompt size | Pull request |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 (copy of `v1.0.0`) | 12 | 18 | 12 | 2 | 53 | not measured on this folder (`data/gpca`: 7,540 tokens, `docs/05-evaluation.md`) | plan step B2 |

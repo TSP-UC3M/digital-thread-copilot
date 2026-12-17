@@ -1,0 +1,33 @@
+# Parameters of the executable reference model of the GPCA pump (decision T7-A, ADR-0006).
+# A value comes from the GPCA system requirements document (source S1, data/gpca/PROVENANCE.md) only when S1
+# gives one; S1 leaves the other constants open ("Values : -"), so they are assumptions of the team, chosen to
+# make the test scenarios decidable, never presented as values of S1. Every text is in our wording.
+# Rates in ml/hr, volumes in ml, durations in minutes, tolerances in percent of the rate of the current mode.
+schema_version: 1
+constants:
+  max_flow_tolerance_percent:
+    value: "20"
+    source: "S1, appendix A.4, constant ToleranceMax (REQ 16, REQ 17, REQ 19)"
+  keep_vein_open_rate:
+    value: "0.1"
+    source: "S1, appendix A.3, FlowRate kvo of the drug database (default value)"
+  empty_reservoir_volume:
+    value: "1"
+    source: "assumption, not in S1 (constant EmptyReservoir left open)"
+  single_air_bubble_volume:
+    value: "0.05"
+    source: "assumption, not in S1 (constant SingleAirBubbleVolume left open)"
+  cumulative_air_bubble_volume:
+    value: "0.5"
+    source: "assumption, not in S1 (constant CumulativeAirBubbleVolume left open)"
+prescription:
+  # Values programmed by the clinician in the scenarios; S1 allows 0 to 999 for each of them.
+  basal_rate: {value: "10", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
+  patient_bolus_rate: {value: "50", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
+  lockout_period: {value: "30", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
+  reservoir_volume: {value: "100", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
+drug_database:
+  # One drug of a fictitious hospital drug database; S1 leaves the limits to each hospital.
+  drug: "DRUG-A"
+  basal_rate_low: {value: "1", source: "assumption, not in S1 (hospital drug database)"}
+  basal_rate_high: {value: "20", source: "assumption, not in S1 (hospital drug database)"}
