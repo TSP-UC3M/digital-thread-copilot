@@ -39,3 +39,12 @@ def test_unknown_argument_prints_the_usage(capsys):
 def test_page_lists_a_rule_for_each_shape_target():
     targets = {target for target, _, _ in ontology_page.shape_rules()}
     assert {"`dtc:Requirement`", "`dtc:ModelElement`", "`dtc:TestCase`", "`dtc:TestResult`"} <= targets
+
+
+def test_only_the_terms_added_for_version_2_are_marked():
+    graph = ontology_page.load()
+    assert ontology_page.v2_terms(graph) == {"`dtc:RequirementUsage`", "`dtc:hasPort`", "`dtc:usageOf`"}
+    page = ontology_page.render()
+    for line in page.splitlines():
+        if line.startswith("| ") and "`dtc:" in line:
+            assert ('class="v2"' in line) is any(term in line for term in ontology_page.v2_terms(graph)), line

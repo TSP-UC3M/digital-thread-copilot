@@ -73,11 +73,67 @@ def test_part_keeps_its_name_and_doc(repository):
     assert [(str(t), str(d).split(".")[0]) for t, d in rows] == [("FlowSensor", "Measures the output flow rate")]
 
 
-def test_ports_and_requirement_usages_are_not_ingested(repository):
-    # Fallback G (T1-FG): parts and satisfy relationships only; the requirement nodes come from G1.
-    assert repository.count(DTC.PortDefinition) == 0
+@pytest.mark.req("FR-ING-02")
+def test_each_port_definition_is_a_model_element_node(repository):
+    # Version 2 (plan step X16): the port definitions are no longer left out (old fallback G, T1-FG).
+    expected = re.findall(r"^\s*port def <'([^']+)'> (\w+)", MODEL.read_text(encoding="utf-8"), re.M)
+    assert len(expected) == 4
+    rows = repository.query(
+        "SELECT ?id ?t WHERE { ?p a dtc:PortDefinition ; dcterms:identifier ?id ; dcterms:title ?t }"
+    )
+    assert sorted((str(i), str(t)) for i, t in rows) == sorted(expected)
+    assert repository.count(DTC.PartDefinition) == 14
+
+
+@pytest.mark.req("FR-ING-02")
+def test_each_port_of_a_part_definition_is_an_edge(repository):
+    text = MODEL.read_text(encoding="utf-8")
+    expected = set()
+    for part, body in re.findall(r"^\s*part def <'([^']+)'> \w+ \{(.*?)^\s*\}", text, re.M | re.S):
+        for port_type in re.findall(r"^\s*port \w+ : (\w+);", body, re.M):
+            port_id = re.search(rf"port def <'([^']+)'> {port_type}\b", text).group(1)
+            expected.add((part, port_id))
+    assert len(expected) == 10
+    rows = repository.query(
+        "SELECT ?a ?b WHERE { ?p dtc:hasPort ?q . ?p dcterms:identifier ?a . ?q dcterms:identifier ?b }"
+    )
+    assert {(str(a), str(b)) for a, b in rows} == expected
+
+
+@pytest.mark.req("FR-ING-02")
+def test_each_requirement_usage_points_to_its_requirement(repository):
+    text = MODEL.read_text(encoding="utf-8")
+    definitions = dict((name, rid) for rid, name in re.findall(r"^\s*requirement def <'([^']+)'> (\w+)", text, re.M))
+    expected = {
+        (usage, definitions[typed]) for usage, typed in re.findall(r"^\s*requirement (\w+) : (\w+);", text, re.M)
+    }
+    assert len(expected) == 12
+    rows = repository.query(
+        "SELECT ?n ?id WHERE { ?u a dtc:RequirementUsage ; dcterms:title ?n ; dtc:usageOf ?r . "
+        "?r dcterms:identifier ?id }"
+    )
+    assert {(str(n), str(i)) for n, i in rows} == expected
+    assert not repository.query("SELECT ?u WHERE { ?u a dtc:RequirementUsage ; dcterms:identifier ?id }")
+
+
+def test_requirement_nodes_still_come_from_the_requirements_file(repository):
+    # The model adds no requirement node: the 12 requirements of G1, each with its source.
     assert repository.count(DTC.Requirement) == 12
     assert not repository.query("SELECT ?r WHERE { ?r a dtc:Requirement . FILTER NOT EXISTS { ?r dcterms:source ?s } }")
+
+
+def test_a_port_of_an_unknown_port_definition_is_rejected(tmp_path):
+    model = tmp_path / "model.sysml"
+    model.write_text("package P {\n    part def <'P-ME01'> A {\n        port p : Ghost;\n    }\n}\n", encoding="utf-8")
+    with pytest.raises(IngestError, match="unresolved port definition: Ghost"):
+        ingest([Source(ModelAdapter(), model)], GraphRepository())
+
+
+def test_a_port_definition_without_short_name_is_rejected(tmp_path):
+    model = tmp_path / "model.sysml"
+    model.write_text("package P {\n    port def Plain;\n}\n", encoding="utf-8")
+    with pytest.raises(IngestError, match="port definition Plain has no short name"):
+        ingest([Source(ModelAdapter(), model)], GraphRepository())
 
 
 @pytest.mark.req("FR-ING-02")
