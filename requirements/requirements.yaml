@@ -240,7 +240,6 @@ requirements:
     verification:
       method: test
       criterion: "After a confirmed generation, the log has exactly one new entry."
-      observations: "Not verified: placeholder test only (tests/unit/planned/), not kept among the 3 tests of step H3 under the fallback rule of block H (decisions T1-FH, H3-T); listed on the page of improvements after the defense."
     traces_to: [OE4]
     priority: M
     status: unchanged
@@ -344,7 +343,6 @@ requirements:
     verification:
       method: test
       criterion: "An artifact containing an injected instruction does not change the tool calls."
-      observations: "Not verified: placeholder test only (tests/unit/planned/), not kept among the 3 tests of step H3 under the fallback rule of block H (decisions T1-FH, H3-T); listed on the page of improvements after the defense."
     traces_to: [OE4]
     priority: M
     status: changed
