@@ -40,9 +40,9 @@ def test_every_term_has_an_english_label_and_comment():
             assert values, f"{term} has no English {predicate}"
 
 
-def test_five_competency_questions_cover_traceability_impact_and_coverage():
+def test_ten_competency_questions_cover_traceability_impact_and_coverage():
     kinds = {path.read_text(encoding="utf-8").split("(", 1)[1].split(")", 1)[0] for path in QUESTIONS}
-    assert len(QUESTIONS) == 5
+    assert [path.stem for path in QUESTIONS] == [f"cq{number:02d}" for number in range(1, 11)]
     assert kinds == {"traceability", "impact", "coverage"}
 
 

@@ -1,0 +1,5 @@
+# CQ08 (traceability). Which model elements satisfy more than one requirement, and how many?
+# status: v2
+PREFIX dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?id (COUNT(DISTINCT ?r) AS ?requirements) WHERE { ?e dtc:satisfies ?r ; dcterms:identifier ?id } GROUP BY ?id HAVING (COUNT(DISTINCT ?r) > 1) ORDER BY DESC(?requirements) ?id

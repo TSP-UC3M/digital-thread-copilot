@@ -87,6 +87,9 @@ File `shapes/digital-thread-shapes.ttl`. Validation runs with the ontology as on
 
 Each query returns at least one row on the example graph.
 
+Since version 2, ten questions instead of five (CQ06 to CQ10 added). Each query is also run on the graph that the ingestion builds from `data/gpca`, and its rows are checked in `tests/unit/test_ontology_case_study.py`.
+{ .v2 }
+
 ### CQ01 (traceability). Which test cases verify requirement GPCA-R06?
 
 ```sparql
@@ -130,4 +133,47 @@ PREFIX gpca: <https://tsp-uc3m.github.io/digital-thread-copilot/gpca/>
 PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX oslc_qm: <http://open-services.net/ns/qm#>
 SELECT ?element ?test ?result ?status WHERE { ?e dtc:satisfies gpca:GPCA-R03 ; dcterms:identifier ?element . ?t dtc:verifies gpca:GPCA-R03 ; dcterms:identifier ?test . ?res dtc:reportsOn ?t ; dcterms:identifier ?result ; oslc_qm:status ?status } ORDER BY ?element ?test
+```
+
+### CQ06 (coverage). Which requirements have no test case with a passed result (not yet shown to hold)? { .v2 }
+
+```sparql
+PREFIX dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX oslc_qm: <http://open-services.net/ns/qm#>
+SELECT ?id WHERE { ?r a dtc:Requirement ; dcterms:identifier ?id FILTER NOT EXISTS { ?t dtc:verifies ?r . ?res dtc:reportsOn ?t ; oslc_qm:status "passed" } } ORDER BY ?id
+```
+
+### CQ07 (impact). Which requirements are affected by a change of model element GPCA-ME09, directly or through the elements that depend on it? { .v2 }
+
+```sparql
+PREFIX dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#>
+PREFIX gpca: <https://tsp-uc3m.github.io/digital-thread-copilot/gpca/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?id WHERE { ?e dtc:dependsOn* gpca:GPCA-ME09 ; dtc:satisfies ?r . ?r dcterms:identifier ?id } ORDER BY ?id
+```
+
+### CQ08 (traceability). Which model elements satisfy more than one requirement, and how many? { .v2 }
+
+```sparql
+PREFIX dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?id (COUNT(DISTINCT ?r) AS ?requirements) WHERE { ?e dtc:satisfies ?r ; dcterms:identifier ?id } GROUP BY ?id HAVING (COUNT(DISTINCT ?r) > 1) ORDER BY DESC(?requirements) ?id
+```
+
+### CQ09 (impact). Which dependency links make up the chains that end at model element GPCA-ME09? { .v2 }
+
+```sparql
+PREFIX dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#>
+PREFIX gpca: <https://tsp-uc3m.github.io/digital-thread-copilot/gpca/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?from ?to WHERE { ?a dtc:dependsOn ?b . ?b dtc:dependsOn* gpca:GPCA-ME09 . ?a dcterms:identifier ?from . ?b dcterms:identifier ?to } ORDER BY ?to ?from
+```
+
+### CQ10 (coverage). For each requirement, how many model elements satisfy it and how many test cases verify it? { .v2 }
+
+```sparql
+PREFIX dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?id (COUNT(DISTINCT ?e) AS ?elements) (COUNT(DISTINCT ?t) AS ?tests) WHERE { ?r a dtc:Requirement ; dcterms:identifier ?id . OPTIONAL { ?e dtc:satisfies ?r } OPTIONAL { ?t dtc:verifies ?r } } GROUP BY ?id ORDER BY ?id
 ```

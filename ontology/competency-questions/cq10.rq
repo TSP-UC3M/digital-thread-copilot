@@ -1,0 +1,5 @@
+# CQ10 (coverage). For each requirement, how many model elements satisfy it and how many test cases verify it?
+# status: v2
+PREFIX dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?id (COUNT(DISTINCT ?e) AS ?elements) (COUNT(DISTINCT ?t) AS ?tests) WHERE { ?r a dtc:Requirement ; dcterms:identifier ?id . OPTIONAL { ?e dtc:satisfies ?r } OPTIONAL { ?t dtc:verifies ?r } } GROUP BY ?id ORDER BY ?id

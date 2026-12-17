@@ -1,0 +1,6 @@
+# CQ09 (impact). Which dependency links make up the chains that end at model element GPCA-ME09?
+# status: v2
+PREFIX dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#>
+PREFIX gpca: <https://tsp-uc3m.github.io/digital-thread-copilot/gpca/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?from ?to WHERE { ?a dtc:dependsOn ?b . ?b dtc:dependsOn* gpca:GPCA-ME09 . ?a dcterms:identifier ?from . ?b dcterms:identifier ?to } ORDER BY ?to ?from

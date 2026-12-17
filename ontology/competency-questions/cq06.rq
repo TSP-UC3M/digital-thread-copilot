@@ -1,0 +1,6 @@
+# CQ06 (coverage). Which requirements have no test case with a passed result (not yet shown to hold)?
+# status: v2
+PREFIX dtc: <https://tsp-uc3m.github.io/digital-thread-copilot/ontology#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX oslc_qm: <http://open-services.net/ns/qm#>
+SELECT ?id WHERE { ?r a dtc:Requirement ; dcterms:identifier ?id FILTER NOT EXISTS { ?t dtc:verifies ?r . ?res dtc:reportsOn ?t ; oslc_qm:status "passed" } } ORDER BY ?id

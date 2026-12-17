@@ -5,7 +5,8 @@
 
 Run it from the repository root. Inputs: ontology/digital-thread.ttl, the SPARQL files of
 ontology/competency-questions/ and shapes/digital-thread-shapes.ttl. The page is never edited by hand;
-a unit test checks that it is up to date.
+a unit test checks that it is up to date. A question whose second line is `# status: v2` was added for
+version 2: its heading is marked `{ .v2 }` (decision V2-TEAL).
 """
 
 import pathlib
@@ -17,6 +18,7 @@ from rdflib.namespace import OWL, RDF, RDFS
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ONTOLOGY = ROOT / "ontology" / "digital-thread.ttl"
 QUESTIONS = ROOT / "ontology" / "competency-questions"
+V2_MARK = "# status: v2"
 SHAPES = ROOT / "shapes" / "digital-thread-shapes.ttl"
 SH = rdflib.Namespace("http://www.w3.org/ns/shacl#")
 OUTPUT = ROOT / "docs" / "04-ontology.md"
@@ -69,12 +71,13 @@ def oslc_mapping(graph: rdflib.Graph) -> list[tuple[str, str, str]]:
     return rows
 
 
-def questions() -> list[tuple[str, str]]:
-    """Return (title, query) for each competency question, in file order."""
+def questions() -> list[tuple[str, str, bool]]:
+    """Return (title, query, added for version 2) for each competency question, in file order."""
     result = []
     for path in sorted(QUESTIONS.glob("*.rq")):
         lines = path.read_text(encoding="utf-8").splitlines()
-        result.append((lines[0].removeprefix("# "), "\n".join(lines[1:])))
+        v2 = lines[1:2] == [V2_MARK]
+        result.append((lines[0].removeprefix("# "), "\n".join(lines[2 if v2 else 1 :]), v2))
     return result
 
 
@@ -148,8 +151,15 @@ def render() -> str:
     ]
     out += [f"| {target} | {path} | {message} |" for target, path, message in shape_rules()]
     out += ["", "## Competency questions", "", "Each query returns at least one row on the example graph."]
-    for title, query in questions():
-        out += ["", f"### {title}", "", "```sparql", query, "```"]
+    out += [
+        "",
+        "Since version 2, ten questions instead of five (CQ06 to CQ10 added). Each query is also run on the graph "
+        "that the ingestion builds from `data/gpca`, and its rows are checked in "
+        "`tests/unit/test_ontology_case_study.py`.",
+        "{ .v2 }",
+    ]
+    for title, query, v2 in questions():
+        out += ["", f"### {title}" + (" { .v2 }" if v2 else ""), "", "```sparql", query, "```"]
     return "\n".join(out) + "\n"
 
 
