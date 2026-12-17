@@ -118,3 +118,50 @@ def test_the_script_writes_the_results_file(tmp_path, monkeypatch, capsys):
     assert script.main(["--check"]) == 0
     (tmp_path / "results.xml").write_text("edited by hand", encoding="utf-8")
     assert script.main(["--check"]) == 1
+
+
+def raising(error: Exception):
+    def scenario(parameters) -> None:
+        raise error
+
+    return scenario
+
+
+def test_an_exception_of_a_scenario_gives_an_error_and_the_run_goes_on(monkeypatch):
+    scenarios = dict(runner.SCENARIOS)
+    scenarios["GPCA-T02"] = raising(ZeroDivisionError("division by zero"))
+    scenarios["GPCA-T03"] = raising(KeyError("basal_rate"))
+    monkeypatch.setattr(runner, "SCENARIOS", scenarios)
+    results = runner.execute(["GPCA-T01", "GPCA-T02", "GPCA-T03", "GPCA-T04", "GPCA-T99"])
+    assert results == {
+        "GPCA-T01": ("passed", ""),
+        "GPCA-T02": ("error", "ZeroDivisionError: division by zero"),
+        "GPCA-T03": ("error", "KeyError: 'basal_rate'"),
+        "GPCA-T04": ("passed", ""),
+        "GPCA-T99": ("not-run", runner.NO_SCENARIO),
+    }
+
+
+def test_an_exception_without_a_message_gives_its_type_alone(monkeypatch):
+    monkeypatch.setitem(runner.SCENARIOS, "GPCA-T05", raising(RuntimeError()))
+    assert runner.execute(["GPCA-T05"])["GPCA-T05"] == ("error", "RuntimeError")
+
+
+def test_a_failed_check_stays_a_failure_and_not_an_error(monkeypatch):
+    monkeypatch.setitem(runner.SCENARIOS, "GPCA-T01", raising(runner.CheckFailed("mode is IDLE, not OFF")))
+    assert runner.execute(["GPCA-T01"])["GPCA-T01"] == ("failed", "mode is IDLE, not OFF")
+
+
+def test_junit_records_an_error_with_the_type_and_message_of_the_exception(monkeypatch):
+    monkeypatch.setitem(runner.SCENARIOS, "GPCA-T02", raising(ValueError("negative volume")))
+    cases = TEST_CASES[:3]
+    results = runner.execute([case["id"] for case in cases])
+    suite = ElementTree.fromstring(runner.junit(cases, results).split("-->\n", 1)[1])
+    counts = ("tests", "failures", "errors", "skipped")
+    assert tuple(suite.get(name) for name in counts) == ("3", "0", "1", "0")
+    assert tuple(suite.find("testsuite").get(name) for name in counts) == ("3", "0", "1", "0")
+    cases_xml = {case.get("name"): case for case in suite.iter("testcase")}
+    error = cases_xml["GPCA-T02"].find("error")
+    assert (error.get("type"), error.get("message")) == ("ValueError", "ValueError: negative volume")
+    assert cases_xml["GPCA-T02"].find("failure") is None
+    assert all(len(cases_xml[name].findall("error")) == 0 for name in ("GPCA-T01", "GPCA-T03"))
