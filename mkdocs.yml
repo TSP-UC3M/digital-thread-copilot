@@ -72,6 +72,12 @@ plugins:
             Improvements after the defense: Améliorations après la soutenance
             Defense: Soutenance
             Contributions: Contributions
+            Reference: Référence
+            Package and command line: Paquet et ligne de commande
+            Core: Noyau
+            Tools: Outils
+            Model providers: Fournisseurs de modèle
+            Web chat: Chat web
         - locale: es
           name: Español
           build: true
@@ -113,6 +119,28 @@ plugins:
             Improvements after the defense: Mejoras tras la defensa
             Defense: Defensa
             Contributions: Contribuciones
+            Reference: Referencia
+            Package and command line: Paquete y línea de comandos
+            Core: Núcleo
+            Tools: Herramientas
+            Ingestion: Ingesta
+            Agent: Agente
+            Model providers: Proveedores de modelo
+            Web chat: Chat web
+  # API reference of the Python code (plan step X11, version 2), read from the docstrings of src/
+  # without importing the code. Pinned in requirements-dev.txt with its dependencies.
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [src]
+          options:
+            show_root_heading: true
+            show_root_full_path: true
+            show_source: false
+            members_order: source
+            heading_level: 2
+            filters: ["!^_"]
 extra_css:
   - stylesheets/extra.css
 extra_javascript:
@@ -192,6 +220,15 @@ nav:
       - Traceability: traceability.md
       - Verification report: verification-report.md
       - Quality: quality.md
+  - Reference:
+      - reference/index.md
+      - Package and command line: reference/package.md
+      - Core: reference/core.md
+      - Tools: reference/tools.md
+      - Ingestion: reference/ingest.md
+      - Agent: reference/copilot.md
+      - Model providers: reference/llm.md
+      - Web chat: reference/ui.md
   - Project:
       - project/index.md
       - Team: team.md
