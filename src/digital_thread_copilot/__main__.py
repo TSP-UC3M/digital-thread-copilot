@@ -10,13 +10,17 @@ composition root: it is the only one that wires ingestion, the model provider an
 import argparse
 import asyncio
 import importlib.util
+import logging
 import os
 import shutil
 import sys
 import tempfile
+import threading
 from pathlib import Path
 
 from digital_thread_copilot import __version__
+
+LOGGER = logging.getLogger(__name__)
 
 ROOT = Path(__file__).resolve().parents[2]
 """Root of the repository (the package is installed from `src/`, editable, as `scripts/dev.py install` does)."""
@@ -50,10 +54,16 @@ class CaseStudyCopy:
     ingested from the copy. A proposal confirmed in the chat is written to the copy through `Commands.run`; the copy
     is then ingested again and the agent rebuilt on the new graph, so that the tools of the next question see the
     new artifact. A cancelled proposal writes nothing. `data/gpca` is never written.
+
+    Before each question and each draft the copy follows the case study (plan step X6, FR-ING-04): a file of `source`
+    that changed since it was copied is copied again, unless the copy changed it too (a confirmed write), in which
+    case the copy is kept and the conflict is logged; then, if a file of the copy changed since the last ingestion,
+    the copy is ingested again and the agent rebuilt. The check reads the hashes of a few small files only.
     """
 
     def __init__(self, folder: Path, model, source: Path = GPCA) -> None:
         from digital_thread_copilot.copilot.commands import Commands
+        from digital_thread_copilot.ingest.pipeline import file_hash
 
         if folder.resolve() == source.resolve():
             raise ValueError("the working copy must not be the case study itself")
@@ -61,6 +71,11 @@ class CaseStudyCopy:
             shutil.rmtree(folder)
         shutil.copytree(source, folder)
         self.folder = folder
+        self.source = source
+        self._copied = {name: file_hash(source / name) for name in case_study_files(source)}
+        """State of each file of `source` when it was last copied."""
+        self._conflicts: dict[Path, str] = {}
+        self._lock = threading.RLock()
         self._model = model
         self._confirmed = False
         self.commands = Commands(lambda command: self._confirmed)
@@ -70,41 +85,101 @@ class CaseStudyCopy:
         from digital_thread_copilot.copilot.agent import Agent
         from digital_thread_copilot.copilot.guardrail import Guardrail
         from digital_thread_copilot.copilot.proposals import generation_profile
+        from digital_thread_copilot.ingest.pipeline import content_hash
 
-        self.repository = case_study_repository(gpca=self.folder)
-        self._guardrail = Guardrail(Agent(self.repository, self._model).answer)
+        # hashed before the ingestion: a file changed while it runs is ingested again at the next check
+        ingested = content_hash(self.folder / name for name in case_study_files(self.folder))
+        repository = case_study_repository(gpca=self.folder)
         # the profile reads the model and the schema of the copy when it is built: rebuilt after every write
         profile = generation_profile(self.folder)
-        self._generation = Guardrail(Agent(self.repository, self._model, profile=profile).answer)
+        self.repository = repository
+        self._guardrail = Guardrail(Agent(repository, self._model).answer)
+        self._generation = Guardrail(Agent(repository, self._model, profile=profile).answer)
+        self._ingested = ingested  # set last: after a failed ingestion the next check tries again
 
     @property
     def test_cases_file(self) -> Path:
         return self.folder / "tests" / "test-cases.yaml"
 
+    def refresh(self) -> bool:
+        """Follow the case study, then ingest the copy again if one of its files changed; True when it did.
+
+        Raises IngestError when a changed file cannot be read or breaks a shape: the agent of the last good graph
+        is kept and the next check tries again.
+        """
+        from digital_thread_copilot.ingest.pipeline import content_hash
+
+        with self._lock:
+            self._follow_source()
+            if content_hash(self.folder / name for name in case_study_files(self.folder)) == self._ingested:
+                return False
+            LOGGER.info("a file of the case study changed: ingesting %s again", self.folder)
+            self._load()
+            return True
+
+    def _follow_source(self) -> None:
+        """Copy again each file of `source` changed since it was copied, unless the copy changed it too."""
+        from digital_thread_copilot.ingest.pipeline import MISSING, file_hash
+
+        now = {name: file_hash(self.source / name) for name in case_study_files(self.source)}
+        for name in sorted(set(now) | set(self._copied)):
+            new, old = now.get(name, MISSING), self._copied.get(name, MISSING)
+            if new == old:
+                continue
+            target = self.folder / name
+            current = file_hash(target)
+            if current == new:  # same change on both sides
+                self._copied[name] = new
+            elif current != old:  # a confirmed write changed the copy: it is kept
+                if self._conflicts.get(name) != new:
+                    LOGGER.warning("%s changed in %s and in the working copy: the copy is kept", name, self.source)
+                    self._conflicts[name] = new
+            elif new == MISSING:
+                target.unlink(missing_ok=True)
+                self._copied[name] = new
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((self.source / name).read_bytes())
+                self._copied[name] = file_hash(target)
+
     async def ask(self, question: str):
         """Answer with the agent on the current graph of the copy, behind the guardrail."""
+        await asyncio.to_thread(self.refresh)
         return await self._guardrail.answer(question)
 
     async def ask_generation(self, question: str):
         """Answer with the profile `generation` of the agent on the copy (plan step H5), behind the same guardrail."""
+        await asyncio.to_thread(self.refresh)
         return await self._generation.answer(question)
 
     def draft(self, requirement: str):
         """Draft a test case for `requirement` on the current graph; nothing is written (plan step H4)."""
         from digital_thread_copilot.copilot.proposals import propose_test_case
 
+        self.refresh()
         return propose_test_case(self.repository, requirement, self.test_cases_file)
 
     def decide(self, command, confirmed: bool) -> bool:
         """Run `command` with the answer of the engineer; after a write, ingest the copy again and rebuild the agent."""
-        self._confirmed = confirmed
-        try:
-            written = self.commands.run(command)
-        finally:
-            self._confirmed = False
-        if written:
-            self._load()
-        return written
+        with self._lock:
+            self._confirmed = confirmed
+            try:
+                written = self.commands.run(command)
+            finally:
+                self._confirmed = False
+            if written:
+                self._load()
+            return written
+
+
+def case_study_files(folder: Path) -> list[Path]:
+    """Files of a case study folder, relative to it, without the bytecode that Python writes next to the
+    reference model (a run of the tests must not look like a change of the case study)."""
+    return sorted(
+        path.relative_to(folder)
+        for path in Path(folder).rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:

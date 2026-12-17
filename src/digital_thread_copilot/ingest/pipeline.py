@@ -2,8 +2,12 @@
 
 Validation runs on the graph as it would be after the load, without inference (ADR-0003). Nothing is
 loaded if one artifact cannot be read or if the result violates a shape.
+
+Re-ingestion when an artifact changes (plan step X6, FR-ING-04): `content_hash` gives the state of the input
+files; a caller that keeps the hash of the files it ingested ingests again when the hash differs.
 """
 
+import hashlib
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +29,28 @@ class Source:
 
     adapter: ArtifactAdapter
     path: Path
+
+
+MISSING = "missing"
+"""State of a file that does not exist, in `file_hash` and `content_hash`."""
+
+
+def file_hash(path: Path) -> str:
+    """SHA-256 of the bytes of `path`, or `MISSING` when there is no such file."""
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except FileNotFoundError:
+        return MISSING
+
+
+def content_hash(paths: Iterable[Path]) -> str:
+    """SHA-256 of the names and bytes of `paths`, in the order given: changes when one file is edited, added,
+    removed or renamed. Cheap for the files of a case study (kilobytes), so it can be checked before each question.
+    """
+    digest = hashlib.sha256()
+    for path in paths:
+        digest.update(f"{Path(path).as_posix()}\0{file_hash(path)}\n".encode())
+    return digest.hexdigest()
 
 
 def read(sources: Iterable[Source]) -> rdflib.Graph:
