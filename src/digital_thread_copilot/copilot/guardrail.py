@@ -11,13 +11,16 @@ a rejection, and the first rejection stops the chain. An identifier returned by 
 chain also enforces FR-GRD-01. Only successful tool results count as evidence: the message of a refused call may
 repeat the identifier that was refused.
 
+Only the values of a result that are an identifier count as evidence, never an identifier written inside the text
+of an artifact or inside a value that the tool repeats from its arguments (NFR-SEC-02, plan step X5 of version 2):
+an instruction hidden in a requirement that names an identifier does not ground an answer that cites it.
+
 The guardrail applies to the copilot only. The raw answer of every turn is kept, because the evaluation reads
 precision and hallucination rate on the raw answer and reports them after the guardrail next to it
 (docs/evaluation-protocol.md).
 """
 
-import json
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
 from digital_thread_copilot.copilot.agent import IDENTIFIER, NO_SUPPORTING_ARTIFACT
@@ -43,12 +46,32 @@ Validator = Callable[[Answer], Rejection | None]
 """One link of the chain: returns None to accept the answer, or the rejection."""
 
 
+TEXT_FIELDS = frozenset(
+    {"text", "title", "doc", "name", "given", "when", "then", "reason", "query", "markdown", "snippet", "errors"}
+)
+"""Keys of tool results whose values are text (of an artifact, of a report, or repeated from the arguments)."""
+
+
+def _identifier_values(value: object, key: str | None = None) -> Iterator[str]:
+    """The values of a tool result that are exactly one identifier, outside the text fields."""
+    if key in TEXT_FIELDS:
+        return
+    if isinstance(value, Mapping):
+        for name, item in value.items():
+            yield from _identifier_values(item, str(name))
+    elif isinstance(value, list | tuple):
+        for item in value:
+            yield from _identifier_values(item, key)
+    elif isinstance(value, str) and IDENTIFIER.fullmatch(value):
+        yield value
+
+
 def evidence(tool_calls: Sequence[ToolCall]) -> frozenset[str]:
-    """Identifiers that appear in the successful tool results of one turn."""
+    """Identifiers returned as values by the successful tool calls of one turn (not those inside a text)."""
     found: set[str] = set()
     for tool_call in tool_calls:
         if tool_call.result is not None:
-            found.update(IDENTIFIER.findall(json.dumps(tool_call.result, ensure_ascii=False, default=str)))
+            found.update(_identifier_values(tool_call.result))
     return frozenset(found)
 
 
