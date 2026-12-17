@@ -69,6 +69,19 @@ package GPCA {
         doc /* Emits the audible sound of a notification. No package of the same name in the AADL model (S3). */
         port alarmSignal : AlarmSignalPort;
     }
+    // Parts added in batch 1 of data/gpca-xl (plan step B3); not compared with the AADL model (S3)
+    part def <'GPCA-ME19'> DeliveryMonitor {
+        doc /* Adds up the volume infused and the infusion duration and compares them with the programmed totals and the drug database limits. */
+    }
+    part def <'GPCA-ME20'> ReverseFlowDetector {
+        doc /* Detects drug flowing back from the delivery line and times each episode and their total. */
+    }
+    part def <'GPCA-ME21'> NotificationArbiter {
+        doc /* Chooses, among the notifications raised at the same time, the one of highest priority whose actions are applied. */
+    }
+    part def <'GPCA-ME22'> AudioSilenceTimer {
+        doc /* Times a temporary silence of the audio alarm and enables the audio alarm again at the end of it. */
+    }
     part def <'GPCA-ME01'> InfusionPump {
         doc /* The pump as a whole. Closest package of the AADL model (S3), by name: GPCA_Device. */
         part modeController : ModeController;
@@ -84,6 +97,10 @@ package GPCA {
         part clinicianInterface : ClinicianInterface;
         part patientBolusButton : PatientBolusButton;
         part audioNotifier : AudioNotifier;
+        part deliveryMonitor : DeliveryMonitor;
+        part reverseFlowDetector : ReverseFlowDetector;
+        part notificationArbiter : NotificationArbiter;
+        part audioSilenceTimer : AudioSilenceTimer;
     }
 
     // Dependencies between model elements (a change of the second may affect the first)
@@ -101,6 +118,17 @@ package GPCA {
     dependency from PrescriptionManager to DrugLibraryInterface;
     dependency from PrescriptionManager to ClinicianInterface;
     dependency from ModeController to ClinicianInterface;
+    dependency from DeliveryMonitor to FlowSensor;
+    dependency from DeliveryMonitor to PrescriptionManager;
+    dependency from DeliveryMonitor to DrugLibraryInterface;
+    dependency from ReverseFlowDetector to FlowSensor;
+    dependency from AlarmManager to DeliveryMonitor;
+    dependency from AlarmManager to ReverseFlowDetector;
+    dependency from ModeController to DeliveryMonitor;
+    dependency from NotificationArbiter to AlarmManager;
+    dependency from AudioNotifier to NotificationArbiter;
+    dependency from AudioNotifier to AudioSilenceTimer;
+    dependency from AudioSilenceTimer to ClinicianInterface;
 
     // Requirements: the texts repeat data/gpca-xl/requirements.yaml, which is the source (checked by a test)
     requirement def <'GPCA-R01'> NoDeliveryWhenOff {
@@ -151,6 +179,38 @@ package GPCA {
         doc /* When a notification that requires an audio alarm occurs, the pump shall emit an audible sound at the configured audio level, unless the audio alarm is disabled or silenced. */
         subject pump : InfusionPump;
     }
+    requirement def <'GPCA-R13'> LowReservoirNotification {
+        doc /* When the volume of drug in the reservoir falls below the low-reservoir threshold during therapy, the pump shall raise a high-priority low-reservoir notification, end any bolus in progress, refuse new bolus requests and continue the basal infusion. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R14'> OverInfusionVtbiPausesDelivery {
+        doc /* When the volume of drug infused during therapy exceeds the maximum safe volume to be infused of the hospital drug database for the selected drug, the pump shall pause the infusion and raise a high-priority over-infusion-VTBI alarm. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R15'> ReverseDeliveryPausesDelivery {
+        doc /* When the drug flows back from the delivery line for longer than the continuous reverse-delivery limit, or for a total time longer than the cumulative reverse-delivery limit, the pump shall pause the infusion and raise a high-priority reverse-delivery alarm. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R16'> InfusionCompleteReturnsToIdle {
+        doc /* When the infusion duration reaches the programmed total duration, or the volume infused reaches the programmed total volume to be infused, during an active infusion, the pump shall return to IDLE mode and raise a low-priority infusion-complete notification. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R17'> ManualInhibitPausesActiveInfusion {
+        doc /* When the clinician commands an infusion inhibit during an active infusion, the pump shall enter PAUSED mode and raise a medium-priority infusion-manually-inhibited notification. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R18'> ManualInhibitStopsPausedInfusion {
+        doc /* When the clinician commands an infusion inhibit while the pump is in PAUSED mode, the pump shall return to IDLE mode and raise a medium-priority infusion-stopped-manually notification. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R19'> HighestPriorityNotificationApplies {
+        doc /* When notifications of different priorities occur at the same time, the pump shall apply the actions of the notification of highest priority. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R20'> AudioReenabledAfterSilence {
+        doc /* When the audio alarm has been silenced temporarily for the audio-enable duration, the pump shall enable the audio alarm again. */
+        subject pump : InfusionPump;
+    }
 
     // The system under study and the allocation of the requirements
     part pump : InfusionPump;
@@ -191,9 +251,38 @@ package GPCA {
     requirement r12 : AudioAlarmOnNotification;
     satisfy r12 by pump.alarmManager;
     satisfy r12 by pump.audioNotifier;
+    requirement r13 : LowReservoirNotification;
+    satisfy r13 by pump.alarmManager;
+    satisfy r13 by pump.reservoirSensor;
+    satisfy r13 by pump.bolusManager;
+    requirement r14 : OverInfusionVtbiPausesDelivery;
+    satisfy r14 by pump.alarmManager;
+    satisfy r14 by pump.deliveryMonitor;
+    satisfy r14 by pump.drugLibraryInterface;
+    requirement r15 : ReverseDeliveryPausesDelivery;
+    satisfy r15 by pump.alarmManager;
+    satisfy r15 by pump.reverseFlowDetector;
+    requirement r16 : InfusionCompleteReturnsToIdle;
+    satisfy r16 by pump.modeController;
+    satisfy r16 by pump.deliveryMonitor;
+    requirement r17 : ManualInhibitPausesActiveInfusion;
+    satisfy r17 by pump.modeController;
+    satisfy r17 by pump.clinicianInterface;
+    requirement r18 : ManualInhibitStopsPausedInfusion;
+    satisfy r18 by pump.modeController;
+    satisfy r18 by pump.clinicianInterface;
+    requirement r19 : HighestPriorityNotificationApplies;
+    satisfy r19 by pump.alarmManager;
+    satisfy r19 by pump.notificationArbiter;
+    requirement r20 : AudioReenabledAfterSilence;
+    satisfy r20 by pump.audioNotifier;
+    satisfy r20 by pump.audioSilenceTimer;
 
     // Dependencies between requirements (a change of the second may affect the first)
     dependency from r12 to r06;
     dependency from r12 to r08;
     dependency from r12 to r09;
+    dependency from r19 to r14;
+    dependency from r19 to r16;
+    dependency from r20 to r12;
 }

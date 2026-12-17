@@ -105,3 +105,76 @@ requirements:
     source: {document: "S1", section: "4.3.2", identifiers: ["REQ 72"], page: 32}
     tested: false
     checked_by: "FL 2026-11-29, EB 2026-11-30"
+  # Batch 1 (plan step B3): REQ 18, 20, 22, 28, 29, 47, 60, 75 of S1. Texts drafted by an AI assistant from S1
+  # (decision DP-B1 = a, A4-T-S), each to be checked against S1 by Ferdinand Lacroix before the merge.
+  - id: "GPCA-R13"
+    name: "LowReservoirNotification"
+    text: "When the volume of drug in the reservoir falls below the low-reservoir threshold during therapy, the pump shall raise a high-priority low-reservoir notification, end any bolus in progress, refuse new bolus requests and continue the basal infusion."
+    type: "safety"
+    source:
+      document: "S1"
+      section: "4.1.5.1"
+      identifiers: ["REQ 18"]
+      page: 23
+      note: "Actions of the low-reservoir notification taken from the notification table of REQ 59 (visual only, boluses inhibited and stopped, infusion not inhibited)."
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "GPCA-R14"
+    name: "OverInfusionVtbiPausesDelivery"
+    text: "When the volume of drug infused during therapy exceeds the maximum safe volume to be infused of the hospital drug database for the selected drug, the pump shall pause the infusion and raise a high-priority over-infusion-VTBI alarm."
+    type: "safety"
+    source: {document: "S1", section: "4.1.5.2", identifiers: ["REQ 20"], page: 24}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "GPCA-R15"
+    name: "ReverseDeliveryPausesDelivery"
+    text: "When the drug flows back from the delivery line for longer than the continuous reverse-delivery limit, or for a total time longer than the cumulative reverse-delivery limit, the pump shall pause the infusion and raise a high-priority reverse-delivery alarm."
+    type: "safety"
+    source:
+      document: "S1"
+      section: "4.1.5.2"
+      identifiers: ["REQ 22"]
+      page: 24
+      note: "S1 counts the cumulative time over a time interval whose length it leaves open; the reference model counts it over the whole infusion."
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "GPCA-R16"
+    name: "InfusionCompleteReturnsToIdle"
+    text: "When the infusion duration reaches the programmed total duration, or the volume infused reaches the programmed total volume to be infused, during an active infusion, the pump shall return to IDLE mode and raise a low-priority infusion-complete notification."
+    type: "functional"
+    source: {document: "S1", section: "4.1.6.2", identifiers: ["REQ 28"], page: 26}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "GPCA-R17"
+    name: "ManualInhibitPausesActiveInfusion"
+    text: "When the clinician commands an infusion inhibit during an active infusion, the pump shall enter PAUSED mode and raise a medium-priority infusion-manually-inhibited notification."
+    type: "functional"
+    source: {document: "S1", section: "4.1.6.2", identifiers: ["REQ 29"], page: 26}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "GPCA-R18"
+    name: "ManualInhibitStopsPausedInfusion"
+    text: "When the clinician commands an infusion inhibit while the pump is in PAUSED mode, the pump shall return to IDLE mode and raise a medium-priority infusion-stopped-manually notification."
+    type: "functional"
+    source: {document: "S1", section: "4.1.10.2", identifiers: ["REQ 47"], page: 28}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "GPCA-R19"
+    name: "HighestPriorityNotificationApplies"
+    text: "When notifications of different priorities occur at the same time, the pump shall apply the actions of the notification of highest priority."
+    type: "safety"
+    source: {document: "S1", section: "4.3", identifiers: ["REQ 60"], page: 31}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "GPCA-R20"
+    name: "AudioReenabledAfterSilence"
+    text: "When the audio alarm has been silenced temporarily for the audio-enable duration, the pump shall enable the audio alarm again."
+    type: "safety"
+    source:
+      document: "S1"
+      section: "4.3.2"
+      identifiers: ["REQ 75"]
+      page: 33
+      note: "S1 sets the audio-enable duration to 30 minutes (appendix A.4)."
+    tested: false
+    checked_by: "to verify by FL"

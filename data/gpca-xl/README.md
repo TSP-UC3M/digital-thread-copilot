@@ -52,6 +52,11 @@ python -m pytest tests/unit/test_gpca_xl_data.py
 
 ## Growth log
 
+Requirement texts of batch 1 and later were drafted from S1 by an AI assistant (decision DP-B1, as in v1 under
+rule A4-T-S) and are checked against S1 one by one by Ferdinand Lacroix; `checked_by` reads "to verify by FL"
+until that check is done. The reference links of these batches have the author `AI` and the reviewer `FL`.
+
 | Batch | Requirements | Model elements | Test cases | Untested on purpose | Gold links | R2 prompt size | Pull request |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 (copy of `v1.0.0`) | 12 | 18 | 12 | 2 | 53 | not measured on this folder (`data/gpca`: 7,540 tokens, `docs/05-evaluation.md`) | plan step B2 |
+| 1 (S1: REQ 18, 20, 22, 28, 29, 47, 60, 75) | 20 | 22 | 21 | 3 | 95 | not measured; estimate about 11,600 tokens, 47 % of the context (artifact text 40,969 characters, 1.53 times the v1 files, scaled from the measured 7,540 tokens of v1) | plan step B3 |

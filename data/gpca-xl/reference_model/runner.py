@@ -1,9 +1,10 @@
 """Runner of the test cases of the GPCA case study on the executable reference model (decision T7-A).
 
-Each test case of `data/gpca-xl/tests/test-cases.yaml` has one scenario here that follows its Given, When and
-Then on the model of `pump.py`. `execute` runs scenarios and returns a computed result per test case: passed,
-failed with the check that failed, or not-run for a test case without a scenario (for example one drafted by
-the copilot). `junit` writes the results as JUnit XML. A result is always computed, never written by hand.
+Each test case of `data/gpca-xl/tests/test-cases.yaml` (batch 1 of plan step B3 included) has one scenario
+here that follows its Given, When and Then on the model of `pump.py`. `execute` runs scenarios and returns a
+computed result per test case: passed, failed with the check that failed, or not-run for a test case without a
+scenario (for example one drafted by the copilot). `junit` writes the results as JUnit XML. A result is always
+computed, never written by hand.
 """
 
 import importlib.util
@@ -39,20 +40,25 @@ def expect(condition: bool, message: str) -> None:
 
 def prescription(p: Parameters, basal_rate=None) -> Prescription:
     return Prescription(
-        p.drug, p.basal_rate if basal_rate is None else basal_rate, p.patient_bolus_rate, p.lockout_period
+        p.drug,
+        p.basal_rate if basal_rate is None else basal_rate,
+        p.patient_bolus_rate,
+        p.lockout_period,
+        p.total_volume,
+        p.total_duration,
     )
 
 
-def idle(p: Parameters) -> Pump:
+def idle(p: Parameters, basal_rate=None) -> Pump:
     """A pump switched on, in IDLE mode, with a saved prescription."""
     unit = Pump(p)
     unit.power_on()
-    unit.edit_prescription(prescription(p))
+    unit.edit_prescription(prescription(p, basal_rate))
     return unit
 
 
-def basal(p: Parameters) -> Pump:
-    unit = idle(p)
+def basal(p: Parameters, basal_rate=None) -> Pump:
+    unit = idle(p, basal_rate)
     unit.start_infusion(p.reservoir_volume)
     return unit
 
@@ -156,9 +162,91 @@ def t12(p: Parameters) -> None:
     expect(unit.mode is Mode.IDLE, f"mode is {unit.mode.value}, not IDLE")
 
 
+def t13(p: Parameters) -> None:
+    unit = basal(p)
+    unit.reservoir_falls_to((p.low_reservoir_volume + p.empty_reservoir_volume) / 2)
+    expect(pump.LOW_RESERVOIR in unit.alarms, "no high-priority low-reservoir notification")
+    expect(unit.mode is Mode.BASAL, f"mode is {unit.mode.value}, not BASAL")
+
+
+def t14(p: Parameters) -> None:
+    unit = basal(p)
+    unit.request_bolus()
+    expect(unit.mode is Mode.PATIENT_BOLUS, f"mode is {unit.mode.value}, not PATIENT BOLUS")
+    unit.reservoir_falls_to((p.low_reservoir_volume + p.empty_reservoir_volume) / 2)
+    expect(unit.mode is Mode.BASAL, f"bolus not ended: mode {unit.mode.value}")
+    unit.wait(p.lockout_period + 1)
+    unit.request_bolus()
+    expect(unit.mode is Mode.BASAL, f"request granted after a low reservoir: mode {unit.mode.value}")
+
+
+def t15(p: Parameters) -> None:
+    unit = basal(p)
+    expect(unit.prescription.total_volume == p.volume_high, "the total volume is not the drug database maximum")
+    unit.infuse((p.volume_high + 1) / p.basal_rate * 60)
+    expect(unit.mode is Mode.PAUSED, f"mode is {unit.mode.value}, not PAUSED")
+    expect(pump.OVER_INFUSION_VTBI in unit.alarms, "no high-priority over-infusion-VTBI alarm")
+
+
+def t16(p: Parameters) -> None:
+    unit = basal(p)
+    unit.reverse_flow(p.reverse_delivery_continuous + pump.Fraction(1, 10))
+    expect(unit.mode is Mode.PAUSED, f"mode is {unit.mode.value}, not PAUSED")
+    expect(pump.REVERSE_DELIVERY in unit.alarms, "no high-priority reverse-delivery alarm")
+
+
+def t17(p: Parameters) -> None:
+    unit = basal(p)
+    episode = p.reverse_delivery_continuous * pump.Fraction(9, 10)
+    while unit.mode is Mode.BASAL and unit.reverse_total <= p.reverse_delivery_cumulative:
+        unit.reverse_flow(episode)
+        unit.forward_flow()
+    expect(unit.reverse_total > p.reverse_delivery_cumulative, "the cumulative limit was not passed")
+    expect(unit.mode is Mode.PAUSED, f"mode is {unit.mode.value}, not PAUSED")
+    expect(pump.REVERSE_DELIVERY in unit.alarms, "no high-priority reverse-delivery alarm")
+
+
+def t18(p: Parameters) -> None:
+    unit = basal(p)
+    minutes = p.total_volume / p.basal_rate * 60
+    expect(minutes < p.total_duration, "the total duration comes first with these values")
+    unit.infuse(minutes)
+    expect(unit.mode is Mode.IDLE, f"mode is {unit.mode.value}, not IDLE")
+    expect(pump.INFUSION_COMPLETE in unit.alarms, "no low-priority infusion-complete notification")
+
+
+def t19(p: Parameters) -> None:
+    rate = p.basal_rate / 2
+    expect(rate * p.total_duration / 60 < p.total_volume, "the total volume comes first with these values")
+    unit = basal(p, basal_rate=rate)
+    unit.infuse(p.total_duration)
+    expect(unit.mode is Mode.IDLE, f"mode is {unit.mode.value}, not IDLE")
+    expect(pump.INFUSION_COMPLETE in unit.alarms, "no low-priority infusion-complete notification")
+
+
+def t20(p: Parameters) -> None:
+    unit = basal(p)
+    unit.inhibit()
+    expect(unit.mode is Mode.PAUSED, f"mode is {unit.mode.value}, not PAUSED")
+    expect(
+        pump.INFUSION_MANUALLY_INHIBITED in unit.alarms, "no medium-priority infusion-manually-inhibited notification"
+    )
+
+
+def t21(p: Parameters) -> None:
+    unit = basal(p)
+    unit.inhibit()
+    unit.inhibit()
+    expect(unit.mode is Mode.IDLE, f"mode is {unit.mode.value}, not IDLE")
+    expect(pump.INFUSION_STOPPED_MANUALLY in unit.alarms, "no medium-priority infusion-stopped-manually notification")
+
+
 SCENARIOS: Mapping[str, Callable[[Parameters], None]] = {
     f"GPCA-T{number:02d}": scenario
-    for number, scenario in enumerate((t01, t02, t03, t04, t05, t06, t07, t08, t09, t10, t11, t12), start=1)
+    for number, scenario in enumerate(
+        (t01, t02, t03, t04, t05, t06, t07, t08, t09, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21),
+        start=1,
+    )
 }
 
 

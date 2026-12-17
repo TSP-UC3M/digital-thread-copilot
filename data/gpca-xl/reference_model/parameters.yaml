@@ -20,14 +20,26 @@ constants:
   cumulative_air_bubble_volume:
     value: "0.5"
     source: "assumption, not in S1 (constant CumulativeAirBubbleVolume left open)"
+  low_reservoir_volume:
+    value: "5"
+    source: "assumption, not in S1 (constant LowReservoir left open; S1 asks for more than EmptyReservoir)"
+  reverse_delivery_continuous_minutes:
+    value: "1"
+    source: "assumption, not in S1 (constant RevDeliveryContinuousDuration left open)"
+  reverse_delivery_cumulative_minutes:
+    value: "3"
+    source: "assumption, not in S1 (constant RevDeliveryCumulativeDuration left open; counted over the whole infusion)"
 prescription:
   # Values programmed by the clinician in the scenarios; S1 allows 0 to 999 for each of them.
   basal_rate: {value: "10", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
   patient_bolus_rate: {value: "50", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
   lockout_period: {value: "30", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
   reservoir_volume: {value: "100", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
+  total_volume: {value: "20", source: "scenario value (VTBI total), within 0 to 999 and at most the drug database maximum (S1, section 3.1.1)"}
+  total_duration: {value: "150", source: "scenario value (total duration, minutes), within 0 to 999 (S1, section 3.1.1)"}
 drug_database:
   # One drug of a fictitious hospital drug database; S1 leaves the limits to each hospital.
   drug: "DRUG-A"
   basal_rate_low: {value: "1", source: "assumption, not in S1 (hospital drug database)"}
   basal_rate_high: {value: "20", source: "assumption, not in S1 (hospital drug database)"}
+  volume_high: {value: "20", source: "assumption, not in S1 (maximum safe volume to be infused, hospital drug database)"}

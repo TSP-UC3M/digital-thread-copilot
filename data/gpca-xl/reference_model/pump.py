@@ -4,10 +4,15 @@ A small discrete model, outside the product code: it is the system under test of
 `data/gpca-xl/tests/test-cases.yaml`, not a model of a real pump. It covers the modes OFF, IDLE, BASAL, PATIENT
 BOLUS and PAUSED, the flow monitoring of GPCA-R06 and GPCA-R07, the empty reservoir (GPCA-R08), air in the line
 (GPCA-R09), the patient bolus lockout (GPCA-R05) and the check of a prescription against the drug database
-(GPCA-R11). Rates and volumes are exact fractions, so a value at the limit of a tolerance is compared exactly.
+(GPCA-R11). Batch 1 of `data/gpca-xl` (plan step B3) adds the low reservoir (GPCA-R13), the volume infused
+against the drug database (GPCA-R14), reverse delivery (GPCA-R15), the end of the infusion (GPCA-R16), the
+manual inhibit (GPCA-R17, GPCA-R18) and the choice of the notification of highest priority (GPCA-R19); the
+audio alarm (GPCA-R12, GPCA-R20) is not modelled. Rates and volumes are exact fractions, so a value at the
+limit of a tolerance is compared exactly.
 The values are in `parameters.yaml`, each with its source (S1 or an assumption of the team).
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
 from fractions import Fraction
@@ -39,6 +44,13 @@ OVER_INFUSION = Alarm("over-infusion", "high")
 UNDER_INFUSION = Alarm("under-infusion", "medium")
 EMPTY_RESERVOIR = Alarm("empty-reservoir", "high")
 AIR_EMBOLISM = Alarm("air-embolism", "high")
+LOW_RESERVOIR = Alarm("low-reservoir", "high")
+OVER_INFUSION_VTBI = Alarm("over-infusion-VTBI", "high")
+REVERSE_DELIVERY = Alarm("reverse-delivery", "high")
+INFUSION_COMPLETE = Alarm("infusion-complete", "low")
+INFUSION_MANUALLY_INHIBITED = Alarm("infusion-manually-inhibited", "medium")
+INFUSION_STOPPED_MANUALLY = Alarm("infusion-stopped-manually", "medium")
+RANK = {"low": 1, "medium": 2, "high": 3}
 
 
 @dataclass(frozen=True)
@@ -50,13 +62,19 @@ class Parameters:
     empty_reservoir_volume: Fraction
     single_air_bubble_volume: Fraction
     cumulative_air_bubble_volume: Fraction
+    low_reservoir_volume: Fraction
+    reverse_delivery_continuous: Fraction
+    reverse_delivery_cumulative: Fraction
     basal_rate: Fraction
     patient_bolus_rate: Fraction
     lockout_period: Fraction
     reservoir_volume: Fraction
+    total_volume: Fraction
+    total_duration: Fraction
     drug: str
     basal_rate_low: Fraction
     basal_rate_high: Fraction
+    volume_high: Fraction
 
     @classmethod
     def load(cls, path: Path = PARAMETERS) -> "Parameters":
@@ -72,13 +90,19 @@ class Parameters:
             empty_reservoir_volume=value(constants, "empty_reservoir_volume"),
             single_air_bubble_volume=value(constants, "single_air_bubble_volume"),
             cumulative_air_bubble_volume=value(constants, "cumulative_air_bubble_volume"),
+            low_reservoir_volume=value(constants, "low_reservoir_volume"),
+            reverse_delivery_continuous=value(constants, "reverse_delivery_continuous_minutes"),
+            reverse_delivery_cumulative=value(constants, "reverse_delivery_cumulative_minutes"),
             basal_rate=value(prescription, "basal_rate"),
             patient_bolus_rate=value(prescription, "patient_bolus_rate"),
             lockout_period=value(prescription, "lockout_period"),
             reservoir_volume=value(prescription, "reservoir_volume"),
+            total_volume=value(prescription, "total_volume"),
+            total_duration=value(prescription, "total_duration"),
             drug=database["drug"],
             basal_rate_low=value(database, "basal_rate_low"),
             basal_rate_high=value(database, "basal_rate_high"),
+            volume_high=value(database, "volume_high"),
         )
 
 
@@ -88,6 +112,8 @@ class Prescription:
     basal_rate: Fraction
     patient_bolus_rate: Fraction
     lockout_period: Fraction
+    total_volume: Fraction | None = None
+    total_duration: Fraction | None = None
 
 
 @dataclass
@@ -105,6 +131,11 @@ class Pump:
     """Deviation of the pumping mechanism, as a fraction of the commanded rate (fault injected by a test)."""
     alarms: list[Alarm] = field(default_factory=list)
     air_volume: Fraction = Fraction(0)
+    bolus_inhibited: bool = False
+    volume_infused: Fraction = Fraction(0)
+    infusion_duration: Fraction = Fraction(0)
+    reverse_episode: Fraction = Fraction(0)
+    reverse_total: Fraction = Fraction(0)
 
     # Modes and transitions
     def power_on(self) -> None:
@@ -132,7 +163,7 @@ class Pump:
 
     def request_bolus(self) -> None:
         """Grant a patient bolus only after the lockout period since the end of the last one (GPCA-R05)."""
-        if self.mode is not Mode.BASAL or self.prescription is None:
+        if self.mode is not Mode.BASAL or self.prescription is None or self.bolus_inhibited:
             return
         if self.last_bolus_end is not None and self.clock - self.last_bolus_end <= self.prescription.lockout_period:
             return
@@ -153,6 +184,24 @@ class Pump:
     def raise_alarm(self, alarm: Alarm) -> None:
         if alarm not in self.alarms:
             self.alarms.append(alarm)
+
+    def apply_highest(self, raised: list[tuple[Alarm, Callable[[], None]]]) -> None:
+        """Of the notifications raised at the same time, apply only the actions of the highest priority (GPCA-R19)."""
+        if raised:
+            alarm, actions = max(raised, key=lambda item: RANK[item[0].priority])
+            actions()
+            self.raise_alarm(alarm)
+
+    def return_to_idle(self) -> None:
+        self.mode = Mode.IDLE
+
+    def inhibit(self) -> None:
+        """Infusion inhibit commanded by the clinician (GPCA-R17 in an active infusion, GPCA-R18 in PAUSED mode)."""
+        if self.mode in THERAPY:
+            self.pause(INFUSION_MANUALLY_INHIBITED)
+        elif self.mode is Mode.PAUSED:
+            self.return_to_idle()
+            self.raise_alarm(INFUSION_STOPPED_MANUALLY)
 
     # Flow
     def mode_rate(self) -> Fraction:
@@ -180,11 +229,46 @@ class Pump:
                 self.raise_alarm(UNDER_INFUSION)
         return measured
 
+    def infuse(self, minutes: Fraction) -> None:
+        """Deliver for some minutes, then compare with the programmed totals and the drug database (GPCA-R14, R16)."""
+        if self.mode not in THERAPY or self.prescription is None:
+            return
+        self.clock += minutes
+        self.infusion_duration += minutes
+        self.volume_infused += self.output_rate() * minutes / 60
+        raised = []
+        if self.volume_infused > self.parameters.volume_high:
+            raised.append((OVER_INFUSION_VTBI, lambda: self.pause(OVER_INFUSION_VTBI)))
+        total_volume, total_duration = self.prescription.total_volume, self.prescription.total_duration
+        if (total_duration is not None and self.infusion_duration >= total_duration) or (
+            total_volume is not None and self.volume_infused >= total_volume
+        ):
+            raised.append((INFUSION_COMPLETE, self.return_to_idle))
+        self.apply_highest(raised)
+
+    def reverse_flow(self, minutes: Fraction) -> None:
+        """The drug flows back from the delivery line for some minutes, in one episode (GPCA-R15)."""
+        self.reverse_episode += minutes
+        self.reverse_total += minutes
+        p = self.parameters
+        if self.mode in THERAPY and (
+            self.reverse_episode > p.reverse_delivery_continuous or self.reverse_total > p.reverse_delivery_cumulative
+        ):
+            self.pause(REVERSE_DELIVERY)
+
+    def forward_flow(self) -> None:
+        """The drug flows forward again: the current reverse-delivery episode ends (GPCA-R15)."""
+        self.reverse_episode = Fraction(0)
+
     def reservoir_falls_to(self, volume: Fraction) -> None:
-        """The volume left in the reservoir changes (GPCA-R08)."""
+        """The volume left in the reservoir changes (GPCA-R08, GPCA-R13)."""
         self.reservoir = volume
         if self.mode in THERAPY and volume < self.parameters.empty_reservoir_volume:
             self.pause(EMPTY_RESERVOIR)
+        elif self.mode in THERAPY and volume < self.parameters.low_reservoir_volume:
+            self.end_bolus()
+            self.bolus_inhibited = True
+            self.raise_alarm(LOW_RESERVOIR)
 
     def air_bubble(self, volume: Fraction) -> None:
         """An air bubble passes through the delivery line (GPCA-R09)."""
