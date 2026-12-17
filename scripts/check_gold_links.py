@@ -3,9 +3,12 @@
 Each identifier of data/gpca/gold-links.csv exists, the links are exactly those of the model and of the
 test cases, and each row has a reviewer who is not its author.
 
-Usage: python scripts/check_gold_links.py
+Usage:
+    python scripts/check_gold_links.py                          check data/gpca
+    python scripts/check_gold_links.py --folder data/gpca-xl    check another case study folder (plan B2)
 """
 
+import argparse
 import csv
 import pathlib
 import re
@@ -13,7 +16,8 @@ import sys
 
 import yaml
 
-GPCA = pathlib.Path(__file__).resolve().parents[1] / "data" / "gpca"
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+GPCA = ROOT / "data" / "gpca"
 COLUMNS = ["source_id", "relation", "target_id", "author", "reviewer"]
 
 
@@ -50,17 +54,22 @@ def problems(rows: list[dict[str, str]], ids: set[str], links: set[tuple[str, st
     return found
 
 
-def main() -> int:
-    with (GPCA / "gold-links.csv").open(encoding="utf-8", newline="") as file:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--folder", type=pathlib.Path, default=GPCA, help="case study folder, relative to the repository root"
+    )
+    folder = ROOT / parser.parse_args([] if argv is None else argv).folder
+    with (folder / "gold-links.csv").open(encoding="utf-8", newline="") as file:
         reader = csv.DictReader(file)
         if reader.fieldnames != COLUMNS:
             print(f"unexpected columns: {reader.fieldnames}")
             return 1
         rows = list(reader)
-    found = problems(rows, *expected_links())
+    found = problems(rows, *expected_links(folder))
     print("\n".join([*found, f"{len(rows)} rows, {len(found)} problems"]))
     return 1 if found else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
