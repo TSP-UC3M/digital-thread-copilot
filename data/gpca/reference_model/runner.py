@@ -2,8 +2,10 @@
 
 Each test case of `data/gpca/tests/test-cases.yaml` has one scenario here that follows its Given, When and
 Then on the model of `pump.py`. `execute` runs scenarios and returns a computed result per test case: passed,
-failed with the check that failed, or not-run for a test case without a scenario (for example one drafted by
-the copilot). `junit` writes the results as JUnit XML. A result is always computed, never written by hand.
+failed with the check that failed, error with the type and message of any other exception raised by the
+scenario (the run goes on with the next test case), or not-run for a test case without a scenario (for example
+one drafted by the copilot). `junit` writes the results as JUnit XML. A result is always computed, never written
+by hand.
 """
 
 import importlib.util
@@ -163,7 +165,11 @@ SCENARIOS: Mapping[str, Callable[[Parameters], None]] = {
 
 
 def execute(test_cases: Iterable[str], parameters: Parameters | None = None) -> dict[str, tuple[str, str]]:
-    """Run the scenario of each test case; return its status (passed, failed, not-run) and reason."""
+    """Run the scenario of each test case; return its status (passed, failed, error, not-run) and reason.
+
+    A check that does not hold gives `failed`; any other exception of a scenario gives `error` with the type and
+    message of the exception, and the run goes on with the next test case.
+    """
     p = parameters or Parameters.load()
     results = {}
     for test_case in test_cases:
@@ -175,6 +181,8 @@ def execute(test_cases: Iterable[str], parameters: Parameters | None = None) -> 
             scenario(p)
         except CheckFailed as error:
             results[test_case] = ("failed", str(error))
+        except Exception as error:  # any other exception: an error result, and the run goes on
+            results[test_case] = ("error", f"{type(error).__name__}: {error}".removesuffix(": "))
         else:
             results[test_case] = ("passed", "")
     return results
@@ -186,7 +194,7 @@ def junit(test_cases: list[Mapping], results: Mapping[str, tuple[str, str]]) -> 
     counts = {
         "tests": str(len(test_cases)),
         "failures": str(statuses.count("failed")),
-        "errors": "0",
+        "errors": str(statuses.count("error")),
         "skipped": str(statuses.count("not-run")),
     }
     root = ElementTree.Element("testsuites", {"name": "GPCA case study", **counts})
@@ -206,6 +214,8 @@ def junit(test_cases: list[Mapping], results: Mapping[str, tuple[str, str]]) -> 
         ElementTree.SubElement(case_properties, "property", {"name": "verifies", "value": " ".join(case["verifies"])})
         if status == "failed":
             ElementTree.SubElement(element, "failure", {"message": reason})
+        elif status == "error":
+            ElementTree.SubElement(element, "error", {"message": reason, "type": reason.split(": ", 1)[0]})
         elif status == "not-run":
             ElementTree.SubElement(element, "skipped", {"message": reason})
     ElementTree.indent(root)
