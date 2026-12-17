@@ -105,11 +105,17 @@ def found(call: ToolCall) -> str:
     if call.name == "trace":
         return _count(len(result.get("links", ())), "linked artifact")
     if call.name == "impact":
+        # A list left out of the result (input `kinds`, plan step X1) was not asked for: it is not counted as 0.
         parts = [
-            _count(len(result.get(key, ())), words)
-            for key, words in (("model_elements", "model element"), ("requirements", "requirement"))
+            _count(len(result[key]), words)
+            for key, words in (
+                ("model_elements", "model element"),
+                ("requirements", "requirement"),
+                ("test_cases", "test case"),
+            )
+            if key in result
         ]
-        return f"{', '.join(parts)}, {_count(len(result.get('test_cases', ())), 'test case')} affected"
+        return f"{', '.join(parts)} affected" if parts else "no affected list asked for"
     if call.name == "test_results":
         results = list(result.get("results", ()))
         return _count(len(results), "test case") + (f" ({_statuses(results)})" if results else "")
