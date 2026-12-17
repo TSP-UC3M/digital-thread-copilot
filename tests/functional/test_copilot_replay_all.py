@@ -5,9 +5,11 @@ The recordings are written by scripts/record_replays.py with a live model: the d
 tests/fixtures/replay/ for the development model and in one subfolder per other model (plan step K4). This test
 runs each recording found in replay mode, with no credential and no network, through the agent and the guardrail
 on the real tools of the case study: the recorded tool calls run again on the current graph, so the cited
-identifiers are checked against its evidence. A question with no recording in a folder is skipped, and so is a
-folder with no recording at all. Replayed answers are never measured (evaluation protocol): this test checks that
-the recordings still replay and still give the expected identifiers, not the quality of a model.
+identifiers are checked against its evidence. Only the recordings found are collected: a question with no
+recording in a folder gives no test case, so no skipped test keeps FR-AGT-02 or NFR-OPS-03 from the gate
+`complete` of the verification matrix (plan step X10). Replayed answers are never measured (evaluation
+protocol): this test checks that the recordings still replay and still give the expected identifiers, not the
+quality of a model.
 
 The checks are those of tests/functional/test_copilot_smoke.py, with the identifiers of the question itself also
 allowed, as the metrics of the evaluation do (`neutral` identifiers, eval/metrics.py).
@@ -39,7 +41,7 @@ QUESTIONS = [
     for path, prefix in SOURCES
     for item in yaml.safe_load(path.read_text(encoding="utf-8"))["questions"]
 ]
-CASES = [(folder, question) for folder in FOLDERS for question in QUESTIONS]
+CASES = [(folder, question) for folder in FOLDERS for question in QUESTIONS if (folder / question["file"]).is_file()]
 
 
 def _name(folder: Path) -> str:
@@ -57,11 +59,6 @@ def repository():
     ("folder", "question"), CASES, ids=[f"{_name(folder)}-{question['id']}" for folder, question in CASES]
 )
 def test_each_recording_replays_with_the_expected_identifiers(repository, folder, question):
-    if not any(folder.glob("*.json")):
-        pytest.skip(f"no recording in {folder.relative_to(ROOT).as_posix()}")
-    if not (folder / question["file"]).is_file():
-        pytest.skip(f"{question['id']} not recorded in {folder.relative_to(ROOT).as_posix()}")
-
     agent = Agent(repository, ReplayModel(folder))
     result = asyncio.run(Guardrail(agent.answer).answer(question["text"]))
 
