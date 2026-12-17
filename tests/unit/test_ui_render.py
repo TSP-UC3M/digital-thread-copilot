@@ -85,6 +85,28 @@ def test_step_titles_say_what_each_tool_was_asked_and_what_it_found():
     ]
 
 
+def test_an_impact_list_left_out_of_the_result_is_not_counted_as_zero():
+    calls = (
+        ToolCall("impact", {"id": "GPCA-ME04", "kinds": ["model_element"]}, {"changed": {}, "model_elements": []}),
+        ToolCall(
+            "impact",
+            {"id": "GPCA-R05", "kinds": ["requirement", "test_case"]},
+            {"changed": {}, "requirements": ["a", "b"], "test_cases": ["c"]},
+        ),
+        ToolCall("impact", {"id": "GPCA-R05", "kinds": ["test_case"]}, {"changed": {}, "test_cases": []}),
+        ToolCall("impact", {"id": "GPCA-ME04"}, {"changed": {}}),
+    )
+    turn = Answer(QUESTION, "No supporting artifact found.", (), calls)
+    steps = render.tool_steps(GuardedAnswer(QUESTION, turn.text, (), (turn,), ()))
+
+    assert [step.summary for step in steps] == [
+        "impact GPCA-ME04: 0 model elements affected",
+        "impact GPCA-R05: 2 requirements, 1 test case affected",
+        "impact GPCA-R05: 0 test cases affected",
+        "impact GPCA-ME04: no affected list asked for",
+    ]
+
+
 def test_answer_text_writes_the_trace_returned_by_the_tools():
     question = "Which test case verifies GPCA-R05, and what is its last recorded result?"
     result = {
