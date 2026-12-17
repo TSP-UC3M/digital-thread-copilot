@@ -56,11 +56,11 @@ jobs:
 
   vcrm:
     # Verification matrix (plan step F7): every test is run once, the requirements it verifies are
-    # recorded, and the matrix is published in the run summary even when a test fails. The job fails
-    # when a must requirement verified by test has no test or a test cites an unknown identifier;
-    # a skipped placeholder of tests/unit/planned/ counts as a test (decision PAR-2). The verification
-    # report of step J3 is written beside the matrix and kept with the reports; it does not change the
-    # gate (decision J3-GATE).
+    # recorded, and the matrix is published in the run summary even when a test fails. Gate `complete`
+    # (plan step X10): the job fails as soon as a must requirement is not Passed, unless it is listed
+    # with its reason in requirements/verification-exceptions.yaml, and also when a test cites an
+    # unknown identifier or an exception is no longer true. The verification report of step J3 is
+    # written beside the matrix and kept with the reports.
     name: Verification matrix (VCRM)
     runs-on: ubuntu-latest
     steps:
@@ -76,7 +76,7 @@ jobs:
       - name: Generate the verification matrix
         if: always()
         run: >-
-          python scripts/vcrm.py --fail-on coverage --summary "$GITHUB_STEP_SUMMARY"
+          python scripts/vcrm.py --fail-on complete --summary "$GITHUB_STEP_SUMMARY"
           --report reports/verification-report.md
       - name: Keep the reports
         if: always()

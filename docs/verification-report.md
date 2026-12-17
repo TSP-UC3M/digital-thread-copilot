@@ -6,9 +6,12 @@ status and the evidence that verifies it, then each requirement not verified wit
 verified by test is verified when all the tests that carry its identifier pass in the run below; a
 requirement verified by analysis, inspection or demonstration is verified when a member has recorded the
 evidence in `requirements/requirements.yaml`. The [traceability matrix](traceability.md) links each
-requirement to its objectives, decision records and components. The gate of continuous integration stays
-`scripts/vcrm.py --fail-on coverage`: a must requirement listed here as not verified does not fail a pull
-request (decision J3-GATE).
+requirement to its objectives, decision records and components.
+
+The gate of continuous integration is `scripts/vcrm.py --fail-on complete`: a pull request fails as soon as
+a must requirement is not verified, unless it is listed with its reason in
+`requirements/verification-exceptions.yaml` (section [Accepted exceptions](#accepted-exceptions)).
+{ .v2 }
 
 Test results: not run in this version of the page; the published site shows those of the last run on `main`.
 
@@ -74,6 +77,11 @@ Validation checks the need (the hypothesis, the users), not the specification.
 | VAL-02 | Demonstration (D) | Pending | - | Not measured: step I3 dropped, no participant outside the group (decisions T1-FI, T9 option c); listed on the page of improvements after the defense. |
 | VAL-03 | Demonstration (D) | Pending | - | - |
 | VAL-04 | Inspection (I) | In progress | Issue #15, closed on 2026-11-29 with the oral confirmations of 2026-11-19 and 2026-11-26 (decision A2-O). | The remarks of the professor, each with a commit or a recorded 'no change', are not checked yet. Also verifies OE1, a study objective that no system requirement traces (decision C1-2). |
+
+## Accepted exceptions { .v2 }
+
+None: every must requirement has to be verified.
+{ .v2 }
 
 ## Rehearsal on a clean machine (step J5)
 

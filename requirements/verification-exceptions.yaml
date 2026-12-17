@@ -1,0 +1,11 @@
+# Accepted exceptions of the gate of continuous integration (plan step X10).
+#
+# The job "Verification matrix (VCRM)" of .github/workflows/ci.yml runs `scripts/vcrm.py --fail-on complete`:
+# it fails as soon as a must requirement of requirements/requirements.yaml is not Passed, unless that
+# requirement is listed here with its reason. Keep this list true:
+#   - add an entry only for a must requirement that cannot be verified now, with the reason;
+#   - remove the entry in the pull request that verifies the requirement (the gate fails on an exception
+#     whose requirement is Passed, unknown, removed or not a must);
+#   - an exception never hides a Failed requirement, nor a must requirement verified by test without any test.
+# The verification report (docs/verification-report.md) lists these exceptions.
+exceptions: []

@@ -3,6 +3,7 @@
     python scripts/vcrm.py                       write reports/vcrm.md and reports/vcrm.csv
     python scripts/vcrm.py --summary FILE        also append the Markdown matrix to FILE ($GITHUB_STEP_SUMMARY in CI)
     python scripts/vcrm.py --fail-on coverage    stricter exit rule, see below
+    python scripts/vcrm.py --fail-on complete    gate of continuous integration (plan step X10), see below
     python scripts/vcrm.py --report FILE         also write the verification report of step J3 to FILE
     python scripts/vcrm.py --report docs/verification-report.md --without-results
                                                  write the committed version of the report, without test results
@@ -26,14 +27,20 @@ Exit code 1 when the rule chosen with --fail-on is broken:
                            status passed or failed without evidence, any requirement Failed (a validation
                            activity marked failed, such as a rejected hypothesis, is reported, not an error)
     coverage               consistency, and every must requirement verified by test has at least one test
-    complete               consistency, and every must requirement is Passed (final verification, step J3)
+    complete               coverage, and every must requirement is Passed unless it is an accepted exception
+                           (final verification, steps J3 and X10)
 Without a baseline in the repository the matrix only lists the evidence, and the exit code is 0.
+
+Accepted exceptions (requirements/verification-exceptions.yaml, plan step X10): a must requirement listed there with
+its reason may stay not Passed under `complete`. The list must stay true: an exception that names an unknown,
+removed, should or could requirement, or a requirement that is Passed, breaks the rule `complete`; an exception
+never hides a Failed requirement (consistency) nor a must requirement verified by test without any test (coverage).
 
 The verification report (plan step J3, docs/verification-report.md) lists every must requirement with its status
 and its evidence (the files of its passing tests and the run, or the evidence recorded in the baseline), then every
-requirement not verified with its reason (verification.observations of the baseline). The docs workflow writes it
-with the results of a test run before every build of the site; the committed version has no test results. Writing
-the report never changes the exit code: the gate stays the rule chosen with --fail-on (decision J3-GATE).
+requirement not verified with its reason (verification.observations of the baseline), then the accepted exceptions.
+The docs workflow writes it with the results of a test run before every build of the site; the committed version
+has no test results. Writing the report never changes the exit code: the gate is the rule chosen with --fail-on.
 """
 
 from __future__ import annotations
@@ -64,6 +71,8 @@ REPOSITORY = "https://github.com/TSP-UC3M/digital-thread-copilot"
 NOT_RUN = "Not run here"
 NO_RUN_LABEL = "not run in this version of the page; the published site shows those of the last run on `main`"
 NO_REASON = "**No reason recorded in the baseline**"
+V2 = "{ .v2 }"  # last line of a paragraph added for version 2 (decision V2-TEAL, attr_list)
+EXCEPTIONS_FILE = "requirements/verification-exceptions.yaml"
 COLUMNS = (
     "ID",
     "Subsystem",
@@ -103,6 +112,7 @@ class Matrix:
     errors: list[str]
     baseline_found: bool
     tests_total: int = 0
+    exceptions: dict[str, str] = field(default_factory=dict)
 
 
 def ci_run() -> tuple[str, str]:
@@ -146,7 +156,7 @@ def joined(value) -> str:
     return "" if value is None else str(value)
 
 
-def build(baseline: dict | None, evidence: dict[str, dict]) -> Matrix:
+def build(baseline: dict | None, evidence: dict[str, dict], exceptions: dict[str, str] | None = None) -> Matrix:
     environment, run_link = ci_run()
     errors: list[str] = []
     rows: list[Row] = []
@@ -244,7 +254,8 @@ def build(baseline: dict | None, evidence: dict[str, dict]) -> Matrix:
     for row in rows:
         if row.status == "Failed":
             errors.append(f"{row.values['ID']}: Failed")
-    return Matrix(rows, validation, removed, unlinked, unknown, errors, baseline is not None, len(evidence))
+    found = baseline is not None
+    return Matrix(rows, validation, removed, unlinked, unknown, errors, found, len(evidence), dict(exceptions or {}))
 
 
 def violations(matrix: Matrix, level: str) -> list[str]:
@@ -257,8 +268,28 @@ def violations(matrix: Matrix, level: str) -> list[str]:
             if r.values["Method"] == METHODS["test"] and not r.tests
         ]
     if level == "complete":
-        found += [f"{r.values['ID']}: must requirement not Passed ({r.status})" for r in musts if r.status != "Passed"]
+        found += [
+            f"{r.values['ID']}: must requirement not Passed ({r.status}) and not an accepted exception"
+            for r in musts
+            if r.status != "Passed" and r.values["ID"] not in matrix.exceptions
+        ]
+        found += exception_problems(matrix)
     return found
+
+
+def exception_problems(matrix: Matrix) -> list[str]:
+    """Accepted exceptions that are no longer true: each must name an active must requirement that is not Passed."""
+    rows = {row.values["ID"]: row for row in matrix.requirements}
+    problems = []
+    for rid in matrix.exceptions:
+        row = rows.get(rid)
+        if row is None:
+            problems.append(f"{rid}: accepted exception for an unknown or removed requirement ({EXCEPTIONS_FILE})")
+        elif row.priority != "M":
+            problems.append(f"{rid}: accepted exception for a requirement that is not a must ({EXCEPTIONS_FILE})")
+        elif row.status == "Passed":
+            problems.append(f"{rid}: Passed, remove its accepted exception from {EXCEPTIONS_FILE}")
+    return problems
 
 
 def cell(text: str) -> str:
@@ -285,6 +316,8 @@ def to_markdown(matrix: Matrix, level: str) -> str:
         f"| {counts['No evidence']} | {counts['Failed']} | {share} |",
         "",
         f"Removed requirements, not listed: {len(matrix.removed)}. Exit rule: `{level}`.",
+        "",
+        f"Accepted exceptions ({EXCEPTIONS_FILE}): {', '.join(matrix.exceptions) or 'none'}.",
         "",
         "| ID | Parent | Method | Tests (passed/total) | Status | Acceptance criterion |",
         "|---|---|---|---|---|---|",
@@ -391,9 +424,12 @@ def to_report(matrix: Matrix, label: str, ref: str | None) -> str:
         "verified by test is verified when all the tests that carry its identifier pass in the run below; a",
         "requirement verified by analysis, inspection or demonstration is verified when a member has recorded the",
         "evidence in `requirements/requirements.yaml`. The [traceability matrix](traceability.md) links each",
-        "requirement to its objectives, decision records and components. The gate of continuous integration stays",
-        "`scripts/vcrm.py --fail-on coverage`: a must requirement listed here as not verified does not fail a pull",
-        "request (decision J3-GATE).",
+        "requirement to its objectives, decision records and components.",
+        "",
+        "The gate of continuous integration is `scripts/vcrm.py --fail-on complete`: a pull request fails as soon as",
+        "a must requirement is not verified, unless it is listed with its reason in",
+        f"`{EXCEPTIONS_FILE}` (section [Accepted exceptions](#accepted-exceptions)).",
+        V2,
         "",
         f"Test results: {label}.",
         "",
@@ -469,6 +505,18 @@ def to_report(matrix: Matrix, label: str, ref: str | None) -> str:
     if matrix.errors:
         lines += ["", "## Problems found by the matrix", ""]
         lines += [f"- {cell(problem)}" for problem in matrix.errors]
+    lines += ["", "## Accepted exceptions { .v2 }", ""]
+    if matrix.exceptions:
+        lines += [
+            "Must requirements that may stay not verified without failing the gate, with their reason.",
+            V2,
+            "",
+            f"| {v2('ID')} | {v2('Reason')} |",
+            "| --- | --- |",
+        ]
+        lines += [f"| {v2(rid)} | {v2(cell(why))} |" for rid, why in matrix.exceptions.items()]
+    else:
+        lines += ["None: every must requirement has to be verified.", V2]
     lines += [
         "",
         "## Rehearsal on a clean machine (step J5)",
@@ -478,6 +526,11 @@ def to_report(matrix: Matrix, label: str, ref: str | None) -> str:
         "[Rehearsal on a clean machine](process/rehearsal-clean-machine.md).",
     ]
     return "\n".join(lines) + "\n"
+
+
+def v2(text: str) -> str:
+    """Text added for version 2 inside a table cell (decision V2-TEAL)."""
+    return f'<span class="v2">{text}</span>'
 
 
 def write_csv(matrix: Matrix, path: Path) -> None:
@@ -498,6 +551,26 @@ def load(path: Path) -> dict | None:
     return data
 
 
+def load_exceptions(path: Path) -> dict[str, str]:
+    """Accepted exceptions of the rule `complete`, by identifier; none when the file does not exist."""
+    if not path.exists():
+        return {}
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    entries = data.get("exceptions") if isinstance(data, dict) else None
+    if not isinstance(entries, list):
+        raise ValueError(f"{path}: expected a mapping with an 'exceptions' list")
+    found: dict[str, str] = {}
+    for index, entry in enumerate(entries):
+        rid = str(entry.get("id", "")).strip() if isinstance(entry, dict) else ""
+        reason = str(entry.get("reason", "") or "").strip() if isinstance(entry, dict) else ""
+        if not rid or not reason:
+            raise ValueError(f"{path}: exception number {index + 1} needs an id and a reason")
+        if rid in found:
+            raise ValueError(f"{path}: {rid} listed twice")
+        found[rid] = reason
+    return found
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--requirements", type=Path, default=ROOT / "requirements" / "requirements.yaml")
@@ -505,6 +578,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=ROOT / "reports", help="folder of vcrm.md and vcrm.csv")
     parser.add_argument("--summary", type=Path, help="append the Markdown matrix to this file")
     parser.add_argument("--fail-on", choices=LEVELS, default="consistency")
+    parser.add_argument(
+        "--exceptions",
+        type=Path,
+        default=ROOT / EXCEPTIONS_FILE,
+        help="accepted exceptions of the rule complete (must requirements that may stay not verified)",
+    )
     parser.add_argument("--report", type=Path, help="write the verification report of step J3 to this file")
     parser.add_argument(
         "--without-results", action="store_true", help="write the report without test results (committed version)"
@@ -513,11 +592,12 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         baseline = load(args.requirements)
+        exceptions = load_exceptions(args.exceptions)
     except (ValueError, yaml.YAMLError) as error:
-        print(f"VCRM: unreadable baseline: {error}", file=sys.stderr)
+        print(f"VCRM: unreadable baseline or exceptions: {error}", file=sys.stderr)
         return 1
     evidence = json.loads(args.evidence.read_text(encoding="utf-8")) if args.evidence.exists() else {}
-    matrix = build(baseline, evidence)
+    matrix = build(baseline, evidence, exceptions)
     markdown = to_markdown(matrix, args.fail_on)
 
     args.out.mkdir(parents=True, exist_ok=True)
