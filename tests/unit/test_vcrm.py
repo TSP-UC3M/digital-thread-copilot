@@ -36,8 +36,12 @@ def run(tmp_path, monkeypatch):
     for name in ("GITHUB_RUN_ID", "GITHUB_REPOSITORY", "GITHUB_SERVER_URL", "RUNNER_OS"):
         monkeypatch.delenv(name, raising=False)
 
-    def _run(requirements=None, evidence=None, *options):
+    def _run(requirements=None, evidence=None, *options, exceptions=None):
+        # The accepted exceptions of the repository never leak into a hand-made baseline.
         args = ["--out", str(tmp_path / "reports"), "--evidence", str(tmp_path / "evidence.json")]
+        args += ["--exceptions", str(tmp_path / "exceptions.yaml")]
+        if exceptions is not None:
+            (tmp_path / "exceptions.yaml").write_text(yaml.safe_dump({"exceptions": exceptions}), encoding="utf-8")
         baseline = tmp_path / "requirements.yaml"
         if requirements is not None:
             baseline.write_text(yaml.safe_dump(requirements), encoding="utf-8")
@@ -266,7 +270,8 @@ def test_report_without_results_invents_no_test_result(run, tmp_path):
 
 def test_committed_report_is_the_generated_report_without_results():
     baseline = yaml.safe_load((ROOT / "requirements" / "requirements.yaml").read_text(encoding="utf-8"))
-    expected = vcrm.to_report(vcrm.build(baseline, {}), vcrm.NO_RUN_LABEL, None)
+    exceptions = vcrm.load_exceptions(ROOT / vcrm.EXCEPTIONS_FILE)
+    expected = vcrm.to_report(vcrm.build(baseline, {}, exceptions), vcrm.NO_RUN_LABEL, None)
     page = (ROOT / "docs" / "verification-report.md").read_text(encoding="utf-8")
     assert page == expected, "run: python scripts/vcrm.py --report docs/verification-report.md --without-results"
 
@@ -285,3 +290,104 @@ def test_each_must_that_cannot_be_verified_yet_has_a_reason_in_the_baseline():
         open_ = req["id"] in placeholders if ver["method"] == "test" else ver.get("status", "pending") != "passed"
         if open_:
             assert ver.get("observations", "").strip(), f"{req['id']}: give the reason in verification.observations"
+
+
+# Gate `complete` with accepted exceptions (plan step X10).
+
+
+def exception(rid, reason="reason of the exception"):
+    return {"id": rid, "reason": reason}
+
+
+def test_gate_complete_fails_on_a_must_not_passed_unless_it_is_an_accepted_exception(run, capsys):
+    baseline = {"requirements": [requirement("R-1"), requirement("R-2"), requirement("R-3", method="inspection")]}
+    evidence = {
+        "t::a": {"requirements": ["R-1"], "outcome": "passed"},
+        "t::b": {"requirements": ["R-2"], "outcome": "skipped"},
+    }
+    code, _, _ = run(baseline, evidence, "--fail-on", "complete")
+    assert code == 1
+    err = capsys.readouterr().err
+    assert "R-2: must requirement not Passed (In progress) and not an accepted exception" in err
+    assert "R-3: must requirement not Passed (Pending) and not an accepted exception" in err
+    assert "R-1" not in err
+    accepted = [exception("R-2"), exception("R-3")]
+    code, text, _ = run(baseline, evidence, "--fail-on", "complete", exceptions=accepted)
+    assert code == 0
+    assert "Accepted exceptions (requirements/verification-exceptions.yaml): R-2, R-3." in text
+
+
+def test_gate_complete_fails_on_an_exception_that_is_no_longer_true(run, capsys):
+    baseline = {
+        "requirements": [
+            requirement("R-1"),
+            requirement("R-2", priority="S"),
+            requirement("R-9") | {"status": "removed"},
+        ]
+    }
+    evidence = {"t::a": {"requirements": ["R-1"], "outcome": "passed"}}
+    accepted = [exception("R-1"), exception("R-2"), exception("R-9"), exception("R-404")]
+    code, _, _ = run(baseline, evidence, "--fail-on", "complete", exceptions=accepted)
+    assert code == 1
+    err = capsys.readouterr().err
+    assert "R-1: Passed, remove its accepted exception from requirements/verification-exceptions.yaml" in err
+    assert "R-2: accepted exception for a requirement that is not a must" in err
+    assert "R-9: accepted exception for an unknown or removed requirement" in err
+    assert "R-404: accepted exception for an unknown or removed requirement" in err
+    # Other rules do not read the exceptions: the gate of step F7 still passes.
+    assert run(baseline, evidence, "--fail-on", "coverage", exceptions=accepted)[0] == 0
+
+
+def test_an_exception_never_hides_a_failed_requirement_or_a_missing_test(run, capsys):
+    baseline = {"requirements": [requirement("R-1"), requirement("R-2")]}
+    evidence = {"t::a": {"requirements": ["R-1"], "outcome": "failed"}}
+    accepted = [exception("R-1"), exception("R-2")]
+    code, _, _ = run(baseline, evidence, "--fail-on", "complete", exceptions=accepted)
+    assert code == 1
+    err = capsys.readouterr().err
+    assert "R-1: Failed" in err
+    assert "R-2: must requirement verified by test has no test" in err
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        "exceptions: [{id: R-1}]",
+        "exceptions: [{id: R-1, reason: a}, {id: R-1, reason: b}]",
+        "exceptions: R-1",
+        "- R-1",
+    ],
+)
+def test_an_unreadable_exceptions_file_fails_every_rule(tmp_path, capsys, content):
+    (tmp_path / "exceptions.yaml").write_text(content, encoding="utf-8")
+    (tmp_path / "requirements.yaml").write_text(yaml.safe_dump({"requirements": [requirement("R-1")]}), "utf-8")
+    options = ["--requirements", "requirements.yaml", "--exceptions", "exceptions.yaml", "--out", "reports"]
+    code = vcrm.main([option if option.startswith("--") else str(tmp_path / option) for option in options])
+    assert code == 1
+    assert "unreadable baseline or exceptions" in capsys.readouterr().err
+
+
+def test_report_lists_the_accepted_exceptions_in_teal(run, tmp_path):
+    report = tmp_path / "verification-report.md"
+    baseline = {"requirements": [requirement("R-1"), requirement("R-2")]}
+    evidence = {"tests/unit/test_a.py::test_one": {"requirements": ["R-1", "R-2"], "outcome": "passed"}}
+    run(baseline, evidence, "--report", str(report), exceptions=[exception("R-2", "why | not")])
+    text = report.read_text(encoding="utf-8")
+    assert "`scripts/vcrm.py --fail-on complete`" in text
+    rows = section(text, "## Accepted exceptions { .v2 }")
+    assert '| <span class="v2">R-2</span> | <span class="v2">why \\| not</span> |' in rows
+    run(baseline, evidence, "--report", str(report), exceptions=[])
+    assert "None: every must requirement has to be verified.\n{ .v2 }\n" in report.read_text(encoding="utf-8")
+
+
+def test_each_exception_of_the_repository_names_an_active_must_requirement():
+    # Whether the requirement is still not Passed is checked by the gate itself, from the test run of the job.
+    baseline = yaml.safe_load((ROOT / "requirements" / "requirements.yaml").read_text(encoding="utf-8"))
+    musts = {req["id"] for req in baseline["requirements"] if req["priority"] == "M" and req["status"] != "removed"}
+    exceptions = vcrm.load_exceptions(ROOT / vcrm.EXCEPTIONS_FILE)
+    assert set(exceptions) <= musts
+
+
+def test_ci_runs_the_gate_complete():
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    assert "python scripts/vcrm.py --fail-on complete" in workflow
