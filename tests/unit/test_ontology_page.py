@@ -19,7 +19,16 @@ def test_page_maps_at_least_five_terms_to_oslc():
 
 def test_page_lists_every_competency_question():
     page = ontology_page.render()
-    assert page.count("```sparql") == len(ontology_page.questions()) == 5
+    assert page.count("```sparql") == len(ontology_page.questions()) == 10
+
+
+def test_only_the_questions_added_for_version_2_are_marked():
+    page = ontology_page.render()
+    marked = [title for title, _, v2 in ontology_page.questions() if v2]
+    assert [title.split(" ", 1)[0] for title in marked] == ["CQ06", "CQ07", "CQ08", "CQ09", "CQ10"]
+    for title, query, v2 in ontology_page.questions():
+        assert (f"### {title} {{ .v2 }}" in page) is v2
+        assert ontology_page.V2_MARK not in query
 
 
 def test_unknown_argument_prints_the_usage(capsys):
