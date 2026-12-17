@@ -9,7 +9,7 @@ of the published documentation (`docs/case-study.md`, generated from the same gr
 
 import json
 import re
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -18,6 +18,7 @@ from digital_thread_copilot.copilot.commands import Command
 from digital_thread_copilot.copilot.guardrail import GuardedAnswer
 from digital_thread_copilot.copilot.ports import ToolCall
 from digital_thread_copilot.copilot.proposals import ProposalError, ToolError
+from digital_thread_copilot.copilot.review import WorkingCopyChanges
 from digital_thread_copilot.ui import picture, subgraph
 
 Ask = Callable[[str], Awaitable[GuardedAnswer]]
@@ -123,13 +124,20 @@ def found(call: ToolCall) -> str:
         return _count(len(result.get("requirements", ())), "requirement") + " without test case"
     if call.name == "search":
         return _count(len(result.get("results", ())), "matching artifact")
+    if call.name == "change_review":
+        return (
+            f"{_count(len(result.get('test_cases_to_rerun', ())), 'test case')} to re-run, "
+            f"{_count(len(result.get('requirements_without_test', ())), 'requirement')} without test"
+        )
     return "done"
 
 
 def _subject(arguments: Mapping[str, Any]) -> str:
-    for key in ("id", "satisfied_by", "query"):
+    for key in ("id", "satisfied_by", "query", "changed"):
         value = arguments.get(key) if isinstance(arguments, Mapping) else None
         if value:
+            if key == "changed" and isinstance(value, list):
+                return ", ".join(str(item) for item in value)
             return f'"{value}"' if key == "query" else str(value)
     return ""
 
@@ -232,6 +240,14 @@ class Workspace(Protocol):
         """Answer with the profile `generation` of the agent (plan step H5, decision H5-T), behind the guardrail."""
         ...
 
+    async def ask_review(self, changed: Sequence[str]) -> GuardedAnswer:
+        """Review the change of the artifacts `changed` with the profile `review` (plan steps X4 and X18)."""
+        ...
+
+    def review_changes(self) -> WorkingCopyChanges:
+        """The artifacts that the working copy changed, added or removed against the case study (plan step X6)."""
+        ...
+
 
 CONFIRM = "confirm"
 CANCEL = "cancel"
@@ -247,6 +263,13 @@ ARCHITECTURE_COMMAND = "/architecture"
 
 _ARCHITECTURE = re.compile(r"\s*/architecture\s+(.+?)\s*", re.IGNORECASE | re.DOTALL)
 
+REVIEW_COMMAND = "/review"
+"""Chat command that reviews a change with the profile `review` (plan steps X4 and X18): `/review GPCA-ME03 GPCA-R01`
+reviews the named artifacts; `/review` alone reviews what the working copy changed against the case study."""
+
+_REVIEW = re.compile(r"\s*/review(?:\s+(.*?))?\s*", re.IGNORECASE | re.DOTALL)
+_SEPARATORS = re.compile(r"[\s,;]+")
+
 NO_WORKSPACE = "This chat cannot write proposals: it was started without a working copy of the case study."
 
 
@@ -260,6 +283,90 @@ def architecture_request(text: str) -> str | None:
     """The request of an `/architecture <request>` message, without the command; None for any other message."""
     match = _ARCHITECTURE.fullmatch(text)
     return match[1] if match else None
+
+
+def review_request(text: str) -> tuple[str, ...] | None:
+    """The identifiers of a `/review` message, in upper case and without repeats; empty for `/review` alone, which
+    reviews the working copy; None for any other message."""
+    match = _REVIEW.fullmatch(text)
+    if match is None:
+        return None
+    words = (word.upper() for word in _SEPARATORS.split(match[1] or "") if word)
+    return tuple(dict.fromkeys(words))
+
+
+def _identifiers(identifiers: Sequence[str]) -> str:
+    return ", ".join(linked(identifier) for identifier in identifiers) if identifiers else "none"
+
+
+NO_CHANGE = (
+    "Nothing to review: no model element, requirement or test case was changed or added in the working copy of the "
+    "case study. Name the changed artifacts, for example `/review GPCA-ME03 GPCA-R01`."
+)
+
+
+def working_copy_text(changes: WorkingCopyChanges) -> str:
+    """What `/review` alone found in the working copy: changed, added and removed artifacts, and what it reviews."""
+    lines = [
+        "**Changes of the working copy** (against the case study):",
+        "",
+        f"- Changed: {_identifiers(changes.changed)}",
+        f"- Added: {_identifiers(changes.added)}",
+        f"- Removed: {_identifiers(changes.removed)}",
+    ]
+    if changes.removed:
+        lines += ["", "A removed artifact is not in the graph of the working copy any more: it is not reviewed."]
+    if not changes.to_review:
+        return "\n".join([*lines, "", NO_CHANGE])
+    return "\n".join([*lines, "", f"Reviewing {_identifiers(changes.to_review)}."])
+
+
+_KIND_WORDS = {"model_element": "model element", "requirement": "requirement", "test_case": "test case"}
+
+
+def review_report(answer: GuardedAnswer) -> str:
+    """The report of the last successful `change_review` call of the accepted turn, read from its result only:
+    for each changed artifact what it affects, then the test cases to re-run and the requirements left without a
+    test. Empty when the accepted turn has no such call (for example the fixed reply of the guardrail)."""
+    results = [call.result for call in subgraph.accepted_calls(answer) if call.name == "change_review" and call.result]
+    if not results:
+        return ""
+    result = results[-1]
+    lines = ["**Change review** (result of the tool `change_review`):", ""]
+    for change in result.get("changes", ()):
+        kind = _KIND_WORDS.get(change.get("kind", ""), change.get("kind", ""))
+        lines.append(f"- {linked(change['id'])} ({kind}) affects:")
+        for key, words in (
+            ("model_elements", "Model elements"),
+            ("requirements", "Requirements"),
+            ("test_cases", "Test cases"),
+        ):
+            lines.append(f"    - {words}: {_identifiers(change.get(key, ()))}")
+    lines += ["", f"**Test cases to re-run:** {_identifiers(result.get('test_cases_to_rerun', ()))}", ""]
+    untested = result.get("requirements_without_test", ())
+    if untested:
+        lines.append("**Requirements left without a test:**")
+        lines += ["", *(f"- {linked(row['id'])} {row.get('title', '')}".rstrip() for row in untested)]
+    else:
+        lines.append("**Requirements left without a test:** none")
+    return "\n".join(lines)
+
+
+NO_REVIEW_RECORDING = (
+    "There is no recorded review of this change. In replay mode only the recorded questions have an answer, and no "
+    "review is recorded yet: start the chat with a live model to review a change."
+)
+
+
+def review_error_text(error: Exception) -> str:
+    """Message shown when a change cannot be reviewed; a missing recording in replay mode is said as such."""
+    return NO_REVIEW_RECORDING if isinstance(error, LookupError) else error_text(error)
+
+
+def review_text(answer: GuardedAnswer) -> str:
+    """The answer of the profile `review`, then the report of its tool call."""
+    report = review_report(answer)
+    return answer_text(answer) + (f"\n\n{report}" if report else "")
 
 
 def proposal_text(command: Command) -> str:

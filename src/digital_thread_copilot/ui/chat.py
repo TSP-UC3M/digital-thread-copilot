@@ -4,6 +4,7 @@ Importing this module registers the handlers with Chainlit. `configure` gives th
 the composition root, the suggested questions and the workspace that drafts and writes proposals; the handlers only
 call them and show the result. A proposal (a draft asked with `/draft`, or one returned by the agent) is shown, then
 the engineer confirms or cancels it with two buttons; nothing is written without confirmation (decision H8-W2).
+`/review` reviews a change with the profile `review` and shows its report (plan steps X4 and X18); it writes nothing.
 """
 
 import asyncio
@@ -43,10 +44,14 @@ async def starters(user=None, language=None) -> list[cl.Starter]:
 
 @cl.on_message
 async def on_message(message: cl.Message) -> None:
-    """A `/draft` request, an `/architecture` request or one question in: the tool steps, the answer, then its
-    proposals to confirm."""
+    """A `/draft` request, an `/architecture` request, a `/review` request or one question in: the tool steps, the
+    answer, then its proposals to confirm."""
     if _ask is None:
         raise RuntimeError("the web chat is not configured: start it with `dtc serve`")
+    changed = render.review_request(message.content)
+    if changed is not None:
+        await review(changed)
+        return
     requirement = render.draft_request(message.content)
     if requirement is not None:
         await draft(requirement)
@@ -64,28 +69,49 @@ async def on_message(message: cl.Message) -> None:
         LOGGER.exception("no answer to the question %r", message.content)
         await cl.ErrorMessage(content=render.error_text(error), author=config.ui.name).send()
         return
+    await show_steps(answer)
+    await cl.Message(content=render.answer_text(answer), elements=picture(answer)).send()
+    for proposal in answer.proposals:
+        await confirm(proposal)
+
+
+async def show_steps(answer) -> None:
+    """One step of the chat per tool call of the answer, with its input and its output or error."""
     for view in render.tool_steps(answer):
         async with cl.Step(name=view.summary or view.name, type="tool", language=view.language) as step:
             step.input = view.input
             step.output = view.output
             step.is_error = view.is_error
+
+
+def picture(answer) -> list[cl.Image]:
+    """The picture of the subgraph returned by the tools of the answer, if any (plan step H9)."""
     drawing = render.subgraph_picture(answer)
-    elements = (
-        [
-            cl.Image(
-                name=render.PICTURE_NAME,
-                content=drawing.encode("utf-8"),
-                mime="image/svg+xml",
-                display="inline",
-                size="large",
-            )
-        ]
-        if drawing
-        else []
-    )
-    await cl.Message(content=render.answer_text(answer), elements=elements).send()
-    for proposal in answer.proposals:
-        await confirm(proposal)
+    if not drawing:
+        return []
+    content = drawing.encode("utf-8")
+    return [cl.Image(name=render.PICTURE_NAME, content=content, mime="image/svg+xml", display="inline", size="large")]
+
+
+async def review(changed: tuple[str, ...]) -> None:
+    """Review the artifacts `changed`, or the changes of the working copy when none is named; nothing is written."""
+    if _workspace is None:
+        await cl.ErrorMessage(content=render.NO_WORKSPACE, author=config.ui.name).send()
+        return
+    try:
+        if not changed:
+            changes = await asyncio.to_thread(_workspace.review_changes)
+            await cl.Message(content=render.working_copy_text(changes)).send()
+            changed = changes.to_review
+            if not changed:
+                return
+        answer = await _workspace.ask_review(changed)
+    except Exception as error:  # shown to the user; the details go to the log and the server keeps running
+        LOGGER.exception("no review of %s", ", ".join(changed) or "the working copy")
+        await cl.ErrorMessage(content=render.review_error_text(error), author=config.ui.name).send()
+        return
+    await show_steps(answer)
+    await cl.Message(content=render.review_text(answer), elements=picture(answer)).send()
 
 
 async def draft(requirement: str) -> None:

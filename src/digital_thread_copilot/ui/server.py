@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from digital_thread_copilot.ui.assets import PUBLIC_FILES
-from digital_thread_copilot.ui.render import ARTIFACTS_PAGE, DRAFT_COMMAND, Ask, Workspace
+from digital_thread_copilot.ui.render import ARTIFACTS_PAGE, DRAFT_COMMAND, REVIEW_COMMAND, Ask, Workspace
 
 NAME = "Digital thread copilot"
 
@@ -29,6 +29,10 @@ suggested questions.
 To draft a test case for a requirement without one, type `{draft} GPCA-R12` (also suggested). The draft is \
 shown with the buttons Confirm and Cancel: nothing is written until you confirm, and only to a working copy of \
 the case study, never to the files of the repository.
+
+To review a change, type `{review} GPCA-ME03 GPCA-R01` with the identifiers of the changed artifacts, or \
+`{review}` alone for the artifacts written to the working copy: the report lists the artifacts each change \
+affects, the test cases to re-run and the requirements left without a test. A review writes nothing.
 """
 
 
@@ -36,7 +40,8 @@ def prepare(app_root: Path) -> None:
     """Write the welcome text, the logo, the favicon and the theme in the Chainlit application folder."""
     public = app_root / "public"
     public.mkdir(parents=True, exist_ok=True)
-    (app_root / "chainlit.md").write_text(README.format(page=ARTIFACTS_PAGE, draft=DRAFT_COMMAND), encoding="utf-8")
+    welcome = README.format(page=ARTIFACTS_PAGE, draft=DRAFT_COMMAND, review=REVIEW_COMMAND)
+    (app_root / "chainlit.md").write_text(welcome, encoding="utf-8")
     for name, content in PUBLIC_FILES.items():
         (public / name).write_text(content, encoding="utf-8")
 

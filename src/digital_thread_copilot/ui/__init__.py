@@ -11,7 +11,7 @@ and writes the proposals confirmed in the chat (decision H8-W2).
 - `picture`: the SVG picture of that subgraph (plan step H9); no Chainlit.
 - `assets`: logo, favicon, theme and colours of the artifact kinds.
 - `chat`: the Chainlit handlers (suggested questions, one message in, tool steps, the answer and its picture out;
-  a proposal shown with Confirm and Cancel).
+  a proposal shown with Confirm and Cancel; `/review` shows the report of a change review, plan step X18).
 - `app`: the file that Chainlit loads; it only imports `chat`.
 - `server`: writes the look of the chat in the application folder and starts the Chainlit server.
 """
