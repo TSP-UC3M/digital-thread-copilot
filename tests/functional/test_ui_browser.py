@@ -7,8 +7,9 @@ artifacts as links to their section of the artifacts page, and the picture of th
 `dtc serve` process in replay mode (no credential).
 
 The browser itself is not a Python package: it is installed with `python -m playwright install chromium` (CI:
-`--with-deps`). Where it is missing the test is skipped, except in CI (variable `CI` set, as on GitHub Actions),
-where a missing browser fails the test so that the check can never pass silently.
+`--with-deps`). Where it is missing, or where the driver of Playwright cannot start (as in the Docker image, which has
+no browser), the test is skipped, except in CI (variable `CI` set, as on GitHub Actions), where it fails so that the
+check can never pass silently.
 """
 
 import os
@@ -26,19 +27,36 @@ ANSWER_TIMEOUT_MS = 60_000
 MISSING_BROWSER = "Executable doesn't exist"
 
 
+def skip_outside_ci(reason):
+    """Skips the test where the browser cannot run, except in CI, where the caller raises the error instead."""
+    if os.environ.get("CI"):
+        return
+    pytest.skip(reason)
+
+
 @pytest.fixture(scope="module")
 def browser():
-    with sync_api.sync_playwright() as playwright:
+    # The driver of Playwright is a Node program shipped in the wheel. It does not start on a system that lacks one of
+    # its libraries, such as libatomic on the python:3.12-slim image of the Dockerfile: the error is then a plain
+    # Exception, raised before any browser is launched.
+    try:
+        playwright = sync_api.sync_playwright().start()
+    except Exception as error:
+        skip_outside_ci(f"the driver of Playwright does not start here: {error}")
+        raise
+    try:
         try:
             chromium = playwright.chromium.launch()
         except sync_api.Error as error:
-            if MISSING_BROWSER not in str(error) or os.environ.get("CI"):
-                raise
-            pytest.skip("Chromium of Playwright is not installed: python -m playwright install chromium")
+            if MISSING_BROWSER in str(error):
+                skip_outside_ci("Chromium of Playwright is not installed: python -m playwright install chromium")
+            raise
         try:
             yield chromium
         finally:
             chromium.close()
+    finally:
+        playwright.stop()
 
 
 @pytest.fixture(scope="module")
