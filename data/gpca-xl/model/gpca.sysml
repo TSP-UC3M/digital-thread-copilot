@@ -82,6 +82,19 @@ package GPCA {
     part def <'GPCA-ME22'> AudioSilenceTimer {
         doc /* Times a temporary silence of the audio alarm and enables the audio alarm again at the end of it. */
     }
+    // Parts added in batch 2 of data/gpca-xl (plan step B4a); not compared with the AADL model (S3)
+    part def <'GPCA-ME23'> PowerManager {
+        doc /* Handles the system start and stop commands: switches the pump on and off and sets the infusion variables back to their default values. */
+    }
+    part def <'GPCA-ME24'> SquareBolusScheduler {
+        doc /* Starts and ends the square boluses at the programmed interval and duration during an active infusion. */
+    }
+    part def <'GPCA-ME25'> ModeTimer {
+        doc /* Times how long the pump stays in IDLE or PAUSED mode and signals when the maximum duration of the mode is passed. */
+    }
+    part def <'GPCA-ME26'> InhibitManager {
+        doc /* Holds the infusion, square bolus and patient bolus inhibits set by the active notifications. */
+    }
     part def <'GPCA-ME01'> InfusionPump {
         doc /* The pump as a whole. Closest package of the AADL model (S3), by name: GPCA_Device. */
         part modeController : ModeController;
@@ -101,6 +114,10 @@ package GPCA {
         part reverseFlowDetector : ReverseFlowDetector;
         part notificationArbiter : NotificationArbiter;
         part audioSilenceTimer : AudioSilenceTimer;
+        part powerManager : PowerManager;
+        part squareBolusScheduler : SquareBolusScheduler;
+        part modeTimer : ModeTimer;
+        part inhibitManager : InhibitManager;
     }
 
     // Dependencies between model elements (a change of the second may affect the first)
@@ -129,6 +146,16 @@ package GPCA {
     dependency from AudioNotifier to NotificationArbiter;
     dependency from AudioNotifier to AudioSilenceTimer;
     dependency from AudioSilenceTimer to ClinicianInterface;
+    dependency from ModeController to PowerManager;
+    dependency from PowerManager to ClinicianInterface;
+    dependency from PowerManager to AlarmManager;
+    dependency from SquareBolusScheduler to PrescriptionManager;
+    dependency from InfusionController to SquareBolusScheduler;
+    dependency from ModeTimer to ModeController;
+    dependency from AlarmManager to ModeTimer;
+    dependency from InhibitManager to AlarmManager;
+    dependency from ModeController to InhibitManager;
+    dependency from BolusManager to InhibitManager;
 
     // Requirements: the texts repeat data/gpca-xl/requirements.yaml, which is the source (checked by a test)
     requirement def <'GPCA-R01'> NoDeliveryWhenOff {
@@ -211,6 +238,66 @@ package GPCA {
         doc /* When the audio alarm has been silenced temporarily for the audio-enable duration, the pump shall enable the audio alarm again. */
         subject pump : InfusionPump;
     }
+    requirement def <'GPCA-R21'> SystemStartEntersIdle {
+        doc /* When the clinician commands a system start while the pump is in OFF mode, the pump shall enter IDLE mode and set its infusion variables back to their default values. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R22'> SystemStopReturnsToOff {
+        doc /* When the clinician commands a system stop while the pump is on, the pump shall stop the infusion, cancel every active notification and enter OFF mode. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R23'> InfusionNeedsSavedPrescription {
+        doc /* While the pump is on, the pump shall start an infusion only if a prescription has been saved. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R24'> ConfirmedInitiateStartsBasal {
+        doc /* When the clinician confirms the start of an infusion and the infusion is not inhibited, the pump shall set the infusion duration and the volume infused to zero and enter BASAL mode. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R25'> ConfirmedInitiateWhileInhibitedPauses {
+        doc /* When the clinician confirms the start of an infusion while the infusion is inhibited, the pump shall set the infusion duration and the volume infused to zero, enter PAUSED mode and raise a medium-priority infusion-inhibited notification. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R26'> IdleTimeNotification {
+        doc /* When the pump stays in IDLE mode for longer than the maximum idle duration, the pump shall raise a low-priority idle-time notification. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R27'> SquareBolusSchedule {
+        doc /* While the infusion is active, the pump shall start a square bolus at each programmed square bolus interval and end it after the programmed square bolus duration, until the programmed total duration has elapsed. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R28'> FrequentBolusRequestsNotification {
+        doc /* When the patient requests a bolus during the lockout period or while a patient bolus is in progress, the pump shall ignore the request and raise a low-priority frequent-bolus-requests notification. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R29'> BolusExceededNotification {
+        doc /* When the patient requests a bolus after the programmed maximum number of patient boluses has been given, the pump shall ignore the request, inhibit further patient boluses and raise a medium-priority bolus-exceeded notification. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R30'> ValidBolusRequestStartsPatientBolus {
+        doc /* When the patient requests a bolus in BASAL mode while neither the infusion nor the patient bolus is inhibited, the lockout period has elapsed and the maximum number of patient boluses has not been reached, the pump shall enter PATIENT BOLUS mode. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R31'> InhibitedInfusionPausesBasal {
+        doc /* When the infusion becomes inhibited while the pump is in BASAL mode, the pump shall enter PAUSED mode. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R32'> PausedTimeNotification {
+        doc /* When the pump stays in PAUSED mode for longer than the maximum paused duration, the pump shall raise a low-priority paused-time notification. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R33'> InitiateIgnoredWhileInhibited {
+        doc /* When the clinician commands the start of the infusion in PAUSED mode while the infusion is inhibited, the pump shall stay in PAUSED mode. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R34'> InitiateResumesBasalFromPaused {
+        doc /* When the clinician commands the start of the infusion in PAUSED mode and the infusion is not inhibited, the pump shall enter BASAL mode. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R35'> DrugDatabaseNotReachable {
+        doc /* When the hospital drug database cannot be reached while the prescription values are validated, the pump shall refuse to save the values and raise a low-priority drug-database-not-reachable notification. */
+        subject pump : InfusionPump;
+    }
 
     // The system under study and the allocation of the requirements
     part pump : InfusionPump;
@@ -277,6 +364,59 @@ package GPCA {
     requirement r20 : AudioReenabledAfterSilence;
     satisfy r20 by pump.audioNotifier;
     satisfy r20 by pump.audioSilenceTimer;
+    requirement r21 : SystemStartEntersIdle;
+    satisfy r21 by pump.modeController;
+    satisfy r21 by pump.powerManager;
+    requirement r22 : SystemStopReturnsToOff;
+    satisfy r22 by pump.modeController;
+    satisfy r22 by pump.powerManager;
+    satisfy r22 by pump.alarmManager;
+    requirement r23 : InfusionNeedsSavedPrescription;
+    satisfy r23 by pump.modeController;
+    satisfy r23 by pump.prescriptionManager;
+    requirement r24 : ConfirmedInitiateStartsBasal;
+    satisfy r24 by pump.modeController;
+    satisfy r24 by pump.inhibitManager;
+    satisfy r24 by pump.deliveryMonitor;
+    requirement r25 : ConfirmedInitiateWhileInhibitedPauses;
+    satisfy r25 by pump.modeController;
+    satisfy r25 by pump.inhibitManager;
+    satisfy r25 by pump.deliveryMonitor;
+    satisfy r25 by pump.alarmManager;
+    requirement r26 : IdleTimeNotification;
+    satisfy r26 by pump.modeTimer;
+    satisfy r26 by pump.alarmManager;
+    requirement r27 : SquareBolusSchedule;
+    satisfy r27 by pump.squareBolusScheduler;
+    satisfy r27 by pump.infusionController;
+    requirement r28 : FrequentBolusRequestsNotification;
+    satisfy r28 by pump.bolusManager;
+    satisfy r28 by pump.alarmManager;
+    requirement r29 : BolusExceededNotification;
+    satisfy r29 by pump.bolusManager;
+    satisfy r29 by pump.alarmManager;
+    satisfy r29 by pump.inhibitManager;
+    requirement r30 : ValidBolusRequestStartsPatientBolus;
+    satisfy r30 by pump.bolusManager;
+    satisfy r30 by pump.modeController;
+    satisfy r30 by pump.patientBolusButton;
+    requirement r31 : InhibitedInfusionPausesBasal;
+    satisfy r31 by pump.modeController;
+    satisfy r31 by pump.inhibitManager;
+    requirement r32 : PausedTimeNotification;
+    satisfy r32 by pump.modeTimer;
+    satisfy r32 by pump.alarmManager;
+    requirement r33 : InitiateIgnoredWhileInhibited;
+    satisfy r33 by pump.modeController;
+    satisfy r33 by pump.inhibitManager;
+    requirement r34 : InitiateResumesBasalFromPaused;
+    satisfy r34 by pump.modeController;
+    satisfy r34 by pump.inhibitManager;
+    satisfy r34 by pump.clinicianInterface;
+    requirement r35 : DrugDatabaseNotReachable;
+    satisfy r35 by pump.prescriptionManager;
+    satisfy r35 by pump.drugLibraryInterface;
+    satisfy r35 by pump.alarmManager;
 
     // Dependencies between requirements (a change of the second may affect the first)
     dependency from r12 to r06;
@@ -285,4 +425,10 @@ package GPCA {
     dependency from r19 to r14;
     dependency from r19 to r16;
     dependency from r20 to r12;
+    dependency from r25 to r24;
+    dependency from r28 to r05;
+    dependency from r30 to r05;
+    dependency from r30 to r29;
+    dependency from r31 to r17;
+    dependency from r34 to r33;
 }

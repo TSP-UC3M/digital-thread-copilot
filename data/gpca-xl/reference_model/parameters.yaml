@@ -29,11 +29,15 @@ constants:
   reverse_delivery_cumulative_minutes:
     value: "3"
     source: "assumption, not in S1 (constant RevDeliveryCumulativeDuration left open; counted over the whole infusion)"
+  max_paused_duration_minutes:
+    value: "10"
+    source: "assumption, not in S1 (constant Max PAUSED Duration left open, REQ 44)"
 prescription:
   # Values programmed by the clinician in the scenarios; S1 allows 0 to 999 for each of them.
   basal_rate: {value: "10", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
   patient_bolus_rate: {value: "50", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
   lockout_period: {value: "30", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
+  max_patient_boluses: {value: "3", source: "scenario value of the maximum number of patient boluses named by REQ 25 and REQ 27 of S1"}
   reservoir_volume: {value: "100", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
   total_volume: {value: "20", source: "scenario value (VTBI total), within 0 to 999 and at most the drug database maximum (S1, section 3.1.1)"}
   total_duration: {value: "150", source: "scenario value (total duration, minutes), within 0 to 999 (S1, section 3.1.1)"}
