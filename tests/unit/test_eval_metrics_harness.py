@@ -323,7 +323,9 @@ def test_a_wrong_answer_is_a_measured_failure_not_a_rerun(tmp_path):
     model = Silent()
     assert run.main(["--out", str(out), "--questions", "Q01", "--repetitions", "1"], model=model, environ={}) == 0
     document = json.loads(out.read_text("utf-8"))
-    assert model.calls == 3  # an empty answer becomes the fixed reply, which the guardrail accepts
+    # C: the empty answer is shown as such (plan step X13), cites nothing, so the guardrail retries it once
+    # and then gives the fixed reply; R1 and R2 have no guardrail
+    assert model.calls == 4
     assert all(r["recall"] == 0 and r["attempts"] == 1 for r in document["runs"]) and document["deviations"] == []
 
 

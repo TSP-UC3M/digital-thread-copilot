@@ -9,24 +9,28 @@ One setting, `DTC_CONFIGURATION`, switches between the copilot and the baseline 
 configuration R1 of docs/evaluation-protocol.md): the same model, provider, parameters and SDK, given the
 question alone, with no tool and no graph.
 
-A `Profile` gives the copilot another set of tools and its own system message for one kind of request (plan
-step H5, decision H5-T): the profile `generation` of `copilot.proposals` drafts test cases, proposes an
-architecture and writes traceability reports, and turns the accepted drafts of the turn into proposals that
-the engineer confirms. Without a profile the agent has the 5 tools of H1 and the system message of H2.
+Since plan step X7 (version 2, round 2) there is one agent: one system message says when to answer, when to
+draft a test case and when to propose an architecture, and the agent chooses its tools itself. Without a
+profile it has the reading tools of `core.tools.TOOLS` and `traceability_report`. A `Profile` binds it to the
+files of a case study: the profile `copilot` of `copilot.proposals` adds `draft_test_case` and
+`propose_architecture` and turns the accepted drafts of the turn into proposals that the engineer confirms.
+Another profile (the review of `copilot.review`) gives other tools and its own system message.
 """
 
 import os
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
 from digital_thread_copilot.copilot.commands import Command
 from digital_thread_copilot.copilot.ports import Answer, Model, ToolCall, ToolSpec
 from digital_thread_copilot.core.graph import GraphRepository
-from digital_thread_copilot.core.tools import TOOLS, Tool, ToolError, call
+from digital_thread_copilot.core.tools import Tool, ToolError, agent_tools, call
 
 NO_SUPPORTING_ARTIFACT = "No supporting artifact found."
+EMPTY_ANSWER = "The model returned an empty answer."
+"""Text of the turn when the model returns no text (plan step X13): shown as such, not as the fixed reply."""
 
 SYSTEM_MESSAGE = (
     "You are an engineering assistant for a digital thread made of requirements, model elements and test "
@@ -56,14 +60,39 @@ SYSTEM_MESSAGE = (
             "coverage_matrix {} returns every requirement with its count and results, for example GPCA-R93 with "
             "count 0 and GPCA-R94 with GPCA-T97 failed. Answer: from that one call, the requirements with count "
             "0 (here GPCA-R93) and those with a failed test case (here GPCA-R94, by GPCA-T97), each listed once.",
+            "list_artifacts lists the requirements, model elements or test cases that match a condition, with "
+            "their count, in one call; query_graph runs one read-only SPARQL SELECT query, only when no other "
+            "tool answers.",
+        )
+    )
+    + "\n"
+    + " ".join(
+        (
+            "When to answer, draft or propose. A question about the artifacts is answered from the reading "
+            "tools; it never needs a draft.",
+            "Call draft_test_case only when the engineer asks for a test case of a requirement that has none.",
+            "Call propose_architecture only when the engineer asks for an architecture or for parts that satisfy "
+            "requirements: read each requirement with trace, then call propose_architecture once per part, with "
+            "the name of the part in UpperCamelCase, a description in one sentence from the requirement texts, "
+            "and the identifiers of the requirements it satisfies separated by commas, so that every requirement "
+            'is satisfied by at least one part. Example of arguments: {"name": "DeliveryInterlock", '
+            '"description": "Stops the delivery unless the pump is in therapy.", "requirements": "GPCA-R91, '
+            'GPCA-R92"}. If the tool returns errors, correct that part and call it again with the same name. '
+            "Answer with a short summary of the proposed parts, by their names, and the requirements they "
+            "satisfy; the identifiers of the new parts are given to the engineer with the proposal.",
+            "Call traceability_report only when the engineer asks for a traceability report.",
+            "A draft, a part or a report is never written by you: the engineer confirms each proposal. If the "
+            "tool a request needs is not among your tools, reply exactly: " + NO_SUPPORTING_ARTIFACT,
         )
     )
 )
 """Replaces the system message of the SDK, written for a coding agent (ADR-0002, spike H0).
 
 Version 2 (plan step A3) keeps the text of v1.0.0 as its start and adds when to make several tool calls, with
-three worked examples. Their identifiers are fictional on purpose: they exist in no artifact of the case study,
-so the examples give the model no fact of the graph and cannot overlap with any question of the evaluation
+three worked examples. Round 2 (plan step X7) adds the reading tools `list_artifacts` and `query_graph`, then,
+on a new line, when to answer, when to draft a test case and when to propose an architecture: the single agent
+chooses its generation tools itself. Their identifiers are fictional on purpose: they exist in no artifact of the
+case study, so the examples give the model no fact of the graph and cannot overlap with any question of the evaluation
 (checked by tests/unit/test_copilot_agent.py); an answer that copies one is rejected by the guardrail."""
 
 LLM_ONLY_SYSTEM_MESSAGE = (
@@ -98,7 +127,14 @@ def cited_identifiers(text: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(IDENTIFIER.findall(text)))
 
 
-def tool_specs(tools: Mapping[str, Tool] = TOOLS) -> tuple[ToolSpec, ...]:
+DEFAULT_TOOLS: Mapping[str, Tool] = agent_tools()
+"""Tools of the agent without a profile (plan step X7): the reading tools of `TOOLS` and `traceability_report`.
+
+`draft_test_case` and `propose_architecture` need the files of a case study: the profile `copilot` of
+`copilot.proposals` adds them."""
+
+
+def tool_specs(tools: Mapping[str, Tool] = DEFAULT_TOOLS) -> tuple[ToolSpec, ...]:
     """The tools of `core.tools` as the model sees them."""
     return tuple(ToolSpec(tool.name, tool.description, tool.input_schema) for tool in tools.values())
 
@@ -108,14 +144,24 @@ def no_proposal(tool_call: ToolCall) -> Command | None:
     return None
 
 
+def no_assembly(calls: Sequence[ToolCall]) -> tuple[Command, ...]:
+    """The default: no proposal is made of several tool calls of the turn."""
+    return ()
+
+
 @dataclass(frozen=True)
 class Profile:
-    """Tools and system message of the copilot for one kind of request, and how a tool call becomes a proposal."""
+    """Tools and system message of the copilot, and how the tool calls of a turn become proposals.
+
+    `proposal` turns one tool call into a proposal; `assemble` joins several calls of the turn into proposals
+    (the parts of an architecture, plan step X13), given after those of the single calls.
+    """
 
     name: str
     system_message: str
     tools: Mapping[str, Tool]
     proposal: Callable[[ToolCall], Command | None] = field(default=no_proposal)
+    assemble: Callable[[Sequence[ToolCall]], tuple[Command, ...]] = field(default=no_assembly)
 
 
 class Agent:
@@ -138,7 +184,7 @@ class Agent:
         self._model = model
         self.configuration = configuration
         self.profile = profile
-        self._tools = profile.tools if profile is not None else TOOLS
+        self._tools = profile.tools if profile is not None else DEFAULT_TOOLS
         default_message = profile.system_message if profile is not None else SYSTEM_MESSAGE
         self.system_message = system_message or (default_message if copilot else LLM_ONLY_SYSTEM_MESSAGE)
         self.tools = tool_specs(self._tools) if copilot else ()
@@ -162,8 +208,11 @@ class Agent:
             return result
 
         text = (await self._model.run(question, self.system_message, self.tools, invoke)).strip()
-        text = text or NO_SUPPORTING_ARTIFACT
-        return Answer(question, text, cited_identifiers(text), tuple(calls), self._proposals(calls))
+        text = text or EMPTY_ANSWER  # cites nothing: the guardrail rejects it like any answer without evidence
+        proposals = self._proposals(calls)
+        if self.profile is not None:  # proposals made of several calls of the turn (plan step X13)
+            proposals += tuple(self.profile.assemble(tuple(calls)))
+        return Answer(question, text, cited_identifiers(text), tuple(calls), proposals)
 
     def _proposals(self, calls: list[ToolCall]) -> tuple[Command, ...]:
         """One proposal per new identifier of the turn: a later draft with the same first identifier replaces it."""

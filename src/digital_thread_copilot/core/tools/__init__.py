@@ -18,7 +18,9 @@ from digital_thread_copilot.core.tools import (
     coverage_matrix,
     draft_test_case,
     impact,
+    list_artifacts,
     propose_architecture,
+    query_graph,
     search,
     test_results,
     trace,
@@ -26,7 +28,7 @@ from digital_thread_copilot.core.tools import (
 )
 from digital_thread_copilot.core.tools.artifacts import ToolError
 
-__all__ = ["TOOLS", "Tool", "ToolError", "call", "generation_tools", "schemas"]
+__all__ = ["TOOLS", "Tool", "ToolError", "agent_tools", "call", "generation_tools", "schemas"]
 
 
 @dataclass(frozen=True)
@@ -45,9 +47,14 @@ class Tool:
 
 
 TOOLS: dict[str, Tool] = {
-    tool.name: tool for tool in map(Tool.of, (search, trace, impact, test_results, coverage_gaps, coverage_matrix))
+    tool.name: tool
+    for tool in map(
+        Tool.of,
+        (search, trace, impact, test_results, coverage_gaps, coverage_matrix, list_artifacts, query_graph),
+    )
 }
-"""Default tools of the agent: the 5 tools of H1, then `coverage_matrix` (version 2, plan steps A2 and A3)."""
+"""Reading tools of the agent: the 5 tools of H1, then `coverage_matrix` (version 2, plan steps A2 and A3), then
+`list_artifacts` and `query_graph` (version 2, round 2, plan steps X2, X3 and X7)."""
 
 
 def generation_tools(test_cases_schema: Mapping[str, Any], model: str | None = None) -> dict[str, Tool]:
@@ -55,9 +62,7 @@ def generation_tools(test_cases_schema: Mapping[str, Any], model: str | None = N
 
     `draft_test_case` is bound to the schema of the test case file, `propose_architecture` to the text of the
     SysML v2 model (given only when `model` is given), `traceability_report` reads the graph only. Not in
-    `TOOLS`: the default tools of the agent stay the reading tools (the 5 tools of H1 and, in version 2,
-    `coverage_matrix`), so the replay recordings of the reading questions stay valid; the generation profile
-    of `copilot.proposals` adds these (decision H5-T).
+    `TOOLS`, which holds the reading tools: `agent_tools` gives the agent both (plan step X7).
     """
     tools = {
         draft_test_case.NAME: Tool(
@@ -78,6 +83,19 @@ def generation_tools(test_cases_schema: Mapping[str, Any], model: str | None = N
             propose_architecture.bind(model),
         )
     return tools
+
+
+def agent_tools(test_cases_schema: Mapping[str, Any] | None = None, model: str | None = None) -> dict[str, Tool]:
+    """Tools of the single agent (plan step X7): the reading tools of `TOOLS`, then the generation tools.
+
+    `traceability_report` is always there. `draft_test_case` is there only when the schema of the test case
+    file is given, and `propose_architecture` only when the text of the SysML v2 model is given: the agent
+    then chooses itself when to answer, to draft a test case or to propose an architecture.
+    """
+    generation = generation_tools(test_cases_schema or {}, model)
+    if test_cases_schema is None:
+        del generation[draft_test_case.NAME]
+    return {**TOOLS, **generation}
 
 
 def call(

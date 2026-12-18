@@ -1,13 +1,18 @@
-"""Propose architecture tool (plan step H5, FR-GEN-02).
+"""Propose architecture tool (plan step H5, FR-GEN-02; flat input of version 2, plan step X13).
 
-Drafts a SysML v2 snippet that proposes an architecture for one or several requirements: one part definition
-and one part per proposed component, and one `satisfy` per requirement and component that satisfies it. The
-model names and describes the parts from the requirement texts it read with the other tools; the tool writes
-the SysML, gives each part definition the next free short name of the model (highest GPCA-ME number + 1) and
-validates the snippet before it is proposed: every requirement is a requirement of the graph and is satisfied
-by at least one part, no name clashes with the model, and the model with the snippet parses with 0 error with
-the SysML v2 parser of step D3 (sysmlpy). An invalid draft is not proposed: the result carries the errors, so
-that the agent can correct it.
+Drafts a SysML v2 architecture for one or several requirements, one part at a time: one call of the tool
+proposes one part, with flat string arguments only (a name, a one-sentence description and the identifiers of
+the requirements it satisfies, separated by commas), so that a small local model can write the call. The tool
+checks the part alone against the model: every requirement is a requirement of the graph with a requirement
+usage in the model, the name is free in the model, and the model with the snippet of this one part parses with
+0 error with the SysML v2 parser of step D3 (sysmlpy). An invalid part is not proposed: the result carries the
+errors, so that the agent can correct it. The result gives no identifier of a new model element: the
+identifiers are given when the parts are assembled.
+
+`assemble` joins the accepted parts of a turn into one proposal: one part definition and one part per proposed
+component, numbered from the next free short name of the model (highest GPCA-ME number + 1), and one `satisfy`
+per requirement and component that satisfies it; the joined snippet is validated again (names proposed twice,
+requirements left without a part when the requirements of the proposal are given, parse with 0 error).
 
 The snippet stays inside what the ingestion of step G2 reads (part definitions with a short name, parts at the
 level of the package, satisfy relationships; fallback T1-FG), so that the new parts and their links appear in
@@ -27,13 +32,16 @@ from digital_thread_copilot.core.tools.artifacts import IDENTIFIER, ToolError, f
 
 NAME = "propose_architecture"
 DESCRIPTION = (
-    "Propose an architecture for one or several requirements as a SysML v2 snippet: give the requirement "
-    "identifiers and the parts you propose, each with a name, a one-sentence description and the requirements "
-    "it satisfies, written from the requirement texts returned by the tools. The tool writes the snippet, "
-    "names the parts GPCA-ME<n> and checks that it parses and that every requirement is satisfied. Nothing is "
-    "written: an accepted proposal is shown to the engineer for confirmation."
+    "Propose one part of an architecture for one or several requirements: call it once per part, with the name "
+    "of the part in UpperCamelCase, a one-sentence description written from the requirement texts returned by "
+    "the tools, and the identifiers of the requirements the part satisfies, separated by commas. The tool "
+    "checks the part against the SysML v2 model; the accepted parts of your answer are joined into one "
+    "proposal, numbered GPCA-ME<n>. Nothing is written: the proposal is shown to the engineer for confirmation."
 )
-_PART = {
+_ID = IDENTIFIER["pattern"].strip("^$")
+INPUT_SCHEMA = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "propose_architecture input",
     "type": "object",
     "properties": {
         "name": {
@@ -41,39 +49,32 @@ _PART = {
             "pattern": "^[A-Z][A-Za-z0-9]{2,39}$",
             "description": "Name of the part definition in UpperCamelCase, for example DeliveryInterlock",
         },
-        "doc": {
+        "description": {
             "type": "string",
             "minLength": 1,
             "maxLength": 300,
             "description": "What the part does, one sentence ending with a full stop",
         },
-        "satisfies": {
-            "type": "array",
-            "items": IDENTIFIER,
-            "minItems": 1,
-            "uniqueItems": True,
-            "description": "Identifiers of the requirements that the part satisfies",
+        "requirements": {
+            "type": "string",
+            "pattern": rf"^\s*{_ID}(\s*,\s*{_ID}){{0,11}}\s*$",
+            "maxLength": 500,
+            "description": "Identifiers of the requirements that the part satisfies, separated by commas, for "
+            "example GPCA-R01, GPCA-R02",
         },
     },
-    "required": ["name", "doc", "satisfies"],
+    "required": ["name", "description", "requirements"],
     "additionalProperties": False,
 }
-INPUT_SCHEMA = {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "title": "propose_architecture input",
+_PART = {
     "type": "object",
     "properties": {
-        "requirements": {
-            "type": "array",
-            "items": IDENTIFIER,
-            "minItems": 1,
-            "maxItems": 12,
-            "uniqueItems": True,
-            "description": "Identifiers of the requirements of the proposal, for example GPCA-R01",
-        },
-        "parts": {"type": "array", "items": _PART, "minItems": 1, "maxItems": 8},
+        "name": {"type": "string"},
+        "usage": {"type": "string"},
+        "doc": {"type": "string"},
+        "satisfies": {"type": "array", "items": IDENTIFIER},
     },
-    "required": ["requirements", "parts"],
+    "required": ["name", "usage", "doc", "satisfies"],
     "additionalProperties": False,
 }
 OUTPUT_SCHEMA = {
@@ -81,21 +82,26 @@ OUTPUT_SCHEMA = {
     "title": "propose_architecture output",
     "type": "object",
     "properties": {
+        "proposed": {"type": "boolean"},
+        "part": _PART,
+        "errors": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["proposed", "part", "errors"],
+    "additionalProperties": False,
+}
+ASSEMBLED_SCHEMA = {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "assembled architecture proposal",
+    "type": "object",
+    "properties": {
         "requirements": {"type": "array", "items": IDENTIFIER},
         "proposed": {"type": "boolean"},
         "parts": {
             "type": "array",
             "items": {
-                "type": "object",
-                "properties": {
-                    "id": IDENTIFIER,
-                    "name": {"type": "string"},
-                    "usage": {"type": "string"},
-                    "doc": {"type": "string"},
-                    "satisfies": {"type": "array", "items": IDENTIFIER},
-                },
-                "required": ["id", "name", "usage", "doc", "satisfies"],
-                "additionalProperties": False,
+                **_PART,
+                "properties": {"id": IDENTIFIER, **_PART["properties"]},
+                "required": ["id", *_PART["required"]],
             },
         },
         "snippet": {"type": "string"},
@@ -104,24 +110,47 @@ OUTPUT_SCHEMA = {
     "required": ["requirements", "proposed", "parts", "snippet", "errors"],
     "additionalProperties": False,
 }
+"""Result of `assemble`: the parts of a turn joined into one proposal (the output of the tool in v1.0.0)."""
 
 _SHORT_NAME = re.compile(r"<'(?P<prefix>[A-Z0-9]+(?:-[A-Z0-9]+)*-ME)(?P<number>\d+)'>")
 _INDENT = "    "
 
 
-def run(
-    repository: GraphRepository,
-    requirements: Sequence[str],
-    parts: Sequence[Mapping[str, Any]],
-    *,
-    model: str,
-) -> dict:
-    """Draft and validate the snippet; `model` is the text of the SysML v2 model it is added to."""
-    for requirement in requirements:
+def run(repository: GraphRepository, name: str, description: str, requirements: str, *, model: str) -> dict:
+    """Check one part against the model; `model` is the text of the SysML v2 model it is added to."""
+    satisfies = split_requirements(requirements)
+    for requirement in satisfies:
         find(repository, requirement, ("requirement",))  # ToolError for an identifier that is not a requirement
+    part = {"name": name, "usage": usage_name(name), "doc": " ".join(description.split()), "satisfies": satisfies}
+    result = assemble([part], model)
+    return {"proposed": result["proposed"], "part": part, "errors": result["errors"]}
+
+
+def split_requirements(requirements: str) -> list[str]:
+    """The identifiers of a comma-separated string, in order, each once: "GPCA-R01, GPCA-R02" gives two."""
+    return list(dict.fromkeys(item.strip() for item in requirements.split(",") if item.strip()))
+
+
+def assemble(
+    parts: Sequence[Mapping[str, Any]],
+    model: str,
+    requirements: Sequence[str] | None = None,
+) -> dict:
+    """Join parts (name, doc, satisfies) into one validated proposal, numbered from the model (ASSEMBLED_SCHEMA).
+
+    `requirements` are the requirements of the proposal: each must be satisfied by a part, and no part may
+    satisfy another one. Without them, the requirements are those the parts satisfy, in order of first
+    appearance. The graph is not read: the requirements of each part were checked by `run`.
+    """
+    if requirements is None:
+        requirements = list(dict.fromkeys(r for part in parts for r in part["satisfies"]))
+        errors = []
+    else:
+        errors = _coverage_errors(requirements, parts)
     usages = requirement_usages(model)
-    errors = _coverage_errors(requirements, parts) + _name_errors(model, parts)
-    errors += [f"{r}: no requirement usage in the model to satisfy" for r in requirements if r not in usages]
+    errors += _name_errors(model, parts)
+    wanted = dict.fromkeys(r for r in [*requirements, *(r for part in parts for r in part["satisfies"])])
+    errors += [f"{r}: no requirement usage in the model to satisfy" for r in wanted if r not in usages]
     errors += [f"{part['name']}: the description must not contain /* or */" for part in parts if _comment(part)]
 
     numbers = next_element_ids(model, len(parts))

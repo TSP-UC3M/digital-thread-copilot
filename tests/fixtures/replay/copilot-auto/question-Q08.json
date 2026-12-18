@@ -1,0 +1,25 @@
+{
+  "format": "dtc-replay/1",
+  "recorded_at": "2026-12-18T15:14:57+00:00",
+  "model": "mai-code-2-flash",
+  "requested_model": "auto",
+  "model_digest": "not exposed by GitHub Copilot",
+  "provider": "GitHub Copilot login",
+  "reasoning_effort": "default",
+  "sdk": "github-copilot-sdk 1.0.34",
+  "attempt": "1 of at most 3",
+  "fingerprint_sha256": "d8cf1d32256e4814d21cf2c152c04340a58cb49309cd4ca8db26400f15c33e06",
+  "question": "Which model elements are affected, directly or indirectly, when GPCA-ME07 changes?",
+  "tool_calls": [
+    {
+      "name": "impact",
+      "arguments": {
+        "id": "GPCA-ME07",
+        "kinds": [
+          "model_element"
+        ]
+      }
+    }
+  ],
+  "answer": "GPCA-ME03, GPCA-ME04, and GPCA-ME06 are affected by a change to GPCA-ME07."
+}

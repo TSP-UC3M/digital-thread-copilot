@@ -2,8 +2,9 @@
 
 The question of the statement, "propose an architecture for these requirements", asked with the profile
 `generation` and answered by the replay of a recording made with a live model: the model reads the
-requirements with the tools, proposes the parts, the tool `propose_architecture` writes and validates the SysML
-v2 snippet, and the answer carries one proposal. The engineer confirms it, the snippet is added to the model of
+requirements with the tools, proposes the parts with one call of `propose_architecture` each (flat input, plan
+step X13), the accepted parts of the turn are joined into one validated SysML v2 snippet, and the answer carries
+one proposal. The engineer confirms it, the snippet is added to the model of
 a copy of the case study, and a new ingestion puts the new parts and their satisfy links in the graph.
 
 The recording is in tests/fixtures/replay/ itself, not in a subfolder: the scenario of step J4 runs once per
@@ -82,7 +83,7 @@ def test_an_architecture_is_proposed_confirmed_and_ingested(tmp_path):
     proposals = [proposal for proposal in answer.proposals if isinstance(proposal, AddArchitecture)]
     assert len(proposals) == 1, answer.proposals
     proposal = proposals[0]
-    assert proposal.requirements == REQUIREMENTS
+    assert set(proposal.requirements) == set(REQUIREMENTS)  # parts joined in the order of the calls (X13)
     model_file = case_study / "model" / "gpca.sysml"
     before = model_file.read_bytes()
     parse(insert(model_file.read_text(encoding="utf-8"), proposal.snippet))

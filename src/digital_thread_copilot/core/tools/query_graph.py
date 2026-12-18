@@ -5,8 +5,8 @@ one SELECT query that reads the graph in memory only: no update (INSERT, DELETE,
 (federated query), no FROM or FROM NAMED (they would load another graph), no BASE, and only the fixed prefixes of
 the ontology (a PREFIX line may repeat one of them, never declare another). At most `ROW_LIMIT` rows are returned,
 and a query still running after `TIMEOUT` seconds is stopped. Every refusal and every failure is a ToolError whose
-message the model can read and act on. Not in `TOOLS`: registering it changes the replay fingerprints (plan of
-version 2, step X7 registers it).
+message the model can read and act on. In `TOOLS` since plan step X7 (version 2, round 2), with new replay
+recordings (step R2-REC).
 """
 
 import ctypes

@@ -217,7 +217,16 @@ def test_a_call_with_invalid_arguments_is_an_error(repository, name, arguments, 
 
 
 def test_every_tool_declares_valid_json_schemas():
-    assert list(TOOLS) == ["search", "trace", "impact", "test_results", "coverage_gaps", "coverage_matrix"]
+    assert list(TOOLS) == [
+        "search",
+        "trace",
+        "impact",
+        "test_results",
+        "coverage_gaps",
+        "coverage_matrix",
+        "list_artifacts",
+        "query_graph",
+    ]
     for name, entry in schemas().items():
         assert entry["description"], name
         for schema in (entry["input"], entry["output"]):

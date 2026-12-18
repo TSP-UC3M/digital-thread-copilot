@@ -1,0 +1,26 @@
+{
+  "format": "dtc-replay/1",
+  "recorded_at": "2026-12-18T15:10:26+00:00",
+  "model": "qwen3:8b",
+  "requested_model": "qwen3:8b",
+  "model_digest": "500a1f067a9f",
+  "provider": "http://localhost:11434/v1",
+  "reasoning_effort": "none",
+  "sdk": "github-copilot-sdk 1.0.34",
+  "attempt": "1 of at most 3",
+  "fingerprint_sha256": "5485971b9bb2d90ba279f6f50160d344164ff38827c4d1a1f9366d4bddf23134",
+  "question": "What does a change of requirement GPCA-R03 affect? List the model elements and the test cases.",
+  "tool_calls": [
+    {
+      "name": "impact",
+      "arguments": {
+        "id": "GPCA-R03",
+        "kinds": [
+          "model_element",
+          "test_case"
+        ]
+      }
+    }
+  ],
+  "answer": "A change to requirement **GPCA-R03** affects the following model elements and test cases:\n\n**Model elements**:  \n- GPCA-ME03  \n- GPCA-ME09  \n\n**Test cases**:  \n- GPCA-T03  \n\nThese artifacts are directly or indirectly impacted by the change, as determined by the dependency relationships in the digital thread."
+}

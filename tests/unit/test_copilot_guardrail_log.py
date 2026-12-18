@@ -124,7 +124,10 @@ def test_every_proposal_of_one_turn_confirmed_gives_one_entry_each(root):
         root,
         [
             ("draft_test_case", {"requirement": "GPCA-R10"}),
-            ("propose_architecture", {"requirements": ["GPCA-R01", "GPCA-R02"], "parts": PARTS}),
+            (
+                "propose_architecture",
+                {"name": "DeliveryInterlock", "description": "Stops.", "requirements": "GPCA-R01"},
+            ),
         ],
     )
     assert len(proposals) == 2

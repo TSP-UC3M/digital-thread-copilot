@@ -1,0 +1,25 @@
+{
+  "format": "dtc-replay/1",
+  "recorded_at": "2026-12-18T13:27:37+00:00",
+  "model": "qwen3:8b",
+  "requested_model": "qwen3:8b",
+  "model_digest": "500a1f067a9f",
+  "provider": "http://localhost:11434/v1",
+  "reasoning_effort": "none",
+  "sdk": "github-copilot-sdk 1.0.34",
+  "attempt": "1 of at most 3",
+  "fingerprint_sha256": "d8cf1d32256e4814d21cf2c152c04340a58cb49309cd4ca8db26400f15c33e06",
+  "question": "Which model elements must be reviewed, directly or indirectly, if GPCA-R09 changes?",
+  "tool_calls": [
+    {
+      "name": "impact",
+      "arguments": {
+        "id": "GPCA-R09",
+        "kinds": [
+          "model_element"
+        ]
+      }
+    }
+  ],
+  "answer": "The model elements that must be reviewed, directly or indirectly, if GPCA-R09 changes are: GPCA-ME05, GPCA-ME10, and GPCA-ME14."
+}

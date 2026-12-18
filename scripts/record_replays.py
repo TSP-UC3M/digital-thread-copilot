@@ -2,6 +2,7 @@
 
     DTC_LLM_MODE=live DTC_MODEL=... DTC_MODEL_DIGEST=... [DTC_BASE_URL=...] python scripts/record_replays.py FOLDER
     ... python scripts/record_replays.py FOLDER --only S1 Q07     record only these questions again
+    ... python scripts/record_replays.py FOLDER --profile copilot --only S1 S2 S3 S4 S5
 
 FOLDER is the folder of the model's recordings: tests/fixtures/replay/ for the development model, or
 tests/fixtures/replay/<model>/ for another model (plan step K4), for example tests/fixtures/replay/qwen2.5-7b/.
@@ -11,6 +12,11 @@ smoke-<id>.json as tests/functional/test_copilot_smoke.py does) and the 20 froze
 evaluation (eval/questions.yaml, written as question-<id>.json). The held-out questions are never recorded: their
 answers are only measured. The architecture proposal of step H5 keeps its own recording, written by
 tests/functional/test_copilot_architecture_proposal.py with DTC_RECORD=1.
+
+With `--profile copilot` the questions are asked to the agent of the web chat (the profile `copilot` of
+`copilot.proposals` on data/gpca, more tools than the agent without a profile) and written as
+<name>.copilot.json next to the recordings of the agent without a profile: the replay picks the recording whose
+fingerprint matches the agent that asks (plan step R2-REC).
 
 Each question is asked in a new session through the agent and the guardrail, at most 3 times (rule of version 1,
 decision T7-Q25). An attempt is kept when the guardrail accepts the answer at the first turn, the answer calls at
@@ -43,7 +49,11 @@ from digital_thread_copilot.copilot.guardrail import GuardedAnswer, Guardrail
 from digital_thread_copilot.llm import model_from_environment
 from digital_thread_copilot.llm.replay import recording_of, save
 
+PROFILES = ("copilot",)
+"""Profiles that can be recorded besides the agent without a profile (`--profile`)."""
+
 ROOT = Path(__file__).resolve().parents[1]
+CASE_STUDY = ROOT / "data" / "gpca"
 SCENARIO = ROOT / "tests" / "fixtures" / "copilot" / "smoke-questions.yaml"
 REFERENCE = ROOT / "eval" / "questions.yaml"
 ATTEMPTS = 3
@@ -121,6 +131,22 @@ def metadata(model: Any, env: Mapping[str, str], attempt: int) -> dict[str, str]
     }
 
 
+def file_name(question: Question, profile: str | None = None) -> str:
+    """Name of the recording: `smoke-S1.json`, or `smoke-S1.copilot.json` for the profile `copilot`."""
+    return question.file if profile is None else question.file.replace(".json", f".{profile}.json")
+
+
+def agent_profile(profile: str | None, case_study: Path = CASE_STUDY) -> Any:
+    """The profile given to the agent: None, or the profile `copilot` of the web chat on the case study."""
+    if profile is None:
+        return None
+    if profile not in PROFILES:
+        raise ValueError(f"unknown profile {profile!r}")
+    from digital_thread_copilot.copilot.proposals import copilot_profile
+
+    return copilot_profile(case_study)
+
+
 def record(
     question: Question,
     folder: Path,
@@ -129,11 +155,13 @@ def record(
     repository: Any,
     env: Mapping[str, str],
     log: Callable[[str], None] = print,
+    profile: str | None = None,
 ) -> bool:
     """Ask the question at most 3 times and write the first kept attempt; True when it was written."""
+    path = folder / file_name(question, profile)
     for attempt in range(1, ATTEMPTS + 1):
         model = new_model()
-        agent = Agent(repository, model)
+        agent = Agent(repository, model, profile=agent_profile(profile))
         try:
             answer = asyncio.run(Guardrail(agent.answer).answer(question.text))
         except Exception as error:  # a failed turn of the live model is a failed attempt
@@ -144,8 +172,8 @@ def record(
             log(f"{question.id} attempt {attempt}: not kept ({'; '.join(found)})")
             continue
         recording = recording_of(answer.turns[0], agent.system_message, agent.tools, metadata(model, env, attempt))
-        save(recording, folder / question.file)
-        log(f"{question.id} attempt {attempt}: written to {folder / question.file}")
+        save(recording, path)
+        log(f"{question.id} attempt {attempt}: written to {path}")
         return True
     return False
 
@@ -154,6 +182,7 @@ def main(argv: Sequence[str] | None = None, environ: Mapping[str, str] | None = 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("folder", type=Path, help="folder of the model's recordings, created if needed")
     parser.add_argument("--only", nargs="+", metavar="ID", help="record only these questions (S1, Q07, ...)")
+    parser.add_argument("--profile", choices=PROFILES, help="record the agent of the web chat (<name>.copilot.json)")
     args = parser.parse_args(argv)
     env = os.environ if environ is None else environ
     if new_model is None:
@@ -173,7 +202,11 @@ def main(argv: Sequence[str] | None = None, environ: Mapping[str, str] | None = 
         selected = [q for q in selected if q.id in args.only]
     args.folder.mkdir(parents=True, exist_ok=True)
     repository = case_study_repository()  # computed results, test cases run on the reference model (T7-A)
-    failed = [q.id for q in selected if not record(q, args.folder, new_model=new_model, repository=repository, env=env)]
+    failed = [
+        q.id
+        for q in selected
+        if not record(q, args.folder, new_model=new_model, repository=repository, env=env, profile=args.profile)
+    ]
     print(f"{len(selected) - len(failed)}/{len(selected)} questions written to {args.folder}")
     if failed:
         print(f"not written after {ATTEMPTS} attempts: {', '.join(failed)}")

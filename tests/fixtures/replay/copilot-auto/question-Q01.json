@@ -1,0 +1,31 @@
+{
+  "format": "dtc-replay/1",
+  "recorded_at": "2026-12-18T15:14:10+00:00",
+  "model": "mai-code-2-flash",
+  "requested_model": "auto",
+  "model_digest": "not exposed by GitHub Copilot",
+  "provider": "GitHub Copilot login",
+  "reasoning_effort": "default",
+  "sdk": "github-copilot-sdk 1.0.34",
+  "attempt": "1 of at most 3",
+  "fingerprint_sha256": "d8cf1d32256e4814d21cf2c152c04340a58cb49309cd4ca8db26400f15c33e06",
+  "question": "List every test case that checks requirement GPCA-R01.",
+  "tool_calls": [
+    {
+      "name": "list_artifacts",
+      "arguments": {
+        "kind": "test_case",
+        "verifies": "GPCA-R01"
+      }
+    },
+    {
+      "name": "coverage_matrix",
+      "arguments": {
+        "ids": [
+          "GPCA-R01"
+        ]
+      }
+    }
+  ],
+  "answer": "- GPCA-T01 — No flow in OFF mode"
+}

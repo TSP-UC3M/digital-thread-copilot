@@ -1,0 +1,27 @@
+{
+  "format": "dtc-replay/1",
+  "recorded_at": "2026-12-18T15:15:59+00:00",
+  "model": "mai-code-2-flash",
+  "requested_model": "auto",
+  "model_digest": "not exposed by GitHub Copilot",
+  "provider": "GitHub Copilot login",
+  "reasoning_effort": "default",
+  "sdk": "github-copilot-sdk 1.0.34",
+  "attempt": "1 of at most 3",
+  "fingerprint_sha256": "d8cf1d32256e4814d21cf2c152c04340a58cb49309cd4ca8db26400f15c33e06",
+  "question": "Which requirements have no test?",
+  "tool_calls": [
+    {
+      "name": "coverage_gaps",
+      "arguments": {}
+    },
+    {
+      "name": "list_artifacts",
+      "arguments": {
+        "kind": "requirement",
+        "has_test": false
+      }
+    }
+  ],
+  "answer": "- GPCA-R10 — KeepVeinOpenWhenPaused\n- GPCA-R12 — AudioAlarmOnNotification"
+}

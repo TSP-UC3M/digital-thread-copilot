@@ -75,9 +75,9 @@ AFTER = {
 }
 
 
-def test_the_five_tools_of_v1_come_first_then_the_coverage_matrix():
+def test_the_five_tools_of_v1_come_first_then_the_coverage_matrix_then_the_round_2_tools():
     assert list(V1) == list(SEVERAL_CALLS)
-    assert list(TOOLS) == [*V1, "coverage_matrix"]
+    assert list(TOOLS) == [*V1, "coverage_matrix", "list_artifacts", "query_graph"]
 
 
 @pytest.mark.parametrize("name", list(V1))
