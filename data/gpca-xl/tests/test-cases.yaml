@@ -5,7 +5,7 @@
 # trigger D, decision T1-FD), so the results are recorded in results/ and none is invented.
 schema_version: 1
 case_study: "gpca"
-untested_on_purpose: ["GPCA-R10", "GPCA-R12", "GPCA-R20", "GPCA-R26", "GPCA-R27", "GPCA-R35"]  # needed by step H4 (draft a test for an uncovered requirement)
+untested_on_purpose: ["GPCA-R10", "GPCA-R12", "GPCA-R20", "GPCA-R26", "GPCA-R27", "GPCA-R35", "GPCA-R38", "GPCA-R40", "GPCA-R50"]  # needed by step H4 (draft a test for an uncovered requirement)
 test_cases:
   - id: "GPCA-T01"
     title: "No flow in OFF mode"
@@ -220,3 +220,83 @@ test_cases:
     given: "The pump is in PAUSED mode after a manual inhibit, and the clinician has cancelled that notification."
     when: "The clinician commands the start of the infusion."
     then: "The pump enters BASAL mode."
+  # Batch 3 (plan step B4b): test cases of GPCA-R36 to GPCA-R49; GPCA-R38, GPCA-R40 and GPCA-R50 are untested on
+  # purpose.
+  - id: "GPCA-T36"
+    title: "Missing drug safe value is reported and the other values are still checked"
+    verifies: ["GPCA-R36"]
+    given: "The pump is in IDLE mode and the hospital drug database has no upper basal flow rate limit for the selected drug."
+    when: "The clinician edits a prescription whose basal flow rate is below the lower limit of the drug database."
+    then: "A low-priority drug-safe-value-not-present notification is active, the basal flow rate is still reported below its lower limit and the prescription is not saved."
+  - id: "GPCA-T37"
+    title: "Valid prescription is saved and clears the earlier validation notification"
+    verifies: ["GPCA-R37"]
+    given: "The pump is in IDLE mode and an earlier validation raised a drug-safe-value-not-present notification; the drug database now has the missing value."
+    when: "The clinician edits a prescription within the limits of the drug database and starts the infusion."
+    then: "The prescription is saved, the drug-safe-value-not-present notification is no longer active and the pump enters BASAL mode at the new basal flow rate."
+  - id: "GPCA-T38"
+    title: "Configuring for too long raises a notification"
+    verifies: ["GPCA-R39"]
+    given: "The pump is in IDLE mode and the clinician has begun to configure the prescription."
+    when: "The configuration lasts longer than the configuration warning duration."
+    then: "A low-priority config-time notification is active and the pump stays in IDLE mode."
+  - id: "GPCA-T39"
+    title: "Configuring for exactly the warning duration raises no notification"
+    verifies: ["GPCA-R39"]
+    given: "The pump is in IDLE mode and the clinician has begun to configure the prescription."
+    when: "The configuration lasts exactly the configuration warning duration."
+    then: "No config-time notification is active."
+  - id: "GPCA-T40"
+    title: "Of two medium-priority notifications the most restrictive applies"
+    verifies: ["GPCA-R41"]
+    given: "The pump is in BASAL mode."
+    when: "An under-infusion notification and an infusion-inhibited notification, both of medium priority, occur at the same time."
+    then: "The actions of the infusion-inhibited notification apply: it is the active notification and the pump enters PAUSED mode."
+  - id: "GPCA-T41"
+    title: "A high-priority notification takes over from a medium-priority one"
+    verifies: ["GPCA-R42"]
+    given: "The pump is in BASAL mode with a medium-priority under-infusion notification in effect."
+    when: "Air passes through the delivery line above the single air bubble limit."
+    then: "The air-embolism notification is in effect and the pump enters PAUSED mode."
+  - id: "GPCA-T42"
+    title: "A low-priority notification is queued under a high-priority one"
+    verifies: ["GPCA-R43"]
+    given: "The pump is in PAUSED mode after an air-embolism alarm."
+    when: "The pump stays in PAUSED mode for longer than the maximum paused duration."
+    then: "The paused-time notification is in the list of active notifications, the air-embolism notification is still in effect and the pump stays in PAUSED mode."
+  - id: "GPCA-T43"
+    title: "Cancel removes the notification at the top of the list first"
+    verifies: ["GPCA-R44"]
+    given: "The pump is in PAUSED mode with an air-embolism alarm raised after an under-infusion notification."
+    when: "The clinician cancels one notification."
+    then: "The air-embolism notification is no longer active and the under-infusion notification still is."
+  - id: "GPCA-T44"
+    title: "Cancelling bolus exceeded clears the bolus inhibit and its sound"
+    verifies: ["GPCA-R45"]
+    given: "The pump is in BASAL mode with a sounding bolus-exceeded notification and the patient bolus inhibited."
+    when: "The clinician cancels the notification."
+    then: "The notification is no longer active, the patient bolus is no longer inhibited and its audio alarm no longer sounds."
+  - id: "GPCA-T45"
+    title: "After a cancel the newest of two equal notifications applies"
+    verifies: ["GPCA-R46"]
+    given: "The pump is in PAUSED mode with an infusion-manually-inhibited notification, then an infusion-inhibited notification, then an air-embolism alarm."
+    when: "The clinician cancels one notification."
+    then: "The infusion-inhibited notification, the newest of the two medium-priority ones, is in effect and the pump stays in PAUSED mode."
+  - id: "GPCA-T46"
+    title: "Active notifications are displayed by priority, newest first"
+    verifies: ["GPCA-R47"]
+    given: "The pump is in BASAL mode."
+    when: "An under-infusion notification, a frequent-bolus-requests notification, a low-reservoir notification and an infusion-manually-inhibited notification occur in this order."
+    then: "The displayed list is low-reservoir, infusion-manually-inhibited, under-infusion, frequent-bolus-requests."
+  - id: "GPCA-T47"
+    title: "Audio commands set the audio alarm"
+    verifies: ["GPCA-R48"]
+    given: "The pump is in IDLE mode with the audio alarm enabled."
+    when: "The clinician commands an audio disable, then an audio enable, then a temporary audio silence."
+    then: "After each command the audio alarm is disabled, enabled, then silenced."
+  - id: "GPCA-T48"
+    title: "No sound while the audio alarm is silenced or disabled"
+    verifies: ["GPCA-R49"]
+    given: "The pump is in BASAL mode and the clinician has silenced the audio alarm."
+    when: "An air-embolism alarm occurs; then the clinician disables the audio alarm and an infusion-stopped-manually notification occurs."
+    then: "Both notifications are active and no audio alarm sounds."
