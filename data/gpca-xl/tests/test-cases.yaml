@@ -5,7 +5,7 @@
 # trigger D, decision T1-FD), so the results are recorded in results/ and none is invented.
 schema_version: 1
 case_study: "gpca"
-untested_on_purpose: ["GPCA-R10", "GPCA-R12", "GPCA-R20", "GPCA-R26", "GPCA-R27", "GPCA-R35", "GPCA-R38", "GPCA-R40", "GPCA-R50"]  # needed by step H4 (draft a test for an uncovered requirement)
+untested_on_purpose: ["GPCA-R10", "GPCA-R12", "GPCA-R20", "GPCA-R26", "GPCA-R27", "GPCA-R35", "GPCA-R38", "GPCA-R40", "GPCA-R50", "GPCA-R53", "GPCA-R60"]  # needed by step H4 (draft a test for an uncovered requirement)
 test_cases:
   - id: "GPCA-T01"
     title: "No flow in OFF mode"
@@ -300,3 +300,59 @@ test_cases:
     given: "The pump is in BASAL mode and the clinician has silenced the audio alarm."
     when: "An air-embolism alarm occurs; then the clinician disables the audio alarm and an infusion-stopped-manually notification occurs."
     then: "Both notifications are active and no audio alarm sounds."
+  # Batch 4 (plan step B4c): test cases of GPCA-R51 to GPCA-R59; GPCA-R53 and GPCA-R60 are untested on
+  # purpose.
+  - id: "GPCA-T49"
+    title: "Each active notification is shown with its time"
+    verifies: ["GPCA-R51"]
+    given: "The pump is in BASAL mode."
+    when: "An under-infusion notification occurs, then two minutes later a frequent-bolus-requests notification occurs."
+    then: "The display shows both notification names, each with the time at which it occurred."
+  - id: "GPCA-T50"
+    title: "A cancelled notification leaves the displayed list"
+    verifies: ["GPCA-R52"]
+    given: "The pump is in BASAL mode with an under-infusion notification, then an air-embolism alarm."
+    when: "The clinician cancels the notification at the top of the list."
+    then: "The displayed list shows only the under-infusion notification."
+  - id: "GPCA-T51"
+    title: "Operational log entry at every log interval"
+    verifies: ["GPCA-R54"]
+    given: "The pump is in BASAL mode, just started."
+    when: "Twice the log interval passes, plus one minute."
+    then: "Two operational log entries are written, one log interval apart, each with the time, the patient identifier, the prescription, the mode BASAL and the basal flow rate."
+  - id: "GPCA-T52"
+    title: "Operational log entry at a mode transition"
+    verifies: ["GPCA-R54"]
+    given: "The pump is in BASAL mode."
+    when: "The patient requests a bolus that is granted."
+    then: "An operational log entry is written at the time of the request with the mode PATIENT BOLUS and the patient bolus flow rate."
+  - id: "GPCA-T53"
+    title: "Totals logged at the end of the infusion"
+    verifies: ["GPCA-R55"]
+    given: "The pump is in BASAL mode with a programmed total volume."
+    when: "The infusion runs until the programmed total volume is infused."
+    then: "The pump is in IDLE mode and the operational log holds an entry with the total volume infused, equal to the programmed total volume, and the total infusion duration."
+  - id: "GPCA-T54"
+    title: "Notification written to the error log"
+    verifies: ["GPCA-R56"]
+    given: "The pump is in BASAL mode with a known volume in the reservoir."
+    when: "An air-embolism alarm occurs."
+    then: "An error log entry holds the time, the air-embolism description, the mode PAUSED and the volume left in the reservoir."
+  - id: "GPCA-T55"
+    title: "Cancelled notification written to the operational log"
+    verifies: ["GPCA-R57"]
+    given: "The pump is in BASAL mode with an under-infusion notification."
+    when: "The clinician cancels the notification."
+    then: "An operational log entry holds the time and the under-infusion description of the cancelled notification."
+  - id: "GPCA-T56"
+    title: "Configuration refused to an unauthorized person"
+    verifies: ["GPCA-R58"]
+    given: "The pump is in IDLE mode with no saved prescription."
+    when: "A person who is not an authorized clinician enters a valid prescription, then an authorized clinician enters the same prescription."
+    then: "The first configuration is refused and nothing is saved; the second one is saved."
+  - id: "GPCA-T57"
+    title: "Log data kept while the pump is switched off"
+    verifies: ["GPCA-R59"]
+    given: "The pump has written operational and error log entries during an infusion."
+    when: "The pump is switched off for 14 days and switched on, then switched off again until 29 days have passed since the error entry."
+    then: "After 14 days both logs still hold their entries; after 29 days the error log still holds its entry."

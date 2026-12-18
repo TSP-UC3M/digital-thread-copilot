@@ -35,6 +35,15 @@ constants:
   config_warning_duration_minutes:
     value: "5"
     source: "assumption, not in S1 (constant Config Warning Duration left open, in seconds in S1, REQ 57)"
+  log_interval_minutes:
+    value: "5"
+    source: "S1, appendix A.4, constant Log Interval (REQ 78)"
+  error_log_retention_days:
+    value: "30"
+    source: "S1, REQ 85"
+  operational_log_retention_days:
+    value: "15"
+    source: "S1, REQ 85"
 prescription:
   # Values programmed by the clinician in the scenarios; S1 allows 0 to 999 for each of them.
   basal_rate: {value: "10", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
@@ -42,6 +51,7 @@ prescription:
   lockout_period: {value: "30", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
   max_patient_boluses: {value: "3", source: "scenario value of the maximum number of patient boluses named by REQ 25 and REQ 27 of S1"}
   reservoir_volume: {value: "100", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
+  patient_id: {value: "PATIENT-1", source: "scenario value; S1 asks for a patient identifier in the log (REQ 78) and gives no format"}
   total_volume: {value: "20", source: "scenario value (VTBI total), within 0 to 999 and at most the drug database maximum (S1, section 3.1.1)"}
   total_duration: {value: "150", source: "scenario value (total duration, minutes), within 0 to 999 (S1, section 3.1.1)"}
 drug_database:
@@ -50,3 +60,7 @@ drug_database:
   basal_rate_low: {value: "1", source: "assumption, not in S1 (hospital drug database)"}
   basal_rate_high: {value: "20", source: "assumption, not in S1 (hospital drug database)"}
   volume_high: {value: "20", source: "assumption, not in S1 (maximum safe volume to be infused, hospital drug database)"}
+clinicians:
+  # Clinicians allowed to configure the pump (GPCA-R58). S1 does not say how a clinician is authorized (REQ 82).
+  authorized: ["CLINICIAN-A"]
+  source: "assumption, not in S1 (list of authorized clinicians of a fictitious hospital)"

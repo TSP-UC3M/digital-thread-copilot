@@ -1,7 +1,7 @@
 """Runner of the test cases of the GPCA case study on the executable reference model (decision T7-A).
 
 Each test case of `data/gpca-xl/tests/test-cases.yaml` (batch 1 of plan step B3, batch 2 of plan
-step B4a and batch 3 of plan step B4b included) has one scenario
+step B4a, batch 3 of plan step B4b and batch 4 of plan step B4c included) has one scenario
 here that follows its Given, When and Then on the model of `pump.py`. `execute` runs scenarios and returns a
 computed result per test case: passed, failed with the check that failed, or not-run for a test case without a
 scenario (for example one drafted by the copilot). `junit` writes the results as JUnit XML. A result is always
@@ -529,12 +529,116 @@ def t48(p: Parameters) -> None:
     expect(unit.sounding == [], f"sounds while disabled: {[alarm.name for alarm in unit.sounding]}")
 
 
+def t49(p: Parameters) -> None:
+    unit = under_infusion(p)
+    first = unit.clock
+    unit.wait(2)
+    unit.request_bolus()
+    unit.request_bolus()
+    expected = [("under-infusion", first), ("frequent-bolus-requests", first + 2)]
+    expect(unit.display_entries() == expected, f"displayed: {unit.display_entries()}")
+
+
+def t50(p: Parameters) -> None:
+    unit = under_infusion(p)
+    unit.air_bubble(p.single_air_bubble_volume + pump.Fraction(1, 100))
+    expect(unit.display() == ["air-embolism", "under-infusion"], f"displayed list is {unit.display()}")
+    unit.cancel_top()
+    expect(unit.display() == ["under-infusion"], f"displayed list after the cancel is {unit.display()}")
+
+
+def t51(p: Parameters) -> None:
+    unit = basal(p)
+    start = unit.clock
+    before = len(unit.operational_log)
+    unit.wait(2 * p.log_interval + 1)
+    entries = unit.operational_log[before:]
+    expect(len(entries) == 2, f"{len(entries)} operational log entries, not 2")
+    expect(entries[1]["time"] - entries[0]["time"] == p.log_interval, "entries are not one log interval apart")
+    expect(entries[0]["time"] > start, "the first periodic entry is not after the start")
+    for entry in entries:
+        expect(entry["patient"] == p.patient_id, f"patient is {entry['patient']}")
+        expect(entry["prescription"] == unit.prescription, "the prescription is not in the entry")
+        expect(entry["mode"] == "BASAL", f"mode in the entry is {entry['mode']}")
+        expect(entry["flow_rate"] == p.basal_rate, f"flow rate in the entry is {float(entry['flow_rate'])}")
+
+
+def t52(p: Parameters) -> None:
+    unit = basal(p)
+    unit.wait(1)
+    unit.request_bolus()
+    expect(unit.mode is Mode.PATIENT_BOLUS, f"mode is {unit.mode.value}, not PATIENT BOLUS")
+    entry = unit.operational_log[-1]
+    expect(entry["time"] == unit.clock, "no operational log entry at the time of the transition")
+    expect(entry["mode"] == "PATIENT BOLUS", f"mode in the entry is {entry['mode']}")
+    expect(entry["flow_rate"] == p.patient_bolus_rate, f"flow rate in the entry is {float(entry['flow_rate'])}")
+
+
+def t53(p: Parameters) -> None:
+    unit = basal(p)
+    minutes = p.total_volume / p.basal_rate * 60
+    unit.infuse(minutes)
+    expect(unit.mode is Mode.IDLE, f"mode is {unit.mode.value}, not IDLE")
+    totals = [entry for entry in unit.operational_log if "total_volume" in entry]
+    expect(len(totals) == 1, f"{len(totals)} entries with the totals, not 1")
+    expect(totals[0]["total_volume"] == p.total_volume, f"total volume is {float(totals[0]['total_volume'])}")
+    expect(totals[0]["total_duration"] == minutes, f"total duration is {float(totals[0]['total_duration'])}")
+
+
+def t54(p: Parameters) -> None:
+    unit = basal(p)
+    unit.wait(1)
+    unit.air_bubble(p.single_air_bubble_volume + pump.Fraction(1, 100))
+    entry = unit.error_log[-1]
+    expect(entry["notification"] == "air-embolism", f"error log entry is about {entry['notification']}")
+    expect(entry["time"] == unit.clock, "the error log entry has not the time of the alarm")
+    expect(entry["mode"] == "PAUSED", f"mode in the entry is {entry['mode']}")
+    expect(entry["volume_left"] == p.reservoir_volume, f"volume left in the entry is {float(entry['volume_left'])}")
+
+
+def t55(p: Parameters) -> None:
+    unit = under_infusion(p)
+    unit.wait(1)
+    unit.cancel_top()
+    entry = unit.operational_log[-1]
+    expect(entry.get("cancelled") == "under-infusion", f"last operational log entry is {entry}")
+    expect(entry["time"] == unit.clock, "the entry has not the time of the cancel")
+
+
+def t56(p: Parameters) -> None:
+    unit = Pump(p)
+    unit.power_on()
+    expect(not unit.edit_prescription(prescription(p), clinician="VISITOR-1"), "an unauthorized person configured")
+    expect(unit.prescription is None, "a prescription was saved for an unauthorized person")
+    expect(unit.edit_prescription(prescription(p), clinician=p.authorized_clinicians[0]), "configuration refused")
+    expect(unit.prescription is not None, "no prescription saved for the authorized clinician")
+
+
+def t57(p: Parameters) -> None:
+    unit = basal(p)
+    unit.wait(p.log_interval + 1)
+    unit.air_bubble(p.single_air_bubble_volume + pump.Fraction(1, 100))
+    error_time = unit.clock
+    operational, errors = list(unit.operational_log), list(unit.error_log)
+    unit.power_off()
+    unit.wait(14 * pump.MINUTES_PER_DAY)
+    unit.power_on()
+    expect(all(entry in unit.operational_log for entry in operational), "operational entries lost after 14 days")
+    expect(all(entry in unit.error_log for entry in errors), "error entries lost after 14 days")
+    unit.power_off()
+    unit.wait(error_time + 29 * pump.MINUTES_PER_DAY - unit.clock)
+    unit.power_on()
+    expect(all(entry in unit.error_log for entry in errors), "error entries lost after 29 days")
+
+
 V1 = (t01, t02, t03, t04, t05, t06, t07, t08, t09, t10, t11, t12)
 BATCH_1 = (t13, t14, t15, t16, t17, t18, t19, t20, t21)
 BATCH_2 = (t22, t23, t24, t25, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35)
 BATCH_3 = (t36, t37, t38, t39, t40, t41, t42, t43, t44, t45, t46, t47, t48)
+BATCH_4 = (t49, t50, t51, t52, t53, t54, t55, t56, t57)
+ALL = V1 + BATCH_1 + BATCH_2 + BATCH_3 + BATCH_4
 SCENARIOS: Mapping[str, Callable[[Parameters], None]] = {
-    f"GPCA-T{number:02d}": scenario for number, scenario in enumerate(V1 + BATCH_1 + BATCH_2 + BATCH_3, start=1)
+    f"GPCA-T{number:02d}": scenario for number, scenario in enumerate(ALL, start=1)
 }
 
 
