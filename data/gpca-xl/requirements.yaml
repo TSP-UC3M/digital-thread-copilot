@@ -118,14 +118,14 @@ requirements:
       page: 23
       note: "Actions of the low-reservoir notification taken from the notification table of REQ 59 (visual only, boluses inhibited and stopped, infusion not inhibited)."
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R14"
     name: "OverInfusionVtbiPausesDelivery"
     text: "When the volume of drug infused during therapy exceeds the maximum safe volume to be infused of the hospital drug database for the selected drug, the pump shall pause the infusion and raise a high-priority over-infusion-VTBI alarm."
     type: "safety"
     source: {document: "S1", section: "4.1.5.2", identifiers: ["REQ 20"], page: 24}
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R15"
     name: "ReverseDeliveryPausesDelivery"
     text: "When the drug flows back from the delivery line for longer than the continuous reverse-delivery limit, or for a total time longer than the cumulative reverse-delivery limit, the pump shall pause the infusion and raise a high-priority reverse-delivery alarm."
@@ -137,35 +137,35 @@ requirements:
       page: 24
       note: "S1 counts the cumulative time over a time interval whose length it leaves open; the reference model counts it over the whole infusion."
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R16"
     name: "InfusionCompleteReturnsToIdle"
     text: "When the infusion duration reaches the programmed total duration, or the volume infused reaches the programmed total volume to be infused, during an active infusion, the pump shall return to IDLE mode and raise a low-priority infusion-complete notification."
     type: "functional"
     source: {document: "S1", section: "4.1.6.2", identifiers: ["REQ 28"], page: 26}
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R17"
     name: "ManualInhibitPausesActiveInfusion"
     text: "When the clinician commands an infusion inhibit during an active infusion, the pump shall enter PAUSED mode and raise a medium-priority infusion-manually-inhibited notification."
     type: "functional"
     source: {document: "S1", section: "4.1.6.2", identifiers: ["REQ 29"], page: 26}
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R18"
     name: "ManualInhibitStopsPausedInfusion"
     text: "When the clinician commands an infusion inhibit while the pump is in PAUSED mode, the pump shall return to IDLE mode and raise a medium-priority infusion-stopped-manually notification."
     type: "functional"
     source: {document: "S1", section: "4.1.10.2", identifiers: ["REQ 47"], page: 28}
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R19"
     name: "HighestPriorityNotificationApplies"
     text: "When notifications of different priorities occur at the same time, the pump shall apply the actions of the notification of highest priority."
     type: "safety"
     source: {document: "S1", section: "4.3", identifiers: ["REQ 60"], page: 31}
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R20"
     name: "AudioReenabledAfterSilence"
     text: "When the audio alarm has been silenced temporarily for the audio-enable duration, the pump shall enable the audio alarm again."
@@ -177,7 +177,7 @@ requirements:
       page: 33
       note: "S1 sets the audio-enable duration to 30 minutes (appendix A.4)."
     tested: false
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   # Batch 2 (plan step B4a): REQ 4, 5, 7, 12, 13, 15, 24, 26, 27, 32, 37, 44, 45, 46, 52 of S1, in the order of
   # S1. Texts drafted by an AI assistant from S1 (decision DP-B1 = a, A4-T-S), each to be checked against S1 by
   # Ferdinand Lacroix before the merge.
@@ -192,21 +192,21 @@ requirements:
       page: 21
       note: "S1 names the values reset at the start as those of its appendix A.4; the reference model resets the volume infused, the infusion duration and the counters of the alarms."
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R22"
     name: "SystemStopReturnsToOff"
     text: "When the clinician commands a system stop while the pump is on, the pump shall stop the infusion, cancel every active notification and enter OFF mode."
     type: "safety"
     source: {document: "S1", section: "4.1.1.2", identifiers: ["REQ 5"], page: 21}
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R23"
     name: "InfusionNeedsSavedPrescription"
     text: "While the pump is on, the pump shall start an infusion only if a prescription has been saved."
     type: "safety"
     source: {document: "S1", section: "4.1.3.1", identifiers: ["REQ 7"], page: 21}
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R24"
     name: "ConfirmedInitiateStartsBasal"
     text: "When the clinician confirms the start of an infusion and the infusion is not inhibited, the pump shall set the infusion duration and the volume infused to zero and enter BASAL mode."
@@ -218,7 +218,7 @@ requirements:
       page: 22
       note: "The start is confirmed by a second initiate command after the display of the saved prescription (REQ 9, not encoded)."
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R25"
     name: "ConfirmedInitiateWhileInhibitedPauses"
     text: "When the clinician confirms the start of an infusion while the infusion is inhibited, the pump shall set the infusion duration and the volume infused to zero, enter PAUSED mode and raise a medium-priority infusion-inhibited notification."
@@ -230,7 +230,7 @@ requirements:
       page: 22
       note: "Priority and actions of the infusion-inhibited notification taken from the notification table of REQ 59 (medium, infusion inhibited, bolus stopped)."
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R26"
     name: "IdleTimeNotification"
     text: "When the pump stays in IDLE mode for longer than the maximum idle duration, the pump shall raise a low-priority idle-time notification."
@@ -242,14 +242,14 @@ requirements:
       page: 22
       note: "S1 leaves the value of the maximum idle duration open (appendix A.4); priority from the notification table of REQ 59."
     tested: false
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R27"
     name: "SquareBolusSchedule"
     text: "While the infusion is active, the pump shall start a square bolus at each programmed square bolus interval and end it after the programmed square bolus duration, until the programmed total duration has elapsed."
     type: "functional"
     source: {document: "S1", section: "4.1.6.1", identifiers: ["REQ 24"], page: 25}
     tested: false
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R28"
     name: "FrequentBolusRequestsNotification"
     text: "When the patient requests a bolus during the lockout period or while a patient bolus is in progress, the pump shall ignore the request and raise a low-priority frequent-bolus-requests notification."
@@ -261,7 +261,7 @@ requirements:
       page: 26
       note: "Conditions 3 and 5 of REQ 25; condition 3 read with the intent of a lockout period, as in GPCA-R05."
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R29"
     name: "BolusExceededNotification"
     text: "When the patient requests a bolus after the programmed maximum number of patient boluses has been given, the pump shall ignore the request, inhibit further patient boluses and raise a medium-priority bolus-exceeded notification."
@@ -273,14 +273,14 @@ requirements:
       page: 26
       note: "Condition 4 of REQ 25, whose wording and formula disagree in S1; the text follows the evident intent of a maximum number. Actions from the notification table of REQ 59 (patient bolus inhibited)."
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R30"
     name: "ValidBolusRequestStartsPatientBolus"
     text: "When the patient requests a bolus in BASAL mode while neither the infusion nor the patient bolus is inhibited, the lockout period has elapsed and the maximum number of patient boluses has not been reached, the pump shall enter PATIENT BOLUS mode."
     type: "functional"
     source: {document: "S1", section: "4.1.6.2", identifiers: ["REQ 32"], page: 26}
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R31"
     name: "InhibitedInfusionPausesBasal"
     text: "When the infusion becomes inhibited while the pump is in BASAL mode, the pump shall enter PAUSED mode."
@@ -292,7 +292,7 @@ requirements:
       page: 27
       note: "The infusion is inhibited by the active notifications whose actions inhibit it in the notification table of REQ 59."
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R32"
     name: "PausedTimeNotification"
     text: "When the pump stays in PAUSED mode for longer than the maximum paused duration, the pump shall raise a low-priority paused-time notification."
@@ -304,25 +304,25 @@ requirements:
       page: 28
       note: "S1 leaves the value of the maximum paused duration open (appendix A.4); priority from the notification table of REQ 59."
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R33"
     name: "InitiateIgnoredWhileInhibited"
     text: "When the clinician commands the start of the infusion in PAUSED mode while the infusion is inhibited, the pump shall stay in PAUSED mode."
     type: "safety"
     source: {document: "S1", section: "4.1.10.1", identifiers: ["REQ 45"], page: 28}
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R34"
     name: "InitiateResumesBasalFromPaused"
     text: "When the clinician commands the start of the infusion in PAUSED mode and the infusion is not inhibited, the pump shall enter BASAL mode."
     type: "functional"
     source: {document: "S1", section: "4.1.10.2", identifiers: ["REQ 46"], page: 28}
     tested: true
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
   - id: "GPCA-R35"
     name: "DrugDatabaseNotReachable"
     text: "When the hospital drug database cannot be reached while the prescription values are validated, the pump shall refuse to save the values and raise a low-priority drug-database-not-reachable notification."
     type: "safety"
     source: {document: "S1", section: "4.2", identifiers: ["REQ 52"], page: 29}
     tested: false
-    checked_by: "to verify by FL"
+    checked_by: "FL 2026-12-18"
