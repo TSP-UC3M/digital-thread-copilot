@@ -52,6 +52,9 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: python scripts/dev.py install
+      # Chromium for tests/functional/test_ui_browser.py, the browser test of the web chat (plan step
+      # X12). The test is skipped where no browser is installed, but fails in CI if it is missing.
+      - run: python -m playwright install --with-deps chromium
       - run: python scripts/dev.py functional
 
   vcrm:
@@ -71,6 +74,8 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: python scripts/dev.py install
+      # Same browser as the job functional: the browser test is evidence of FR-UI-01 and FR-UI-02.
+      - run: python -m playwright install --with-deps chromium
       - name: Run all tests and record the evidence per requirement
         run: python -m pytest tests --req-evidence=reports/evidence.json --junitxml=reports/junit.xml
       - name: Generate the verification matrix
