@@ -5,7 +5,7 @@
 # trigger D, decision T1-FD), so the results are recorded in results/ and none is invented.
 schema_version: 1
 case_study: "gpca"
-untested_on_purpose: ["GPCA-R10", "GPCA-R12", "GPCA-R20"]  # needed by step H4 (draft a test for an uncovered requirement)
+untested_on_purpose: ["GPCA-R10", "GPCA-R12", "GPCA-R20", "GPCA-R26", "GPCA-R27", "GPCA-R35"]  # needed by step H4 (draft a test for an uncovered requirement)
 test_cases:
   - id: "GPCA-T01"
     title: "No flow in OFF mode"
@@ -134,3 +134,89 @@ test_cases:
     given: "The pump is in PAUSED mode after a manual inhibit."
     when: "The clinician commands an infusion inhibit again."
     then: "The pump returns to IDLE mode and a medium-priority infusion-stopped-manually notification is active."
+  # Batch 2 (plan step B4a): test cases of GPCA-R21 to GPCA-R34; GPCA-R26, GPCA-R27 and GPCA-R35 are untested on
+  # purpose.
+  - id: "GPCA-T22"
+    title: "System start after a stop enters IDLE with the variables reset"
+    verifies: ["GPCA-R21"]
+    given: "The pump has infused some drug in BASAL mode, then the clinician has commanded a system stop."
+    when: "The clinician commands a system start."
+    then: "The pump is in IDLE mode, and the volume infused and the infusion duration are zero."
+  - id: "GPCA-T23"
+    title: "System stop ends the infusion and cancels the notifications"
+    verifies: ["GPCA-R22"]
+    given: "The pump is in BASAL mode with an active under-infusion notification."
+    when: "The clinician commands a system stop."
+    then: "The pump is in OFF mode, no notification is active and the output flow rate is zero."
+  - id: "GPCA-T24"
+    title: "No infusion without a saved prescription"
+    verifies: ["GPCA-R23"]
+    given: "The pump is in IDLE mode and no prescription has been saved."
+    when: "The clinician commands the start of an infusion."
+    then: "The pump stays in IDLE mode and the output flow rate is zero."
+  - id: "GPCA-T25"
+    title: "Confirmed start after a completed infusion starts a new one"
+    verifies: ["GPCA-R24"]
+    given: "The pump has returned to IDLE mode at the end of an infusion, with only the infusion-complete notification active."
+    when: "The clinician confirms the start of an infusion."
+    then: "The pump is in BASAL mode, and the volume infused and the infusion duration are zero."
+  - id: "GPCA-T26"
+    title: "Confirmed start while the infusion is inhibited enters PAUSED"
+    verifies: ["GPCA-R25"]
+    given: "The pump has returned to IDLE mode after a manual inhibit in PAUSED mode, and that notification is still active."
+    when: "The clinician confirms the start of an infusion."
+    then: "The pump is in PAUSED mode, a medium-priority infusion-inhibited notification is active, and the volume infused and the infusion duration are zero."
+  - id: "GPCA-T27"
+    title: "Bolus request during the lockout period raises a notification"
+    verifies: ["GPCA-R28"]
+    given: "The pump is in BASAL mode and a patient bolus has just ended."
+    when: "The patient requests a bolus before the lockout period has elapsed."
+    then: "The request is ignored, the pump stays in BASAL mode and a low-priority frequent-bolus-requests notification is active."
+  - id: "GPCA-T28"
+    title: "Bolus request during a patient bolus raises a notification"
+    verifies: ["GPCA-R28"]
+    given: "The pump is in PATIENT BOLUS mode."
+    when: "The patient requests a bolus again."
+    then: "The pump stays in PATIENT BOLUS mode and a low-priority frequent-bolus-requests notification is active."
+  - id: "GPCA-T29"
+    title: "Bolus request beyond the maximum number of boluses"
+    verifies: ["GPCA-R29"]
+    given: "The patient has been given the programmed maximum number of patient boluses, each after the lockout period."
+    when: "The patient requests one more bolus after the lockout period."
+    then: "The request is ignored, the pump stays in BASAL mode, a medium-priority bolus-exceeded notification is active and the patient bolus is inhibited."
+  - id: "GPCA-T30"
+    title: "Valid bolus request in BASAL mode starts a patient bolus"
+    verifies: ["GPCA-R30"]
+    given: "The pump is in BASAL mode, nothing is inhibited and no patient bolus has been given."
+    when: "The patient requests a bolus."
+    then: "The pump enters PATIENT BOLUS mode."
+  - id: "GPCA-T31"
+    title: "A notification that inhibits the infusion pauses the basal infusion"
+    verifies: ["GPCA-R31"]
+    given: "The pump is in BASAL mode."
+    when: "An infusion-inhibited notification becomes active."
+    then: "The pump enters PAUSED mode."
+  - id: "GPCA-T32"
+    title: "Paused for too long raises a notification"
+    verifies: ["GPCA-R32"]
+    given: "The pump is in PAUSED mode after a manual inhibit."
+    when: "The pump stays in PAUSED mode for longer than the maximum paused duration."
+    then: "A low-priority paused-time notification is active and the pump stays in PAUSED mode."
+  - id: "GPCA-T33"
+    title: "Paused for exactly the maximum duration raises no notification"
+    verifies: ["GPCA-R32"]
+    given: "The pump is in PAUSED mode after a manual inhibit."
+    when: "The pump stays in PAUSED mode for exactly the maximum paused duration."
+    then: "No paused-time notification is active."
+  - id: "GPCA-T34"
+    title: "Start command in PAUSED mode is ignored while the infusion is inhibited"
+    verifies: ["GPCA-R33"]
+    given: "The pump is in PAUSED mode after a manual inhibit, whose notification is still active."
+    when: "The clinician commands the start of the infusion."
+    then: "The pump stays in PAUSED mode."
+  - id: "GPCA-T35"
+    title: "Start command in PAUSED mode resumes the basal infusion"
+    verifies: ["GPCA-R34"]
+    given: "The pump is in PAUSED mode after a manual inhibit, and the clinician has cancelled that notification."
+    when: "The clinician commands the start of the infusion."
+    then: "The pump enters BASAL mode."
