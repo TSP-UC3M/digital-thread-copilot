@@ -1,0 +1,159 @@
+# Reference questions of the grown case study (plan step B5, docs/evaluation/v2-scale-protocol.md).
+# Written after the last batch of data/gpca-xl (R1 to R60) and before any run on it, from the reference links
+# only; kept apart from the work on the agent (plan steps A1 to A3), so that the agent is never tuned on them.
+# Same schema as eval/questions.yaml with five changes checked by tests/unit/test_eval_questions_xl.py: case
+# study "gpca-xl" and its reference links, identifiers X01 to X20, author code "AI" (written by an AI
+# assistant) and reviewer "pending FL" until Ferdinand Lacroix reviews them. Reference answers derived from
+# data/gpca-xl/gold-links.csv with the rules below, which are those of eval/questions.yaml, and computed again
+# by the test. Frozen by the SHA-256 of this file before the measured runs of plan step B6.
+# Every text value is quoted (ADR-0005).
+schema_version: 1
+case_study: "gpca-xl"
+reference_links: "data/gpca-xl/gold-links.csv"
+rules:
+  - "A depends-on B: A is affected when B changes, transitively."
+  - "A changed model element affects the requirements satisfied by itself and by the elements that depend on it, then the requirements that depend on those."
+  - "Affected requirements affect the test cases that verify them."
+  - "A changed requirement affects the elements that satisfy it and those that satisfy the requirements that depend on it."
+  - "Acceptable identifiers are those a correct justification may cite (changed element, elements on the path, witnesses); they are never counted as errors."
+questions:
+  - id: "X01"
+    kind: "traceability"
+    text: "Which test cases verify requirement GPCA-R16?"
+    required: ["GPCA-T18", "GPCA-T19"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X02"
+    kind: "traceability"
+    text: "Which model elements satisfy requirement GPCA-R25?"
+    required: ["GPCA-ME02", "GPCA-ME05", "GPCA-ME19", "GPCA-ME26"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X03"
+    kind: "traceability"
+    text: "Which requirements does GPCA-ME30 satisfy?"
+    required: ["GPCA-R53", "GPCA-R54", "GPCA-R55", "GPCA-R56", "GPCA-R57", "GPCA-R59"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X04"
+    kind: "traceability"
+    text: "Which requirement does GPCA-T40 verify?"
+    required: ["GPCA-R41"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X05"
+    kind: "traceability"
+    text: "Which requirements are satisfied by GPCA-ME04?"
+    required: ["GPCA-R04", "GPCA-R05", "GPCA-R13", "GPCA-R28", "GPCA-R29", "GPCA-R30"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X06"
+    kind: "traceability"
+    text: "Which test cases verify a requirement satisfied by GPCA-ME03?"
+    required: ["GPCA-T01", "GPCA-T02", "GPCA-T03", "GPCA-T04", "GPCA-T05", "GPCA-T07", "GPCA-T08", "GPCA-T51", "GPCA-T52"]
+    acceptable: ["GPCA-R01", "GPCA-R02", "GPCA-R03", "GPCA-R04", "GPCA-R06", "GPCA-R10", "GPCA-R27", "GPCA-R38", "GPCA-R54"]
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X07"
+    kind: "traceability"
+    text: "Which requirements are satisfied by four or more model elements?"
+    required: ["GPCA-R25", "GPCA-R54"]
+    acceptable: ["GPCA-ME02", "GPCA-ME03", "GPCA-ME05", "GPCA-ME06", "GPCA-ME19", "GPCA-ME26", "GPCA-ME30"]
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X08"
+    kind: "impact"
+    text: "Which model elements are affected, directly or indirectly, if GPCA-ME22 changes?"
+    required: ["GPCA-ME14", "GPCA-ME29"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X09"
+    kind: "impact"
+    text: "Which test cases must be re-run, directly or indirectly, if GPCA-ME29 changes?"
+    required: ["GPCA-T44", "GPCA-T47", "GPCA-T48", "GPCA-T55"]
+    acceptable: ["GPCA-R12", "GPCA-R20", "GPCA-R45", "GPCA-R48", "GPCA-R49", "GPCA-R50", "GPCA-R57", "GPCA-ME14"]
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X10"
+    kind: "impact"
+    text: "Which requirements depend, directly or indirectly, on GPCA-R53?"
+    required: ["GPCA-R54", "GPCA-R55", "GPCA-R56", "GPCA-R57", "GPCA-R59"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X11"
+    kind: "impact"
+    text: "Which requirements depend, directly or indirectly, on GPCA-R06?"
+    required: ["GPCA-R12", "GPCA-R20", "GPCA-R50"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X12"
+    kind: "impact"
+    text: "Which model elements must be reviewed, directly or indirectly, if GPCA-R44 changes?"
+    required: ["GPCA-ME12", "GPCA-ME14", "GPCA-ME21", "GPCA-ME26", "GPCA-ME28", "GPCA-ME30"]
+    acceptable: ["GPCA-R45", "GPCA-R46", "GPCA-R52", "GPCA-R57", "GPCA-ME02", "GPCA-ME03", "GPCA-ME04", "GPCA-ME05", "GPCA-ME06", "GPCA-ME19", "GPCA-ME22", "GPCA-ME23", "GPCA-ME24", "GPCA-ME27", "GPCA-ME29", "GPCA-ME31"]
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X13"
+    kind: "impact"
+    text: "How many requirements are impacted, directly or indirectly, if GPCA-ME21 changes? List them."
+    required: ["GPCA-R12", "GPCA-R19", "GPCA-R20", "GPCA-R41", "GPCA-R42", "GPCA-R43", "GPCA-R45", "GPCA-R46", "GPCA-R49", "GPCA-R50", "GPCA-R57"]
+    acceptable: ["GPCA-ME14"]
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X14"
+    kind: "impact"
+    text: "Which test cases are impacted, directly or indirectly, if GPCA-ME30 changes?"
+    required: ["GPCA-T51", "GPCA-T52", "GPCA-T53", "GPCA-T54", "GPCA-T55", "GPCA-T57"]
+    acceptable: ["GPCA-R53", "GPCA-R54", "GPCA-R55", "GPCA-R56", "GPCA-R57", "GPCA-R59"]
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X15"
+    kind: "coverage"
+    text: "Which requirements are not verified by any test case?"
+    required: ["GPCA-R10", "GPCA-R12", "GPCA-R20", "GPCA-R26", "GPCA-R27", "GPCA-R35", "GPCA-R38", "GPCA-R40", "GPCA-R50", "GPCA-R53", "GPCA-R60"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X16"
+    kind: "coverage"
+    text: "Which requirements satisfied by GPCA-ME02 have no test?"
+    required: ["GPCA-R10", "GPCA-R38"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X17"
+    kind: "coverage"
+    text: "Which untested requirements have at least one other requirement depending on them?"
+    required: ["GPCA-R12", "GPCA-R20", "GPCA-R53"]
+    acceptable: ["GPCA-R50", "GPCA-R54", "GPCA-R55", "GPCA-R56", "GPCA-R57", "GPCA-R59"]
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X18"
+    kind: "coverage"
+    text: "How many requirements are verified by more than one test case? List them."
+    required: ["GPCA-R04", "GPCA-R06", "GPCA-R13", "GPCA-R15", "GPCA-R16", "GPCA-R28", "GPCA-R32", "GPCA-R39", "GPCA-R54"]
+    acceptable: ["GPCA-T04", "GPCA-T05", "GPCA-T07", "GPCA-T08", "GPCA-T13", "GPCA-T14", "GPCA-T16", "GPCA-T17", "GPCA-T18", "GPCA-T19", "GPCA-T27", "GPCA-T28", "GPCA-T32", "GPCA-T33", "GPCA-T38", "GPCA-T39", "GPCA-T51", "GPCA-T52"]
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X19"
+    kind: "coverage"
+    text: "Which requirements satisfied by GPCA-ME23 are not verified by any test?"
+    required: ["GPCA-R53", "GPCA-R60"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending FL"
+  - id: "X20"
+    kind: "coverage"
+    text: "Which requirements satisfied by GPCA-ME05 are verified by more than one test case?"
+    required: ["GPCA-R06", "GPCA-R13", "GPCA-R15", "GPCA-R28", "GPCA-R32", "GPCA-R39"]
+    acceptable: ["GPCA-T04", "GPCA-T08", "GPCA-T13", "GPCA-T14", "GPCA-T16", "GPCA-T17", "GPCA-T27", "GPCA-T28", "GPCA-T32", "GPCA-T33", "GPCA-T38", "GPCA-T39"]
+    author: "AI"
+    reviewer: "pending FL"

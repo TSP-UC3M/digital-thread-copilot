@@ -212,6 +212,7 @@ nav:
   - Evaluation:
       - evaluation/index.md
       - Evaluation protocol: evaluation-protocol.md
+      - Scale protocol: evaluation/v2-scale-protocol.md
       - Results: 05-evaluation.md
       - Results per question: evaluation/per-question.md
       - Results of version 2: evaluation/v2-results.md
