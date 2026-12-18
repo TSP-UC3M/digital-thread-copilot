@@ -105,6 +105,13 @@ package GPCA {
     part def <'GPCA-ME29'> AudioSettings {
         doc /* Holds the setting of the audio alarm chosen by the clinician: enabled, disabled or silenced. */
     }
+    // Parts added in batch 4 of data/gpca-xl (plan step B4c); not compared with the AADL model (S3)
+    part def <'GPCA-ME30'> EventLog {
+        doc /* Writes the operational log and the error log with the date and time of each entry and keeps them for their retention period, also while the pump is switched off. */
+    }
+    part def <'GPCA-ME31'> AccessControl {
+        doc /* Checks that the person who configures the pump is an authorized clinician. */
+    }
     part def <'GPCA-ME01'> InfusionPump {
         doc /* The pump as a whole. Closest package of the AADL model (S3), by name: GPCA_Device. */
         part modeController : ModeController;
@@ -131,6 +138,8 @@ package GPCA {
         part configurationTimer : ConfigurationTimer;
         part notificationList : NotificationList;
         part audioSettings : AudioSettings;
+        part eventLog : EventLog;
+        part accessControl : AccessControl;
     }
 
     // Dependencies between model elements (a change of the second may affect the first)
@@ -177,6 +186,12 @@ package GPCA {
     dependency from AudioSettings to ClinicianInterface;
     dependency from AudioSettings to AudioSilenceTimer;
     dependency from AudioNotifier to AudioSettings;
+    dependency from EventLog to ModeController;
+    dependency from EventLog to AlarmManager;
+    dependency from EventLog to DeliveryMonitor;
+    dependency from EventLog to NotificationList;
+    dependency from PrescriptionManager to AccessControl;
+    dependency from AccessControl to ClinicianInterface;
 
     // Requirements: the texts repeat data/gpca-xl/requirements.yaml, which is the source (checked by a test)
     requirement def <'GPCA-R01'> NoDeliveryWhenOff {
@@ -380,6 +395,47 @@ package GPCA {
         subject pump : InfusionPump;
     }
 
+    requirement def <'GPCA-R51'> NotificationNameAndTimeDisplayed {
+        doc /* While notifications are active, the pump shall display the name of each active notification together with the time at which it occurred. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R52'> ListRedisplayedAfterCancel {
+        doc /* When the clinician cancels a notification, the pump shall remove it from the displayed list and display the remaining active notifications. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R53'> LogAllDataWhileOn {
+        doc /* While the pump is switched on, the pump shall log all its operational data and error data. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R54'> OperationalLogEntry {
+        doc /* While the pump is switched on, the pump shall write an operational log entry at every log interval and at every mode transition, with the date, the time, the patient identifier, the prescription, the current mode and the current flow rate. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R55'> InfusionTotalsLogged {
+        doc /* When an infusion completes, the pump shall add to the operational log the total volume infused and the total time spent in an active infusion for that prescription. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R56'> NotificationErrorLogged {
+        doc /* When a notification of the notification table occurs, the pump shall write an error log entry with the date, the time, the description of the notification, the current mode and the volume of drug left. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R57'> CancelledNotificationLogged {
+        doc /* When the clinician cancels a notification, the pump shall write an operational log entry with the date, the time and the description of the cancelled notification. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R58'> OnlyAuthorizedClinicianConfigures {
+        doc /* When anyone other than an authorized clinician tries to configure the pump, the pump shall refuse the configuration. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R59'> LogDataRetention {
+        doc /* While the pump holds log data, the pump shall keep the error log data of the most recent 30 days and the operational log data of the most recent 15 days, also while it is switched off. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R60'> SavedPrescriptionRetention {
+        doc /* When a prescription has been saved, the pump shall keep the last saved prescription for 15 days, also while it is switched off. */
+        subject pump : InfusionPump;
+    }
+
     // The system under study and the allocation of the requirements
     part pump : InfusionPump;
 
@@ -549,6 +605,41 @@ package GPCA {
     satisfy r50 by pump.audioSilenceTimer;
     satisfy r50 by pump.audioNotifier;
     satisfy r50 by pump.notificationList;
+    requirement r51 : NotificationNameAndTimeDisplayed;
+    satisfy r51 by pump.notificationList;
+    satisfy r51 by pump.clinicianInterface;
+    requirement r52 : ListRedisplayedAfterCancel;
+    satisfy r52 by pump.notificationList;
+    satisfy r52 by pump.clinicianInterface;
+    requirement r53 : LogAllDataWhileOn;
+    satisfy r53 by pump.eventLog;
+    satisfy r53 by pump.powerManager;
+    requirement r54 : OperationalLogEntry;
+    satisfy r54 by pump.eventLog;
+    satisfy r54 by pump.modeController;
+    satisfy r54 by pump.prescriptionManager;
+    satisfy r54 by pump.infusionController;
+    requirement r55 : InfusionTotalsLogged;
+    satisfy r55 by pump.eventLog;
+    satisfy r55 by pump.deliveryMonitor;
+    requirement r56 : NotificationErrorLogged;
+    satisfy r56 by pump.eventLog;
+    satisfy r56 by pump.alarmManager;
+    satisfy r56 by pump.reservoirSensor;
+    requirement r57 : CancelledNotificationLogged;
+    satisfy r57 by pump.eventLog;
+    satisfy r57 by pump.notificationList;
+    satisfy r57 by pump.clinicianInterface;
+    requirement r58 : OnlyAuthorizedClinicianConfigures;
+    satisfy r58 by pump.accessControl;
+    satisfy r58 by pump.clinicianInterface;
+    satisfy r58 by pump.prescriptionManager;
+    requirement r59 : LogDataRetention;
+    satisfy r59 by pump.eventLog;
+    satisfy r59 by pump.powerManager;
+    requirement r60 : SavedPrescriptionRetention;
+    satisfy r60 by pump.prescriptionManager;
+    satisfy r60 by pump.powerManager;
 
     // Dependencies between requirements (a change of the second may affect the first)
     dependency from r12 to r06;
@@ -574,4 +665,15 @@ package GPCA {
     dependency from r49 to r48;
     dependency from r50 to r20;
     dependency from r50 to r12;
+    dependency from r51 to r47;
+    dependency from r52 to r44;
+    dependency from r52 to r47;
+    dependency from r54 to r53;
+    dependency from r55 to r53;
+    dependency from r55 to r16;
+    dependency from r56 to r53;
+    dependency from r57 to r53;
+    dependency from r57 to r45;
+    dependency from r59 to r53;
+    dependency from r60 to r37;
 }

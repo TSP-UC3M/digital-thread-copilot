@@ -16,7 +16,11 @@ time (GPCA-R26), the square bolus (GPCA-R27) and the drug database link (GPCA-R3
 time (GPCA-R39), the notification in effect, chosen by priority, restrictiveness and recency (GPCA-R41 to
 GPCA-R43, GPCA-R46), the cancellation from the top of the list (GPCA-R44, GPCA-R45), the displayed list
 (GPCA-R47) and the audio settings (GPCA-R48, GPCA-R49); configuring during an infusion (GPCA-R38), the maximum
-configuration duration (GPCA-R40) and the sound repeated after a silence (GPCA-R50) are not modelled. Rates and
+configuration duration (GPCA-R40) and the sound repeated after a silence (GPCA-R50) are not modelled. Batch 4
+(plan step B4c) adds the time of each displayed notification and the list after a cancel (GPCA-R51, GPCA-R52),
+the operational and error logs (GPCA-R54 to GPCA-R57), the check of the clinician who configures (GPCA-R58) and
+the logs kept while the pump is off (GPCA-R59); the date of an entry is the clock of the model, in minutes. The
+log as a whole (GPCA-R53) and the retention of the saved prescription (GPCA-R60) are not modelled. Rates and
 volumes are exact fractions, so a value at the limit of a tolerance is compared exactly.
 The values are in `parameters.yaml`, each with its source (S1 or an assumption of the team).
 """
@@ -105,6 +109,7 @@ AUDIBLE = frozenset(
 )
 """Notifications of the model that need an audio alarm in the table of REQ 59 of S1 (GPCA-R49)."""
 RANK = {"low": 1, "medium": 2, "high": 3}
+MINUTES_PER_DAY = 24 * 60
 
 
 @dataclass(frozen=True)
@@ -121,6 +126,10 @@ class Parameters:
     reverse_delivery_cumulative: Fraction
     max_paused_duration: Fraction
     config_warning_duration: Fraction
+    log_interval: Fraction
+    error_log_retention: Fraction
+    operational_log_retention: Fraction
+    """Retention periods of the logs, in minutes (GPCA-R59)."""
     basal_rate: Fraction
     patient_bolus_rate: Fraction
     lockout_period: Fraction
@@ -128,11 +137,14 @@ class Parameters:
     reservoir_volume: Fraction
     total_volume: Fraction
     total_duration: Fraction
+    patient_id: str
     drug: str
     basal_rate_low: Fraction | None
     basal_rate_high: Fraction | None
     """A limit set to None is a drug safe value missing from the drug database (GPCA-R36)."""
     volume_high: Fraction
+    authorized_clinicians: tuple[str, ...]
+    """Clinicians allowed to configure the pump (GPCA-R58)."""
 
     @classmethod
     def load(cls, path: Path = PARAMETERS) -> "Parameters":
@@ -153,6 +165,9 @@ class Parameters:
             reverse_delivery_cumulative=value(constants, "reverse_delivery_cumulative_minutes"),
             max_paused_duration=value(constants, "max_paused_duration_minutes"),
             config_warning_duration=value(constants, "config_warning_duration_minutes"),
+            log_interval=value(constants, "log_interval_minutes"),
+            error_log_retention=value(constants, "error_log_retention_days") * MINUTES_PER_DAY,
+            operational_log_retention=value(constants, "operational_log_retention_days") * MINUTES_PER_DAY,
             basal_rate=value(prescription, "basal_rate"),
             patient_bolus_rate=value(prescription, "patient_bolus_rate"),
             lockout_period=value(prescription, "lockout_period"),
@@ -160,10 +175,12 @@ class Parameters:
             reservoir_volume=value(prescription, "reservoir_volume"),
             total_volume=value(prescription, "total_volume"),
             total_duration=value(prescription, "total_duration"),
+            patient_id=prescription["patient_id"]["value"],
             drug=database["drug"],
             basal_rate_low=value(database, "basal_rate_low"),
             basal_rate_high=value(database, "basal_rate_high"),
             volume_high=value(database, "volume_high"),
+            authorized_clinicians=tuple(data["clinicians"]["authorized"]),
         )
 
 
@@ -209,11 +226,49 @@ class Pump:
     """Audio alarm setting of the clinician: enabled, disabled or silenced (GPCA-R48)."""
     sounding: list[Alarm] = field(default_factory=list)
     """Active notifications whose audio alarm sounds (GPCA-R45, GPCA-R49)."""
+    raised_at: dict[Alarm, Fraction] = field(default_factory=dict)
+    """Time on the clock when each active notification occurred (GPCA-R51)."""
+    operational_log: list[dict] = field(default_factory=list)
+    """Operational log entries (GPCA-R54, GPCA-R55, GPCA-R57); kept while the pump is off (GPCA-R59)."""
+    error_log: list[dict] = field(default_factory=list)
+    """Error log entries (GPCA-R56); kept while the pump is off (GPCA-R59)."""
+    next_log: Fraction | None = None
+    """Time on the clock of the next periodic operational log entry (GPCA-R54)."""
 
     def enter(self, mode: Mode) -> None:
         if mode is not self.mode:
             self.mode = mode
             self.mode_since = self.clock
+            if mode is not Mode.OFF:
+                self.log_operational(self.clock)
+
+    # Logs
+    def log_operational(self, time: Fraction) -> None:
+        """Operational log entry of a log interval or a mode transition (GPCA-R54)."""
+        self.operational_log.append(
+            {
+                "time": time,
+                "patient": self.parameters.patient_id,
+                "prescription": self.prescription,
+                "mode": self.mode.value,
+                "flow_rate": self.mode_rate(),
+            }
+        )
+
+    def advance(self, minutes: Fraction) -> None:
+        """Move the clock; while the pump is on, write an operational entry at every log interval (GPCA-R54)."""
+        self.clock += minutes
+        while self.mode is not Mode.OFF and self.next_log is not None and self.next_log <= self.clock:
+            self.log_operational(self.next_log)
+            self.next_log += self.parameters.log_interval
+
+    def prune_logs(self) -> None:
+        """Drop the entries older than their retention period (GPCA-R59); the newer ones are kept."""
+        p = self.parameters
+        self.error_log = [e for e in self.error_log if self.clock - e["time"] <= p.error_log_retention]
+        self.operational_log = [
+            e for e in self.operational_log if self.clock - e["time"] <= p.operational_log_retention
+        ]
 
     @property
     def infusion_inhibited(self) -> bool:
@@ -230,6 +285,8 @@ class Pump:
     def power_on(self) -> None:
         """System start (GPCA-R21)."""
         if self.mode is Mode.OFF:
+            self.prune_logs()
+            self.next_log = self.clock + self.parameters.log_interval
             self.enter(Mode.IDLE)
             self.reset_variables()
             self.editable = True
@@ -240,11 +297,19 @@ class Pump:
             self.enter(Mode.OFF)
             self.alarms.clear()
             self.sounding.clear()
+            self.raised_at.clear()
 
-    def cancel(self, alarm: Alarm) -> None:
-        """Remove an active notification with its inhibits and its sound (GPCA-R45); used by GPCA-T35 directly."""
+    def cancel(self, alarm: Alarm, logged: bool = True) -> None:
+        """Remove an active notification with its inhibits and its sound (GPCA-R45); used by GPCA-T35 directly.
+
+        A cancel of the clinician is written to the operational log (GPCA-R57); `logged` is False when the pump
+        itself clears a notification (a successful validation, GPCA-R37).
+        """
         if alarm in self.alarms:
             self.alarms.remove(alarm)
+            self.raised_at.pop(alarm, None)
+            if logged:
+                self.operational_log.append({"time": self.clock, "cancelled": alarm.name})
         if alarm in self.sounding:
             self.sounding.remove(alarm)
         if alarm in INHIBITS_PATIENT_BOLUS and not INHIBITS_PATIENT_BOLUS & set(self.alarms):
@@ -267,8 +332,15 @@ class Pump:
 
     def display(self) -> list[str]:
         """Names of the active notifications, by priority, then newest first (GPCA-R47)."""
+        return [alarm.name for alarm in self.alarms_in_display_order()]
+
+    def display_entries(self) -> list[tuple[str, Fraction]]:
+        """Name and time of each active notification, in the order of the display (GPCA-R51)."""
+        return [(alarm.name, self.raised_at[alarm]) for alarm in self.alarms_in_display_order()]
+
+    def alarms_in_display_order(self) -> list[Alarm]:
         ordered = sorted(enumerate(self.alarms), key=lambda item: (-RANK[item[1].priority], -item[0]))
-        return [alarm.name for _, alarm in ordered]
+        return [alarm for _, alarm in ordered]
 
     def set_audio(self, setting: str) -> None:
         """The clinician disables, silences or enables the audio alarm (GPCA-R48)."""
@@ -281,11 +353,17 @@ class Pump:
         if self.mode is not Mode.OFF and self.configuring_since is None:
             self.configuring_since = self.clock
 
-    def edit_prescription(self, prescription: Prescription) -> bool:
-        """Validate and save the prescription (GPCA-R11, GPCA-R36, GPCA-R37); return whether it was saved."""
+    def edit_prescription(self, prescription: Prescription, clinician: str | None = None) -> bool:
+        """Validate and save the prescription (GPCA-R11, GPCA-R36, GPCA-R37); return whether it was saved.
+
+        Only an authorized clinician may configure (GPCA-R58); `clinician` None stands for the first authorized
+        clinician, as in the scenarios written before batch 4.
+        """
+        p = self.parameters
         if self.mode is not Mode.IDLE:
             return False
-        p = self.parameters
+        if (p.authorized_clinicians[0] if clinician is None else clinician) not in p.authorized_clinicians:
+            return False
         self.invalid_values = []
         if prescription.drug != p.drug:
             self.invalid_values.append("drug")
@@ -301,7 +379,7 @@ class Pump:
             self.prescription = prescription
             self.editable = False
             self.configuring_since = None
-            self.cancel(DRUG_SAFE_VALUE_NOT_PRESENT)
+            self.cancel(DRUG_SAFE_VALUE_NOT_PRESENT, logged=False)
         else:
             self.editable = True
         return saved
@@ -351,7 +429,7 @@ class Pump:
 
     def wait(self, minutes: Fraction) -> None:
         """Let some minutes pass; paused or configuring for longer than the maximum raises a notification."""
-        self.clock += minutes
+        self.advance(minutes)
         if self.mode is Mode.PAUSED and self.clock - self.mode_since > self.parameters.max_paused_duration:
             self.raise_alarm(PAUSED_TIME)
         since = self.configuring_since
@@ -364,12 +442,18 @@ class Pump:
 
     def raise_alarm(self, alarm: Alarm) -> None:
         """Make a notification active; one that inhibits the infusion pauses the basal infusion (GPCA-R31)."""
-        if alarm not in self.alarms:
+        new = alarm not in self.alarms
+        if new:
             self.alarms.append(alarm)
+            self.raised_at[alarm] = self.clock
             if alarm in AUDIBLE and self.audio == "enabled":
                 self.sounding.append(alarm)
         if self.mode is Mode.BASAL and self.infusion_inhibited:
             self.enter(Mode.PAUSED)
+        if new:
+            self.error_log.append(
+                {"time": self.clock, "notification": alarm.name, "mode": self.mode.value, "volume_left": self.reservoir}
+            )
 
     def apply_highest(self, raised: list[tuple[Alarm, Callable[[], None]]]) -> None:
         """Of notifications raised together, apply those of highest priority, then most restrictive (GPCA-R19, R41)."""
@@ -380,6 +464,18 @@ class Pump:
 
     def return_to_idle(self) -> None:
         self.enter(Mode.IDLE)
+
+    def complete_infusion(self) -> None:
+        """End of the infusion (GPCA-R16): log the totals of the prescription (GPCA-R55), then IDLE mode."""
+        self.operational_log.append(
+            {
+                "time": self.clock,
+                "patient": self.parameters.patient_id,
+                "total_volume": self.volume_infused,
+                "total_duration": self.infusion_duration,
+            }
+        )
+        self.return_to_idle()
 
     def inhibit(self) -> None:
         """Infusion inhibit commanded by the clinician (GPCA-R17 in an active infusion, GPCA-R18 in PAUSED mode)."""
@@ -419,7 +515,7 @@ class Pump:
         """Deliver for some minutes, then compare with the programmed totals and the drug database (GPCA-R14, R16)."""
         if self.mode not in THERAPY or self.prescription is None:
             return
-        self.clock += minutes
+        self.advance(minutes)
         self.infusion_duration += minutes
         self.volume_infused += self.output_rate() * minutes / 60
         raised = []
@@ -429,7 +525,7 @@ class Pump:
         if (total_duration is not None and self.infusion_duration >= total_duration) or (
             total_volume is not None and self.volume_infused >= total_volume
         ):
-            raised.append((INFUSION_COMPLETE, self.return_to_idle))
+            raised.append((INFUSION_COMPLETE, self.complete_infusion))
         self.apply_highest(raised)
 
     def reverse_flow(self, minutes: Fraction) -> None:

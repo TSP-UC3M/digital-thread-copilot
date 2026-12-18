@@ -469,3 +469,103 @@ requirements:
       note: "The audio-enable duration is 30 minutes in S1 (appendix A); see GPCA-R20."
     tested: false
     checked_by: "to verify by FL"
+  - id: "GPCA-R51"
+    name: "NotificationNameAndTimeDisplayed"
+    text: "While notifications are active, the pump shall display the name of each active notification together with the time at which it occurred."
+    type: "functional"
+    source: {document: "S1", section: "4.3.1", identifiers: ["REQ 69"], page: 32}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "GPCA-R52"
+    name: "ListRedisplayedAfterCancel"
+    text: "When the clinician cancels a notification, the pump shall remove it from the displayed list and display the remaining active notifications."
+    type: "functional"
+    source: {document: "S1", section: "4.3.1", identifiers: ["REQ 71"], page: 32}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "GPCA-R53"
+    name: "LogAllDataWhileOn"
+    text: "While the pump is switched on, the pump shall log all its operational data and error data."
+    type: "functional"
+    source:
+      document: "S1"
+      section: "4.4"
+      identifiers: ["REQ 77"]
+      page: 33
+      note: "General requirement of the log; its parts are GPCA-R54 to GPCA-R57."
+    tested: false
+    checked_by: "to verify by FL"
+  - id: "GPCA-R54"
+    name: "OperationalLogEntry"
+    text: "While the pump is switched on, the pump shall write an operational log entry at every log interval and at every mode transition, with the date, the time, the patient identifier, the prescription, the current mode and the current flow rate."
+    type: "functional"
+    source:
+      document: "S1"
+      section: "4.4"
+      identifiers: ["REQ 78"]
+      page: 33
+      note: "The log interval is 5 minutes in S1 (appendix A.4)."
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "GPCA-R55"
+    name: "InfusionTotalsLogged"
+    text: "When an infusion completes, the pump shall add to the operational log the total volume infused and the total time spent in an active infusion for that prescription."
+    type: "functional"
+    source:
+      document: "S1"
+      section: "4.4"
+      identifiers: ["REQ 79"]
+      page: 33
+      note: "Completion as in GPCA-R16 (REQ 28)."
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "GPCA-R56"
+    name: "NotificationErrorLogged"
+    text: "When a notification of the notification table occurs, the pump shall write an error log entry with the date, the time, the description of the notification, the current mode and the volume of drug left."
+    type: "functional"
+    source:
+      document: "S1"
+      section: "4.4"
+      identifiers: ["REQ 80"]
+      page: 33
+      note: "The notification table is that of REQ 59. The entry starts on page 33 and goes on to page 34."
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "GPCA-R57"
+    name: "CancelledNotificationLogged"
+    text: "When the clinician cancels a notification, the pump shall write an operational log entry with the date, the time and the description of the cancelled notification."
+    type: "functional"
+    source:
+      document: "S1"
+      section: "4.4"
+      identifiers: ["REQ 81"]
+      page: 34
+      note: "Cancellation as in GPCA-R45 (REQ 66)."
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "GPCA-R58"
+    name: "OnlyAuthorizedClinicianConfigures"
+    text: "When anyone other than an authorized clinician tries to configure the pump, the pump shall refuse the configuration."
+    type: "safety"
+    source:
+      document: "S1"
+      section: "4.5"
+      identifiers: ["REQ 82"]
+      page: 34
+      note: "S1 does not say how a clinician is authorized."
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "GPCA-R59"
+    name: "LogDataRetention"
+    text: "While the pump holds log data, the pump shall keep the error log data of the most recent 30 days and the operational log data of the most recent 15 days, also while it is switched off."
+    type: "functional"
+    source: {document: "S1", section: "5.1", identifiers: ["REQ 85"], page: 35}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "GPCA-R60"
+    name: "SavedPrescriptionRetention"
+    text: "When a prescription has been saved, the pump shall keep the last saved prescription for 15 days, also while it is switched off."
+    type: "functional"
+    source: {document: "S1", section: "5.1", identifiers: ["REQ 86"], page: 35}
+    tested: false
+    checked_by: "to verify by FL"

@@ -62,3 +62,10 @@ until that check is done. The reference links of these batches have the author `
 | 1 (S1: REQ 18, 20, 22, 28, 29, 47, 60, 75) | 20 | 22 | 21 | 3 | 95 | not measured; estimate about 11,600 tokens, 47 % of the context (artifact text 40,969 characters, 1.53 times the v1 files, scaled from the measured 7,540 tokens of v1) | plan step B3 |
 | 2 (S1: REQ 4, 5, 7, 12, 13, 15, 24, 26, 27, 32, 37, 44, 45, 46, 52) | 35 | 26 | 35 | 6 | 162 | not measured; estimate about 18,600 tokens, 76 % of the context (artifact text 65,874 characters, 2.46 times the v1 files, scaled from the measured 7,540 tokens of v1) | plan step B4a |
 | 3 (S1: REQ 53, 54, 56, 57, 58, 61 and 62, 63 to 68 and 70, 73, 74, 76) | 50 | 29 | 48 | 9 | 231 | not measured; estimate about 25,600 tokens, 104 % of the context (artifact text 90,728 characters, 3.39 times the v1 files, scaled from the measured 7,540 tokens of v1) | plan step B4b |
+| 4 (S1: REQ 69, 71, 77 to 82, 85, 86) | 60 | 31 | 57 | 11 | 282 | not measured; estimate about 30,000 tokens, 122 % of the context (artifact text 106,386 characters, 3.98 times the v1 files, scaled from the measured 7,540 tokens of v1) | plan step B4c |
+
+Batch 4 is the last one: after it S1 has no requirement left that the case study can encode. REQ 83 and 84 (drop
+and water tests of the pump housing) leave their values blank in S1 and cannot be tested on the reference model;
+REQ 1 to 3, 8 to 11, 30, 31, 33 to 36, 38, 39, 48 to 50 and 59 were left out for the reasons given in the reports
+of batches 2 and 3. The growth therefore stops at about 1.2 times the context of R2, below the 1.5 times of the
+stop rule of plan B (section 2.5).
