@@ -1,13 +1,14 @@
 """Runner of the test cases of the GPCA case study on the executable reference model (decision T7-A).
 
-Each test case of `data/gpca-xl/tests/test-cases.yaml` (batch 1 of plan step B3 and batch 2 of
-plan step B4a included) has one scenario
+Each test case of `data/gpca-xl/tests/test-cases.yaml` (batch 1 of plan step B3, batch 2 of plan
+step B4a and batch 3 of plan step B4b included) has one scenario
 here that follows its Given, When and Then on the model of `pump.py`. `execute` runs scenarios and returns a
 computed result per test case: passed, failed with the check that failed, or not-run for a test case without a
 scenario (for example one drafted by the copilot). `junit` writes the results as JUnit XML. A result is always
 computed, never written by hand.
 """
 
+import dataclasses
 import importlib.util
 import sys
 import xml.etree.ElementTree as ElementTree
@@ -378,11 +379,162 @@ def t35(p: Parameters) -> None:
     expect(unit.mode is Mode.BASAL, f"mode is {unit.mode.value}, not BASAL")
 
 
+def without_upper_basal_limit(p: Parameters) -> Parameters:
+    """The drug database of the scenario has no upper basal flow rate limit for the drug (GPCA-R36)."""
+    return dataclasses.replace(p, basal_rate_high=None)
+
+
+def t36(p: Parameters) -> None:
+    unit = Pump(without_upper_basal_limit(p))
+    unit.power_on()
+    saved = unit.edit_prescription(prescription(p, basal_rate=p.basal_rate_low / 2))
+    expect(pump.DRUG_SAFE_VALUE_NOT_PRESENT in unit.alarms, "no low-priority drug-safe-value-not-present notification")
+    expect(unit.invalid_values == ["basal_rate"], f"other values not validated: {unit.invalid_values}")
+    expect(not saved and unit.prescription is None, "prescription saved although the validation raised a notification")
+
+
+def t37(p: Parameters) -> None:
+    unit = Pump(without_upper_basal_limit(p))
+    unit.power_on()
+    unit.edit_prescription(prescription(p))
+    expect(pump.DRUG_SAFE_VALUE_NOT_PRESENT in unit.alarms, "no notification from the first validation")
+    unit.parameters = p
+    rate = p.basal_rate + 1
+    saved = unit.edit_prescription(prescription(p, basal_rate=rate))
+    expect(saved and unit.prescription.basal_rate == rate, "valid prescription not saved")
+    expect(pump.DRUG_SAFE_VALUE_NOT_PRESENT not in unit.alarms, "notification of the earlier validation still active")
+    unit.start_infusion(p.reservoir_volume)
+    expect(unit.mode is Mode.BASAL, f"mode is {unit.mode.value}, not BASAL")
+    expect(within_tolerance(unit, rate), "the infusion does not run at the new basal flow rate")
+
+
+def configuring(p: Parameters, minutes) -> Pump:
+    unit = Pump(p)
+    unit.power_on()
+    unit.begin_configuration()
+    unit.wait(minutes)
+    return unit
+
+
+def t38(p: Parameters) -> None:
+    unit = configuring(p, p.config_warning_duration + 1)
+    expect(pump.CONFIG_TIME in unit.alarms, "no low-priority config-time notification")
+    expect(unit.mode is Mode.IDLE, f"mode is {unit.mode.value}, not IDLE")
+
+
+def t39(p: Parameters) -> None:
+    unit = configuring(p, p.config_warning_duration)
+    expect(pump.CONFIG_TIME not in unit.alarms, "config-time notification raised at exactly the warning duration")
+
+
+def t40(p: Parameters) -> None:
+    unit = basal(p)
+    unit.apply_highest([(pump.UNDER_INFUSION, lambda: None), (pump.INFUSION_INHIBITED, lambda: None)])
+    expect(unit.alarms == [pump.INFUSION_INHIBITED], f"actions applied: {[alarm.name for alarm in unit.alarms]}")
+    expect(unit.mode is Mode.PAUSED, f"mode is {unit.mode.value}, not PAUSED")
+
+
+def under_infusion(p: Parameters) -> Pump:
+    unit = basal(p)
+    unit.mechanism_error = -(p.max_flow_tolerance + pump.Fraction(1, 100))
+    unit.monitor()
+    return unit
+
+
+def t41(p: Parameters) -> None:
+    unit = under_infusion(p)
+    expect(unit.in_effect == pump.UNDER_INFUSION, "the under-infusion notification is not in effect")
+    unit.air_bubble(p.single_air_bubble_volume + pump.Fraction(1, 100))
+    expect(unit.in_effect == pump.AIR_EMBOLISM, f"in effect: {unit.in_effect.name}, not air-embolism")
+    expect(unit.mode is Mode.PAUSED, f"mode is {unit.mode.value}, not PAUSED")
+
+
+def air_embolism(p: Parameters) -> Pump:
+    unit = basal(p)
+    unit.air_bubble(p.single_air_bubble_volume + pump.Fraction(1, 100))
+    return unit
+
+
+def t42(p: Parameters) -> None:
+    unit = air_embolism(p)
+    unit.wait(p.max_paused_duration + 1)
+    expect(pump.PAUSED_TIME in unit.alarms, "the paused-time notification is not in the list")
+    expect(unit.in_effect == pump.AIR_EMBOLISM, f"in effect: {unit.in_effect.name}, not air-embolism")
+    expect(unit.mode is Mode.PAUSED, f"mode is {unit.mode.value}, not PAUSED")
+
+
+def t43(p: Parameters) -> None:
+    unit = under_infusion(p)
+    unit.air_bubble(p.single_air_bubble_volume + pump.Fraction(1, 100))
+    unit.cancel_top()
+    expect(pump.AIR_EMBOLISM not in unit.alarms, "the notification at the top of the list is still active")
+    expect(unit.alarms == [pump.UNDER_INFUSION], f"active: {[alarm.name for alarm in unit.alarms]}")
+
+
+def bolus_exceeded(p: Parameters) -> Pump:
+    unit = basal(p)
+    for _ in range(p.max_patient_boluses):
+        unit.wait(p.lockout_period + 1)
+        unit.request_bolus()
+        unit.end_bolus()
+    unit.wait(p.lockout_period + 1)
+    unit.request_bolus()
+    return unit
+
+
+def t44(p: Parameters) -> None:
+    unit = bolus_exceeded(p)
+    expect(unit.bolus_inhibited and pump.BOLUS_EXCEEDED in unit.sounding, "no sounding bolus-exceeded notification")
+    unit.cancel_top()
+    expect(pump.BOLUS_EXCEEDED not in unit.alarms, "the bolus-exceeded notification is still active")
+    expect(not unit.bolus_inhibited, "the patient bolus is still inhibited")
+    expect(pump.BOLUS_EXCEEDED not in unit.sounding, "the audio alarm of the notification still sounds")
+
+
+def t45(p: Parameters) -> None:
+    unit = manually_paused(p)
+    unit.raise_alarm(pump.INFUSION_INHIBITED)
+    unit.raise_alarm(pump.AIR_EMBOLISM)
+    unit.cancel_top()
+    expect(unit.in_effect == pump.INFUSION_INHIBITED, f"in effect: {unit.in_effect.name}, not infusion-inhibited")
+    expect(unit.mode is Mode.PAUSED, f"mode is {unit.mode.value}, not PAUSED")
+
+
+def t46(p: Parameters) -> None:
+    unit = under_infusion(p)
+    unit.request_bolus()
+    unit.request_bolus()
+    unit.reservoir_falls_to((p.low_reservoir_volume + p.empty_reservoir_volume) / 2)
+    unit.inhibit()
+    expected = ["low-reservoir", "infusion-manually-inhibited", "under-infusion", "frequent-bolus-requests"]
+    expect(unit.display() == expected, f"displayed list is {unit.display()}")
+
+
+def t47(p: Parameters) -> None:
+    unit = idle(p)
+    for setting in ("disabled", "enabled", "silenced"):
+        unit.set_audio(setting)
+        expect(unit.audio == setting, f"audio is {unit.audio} after the {setting} command")
+
+
+def t48(p: Parameters) -> None:
+    unit = basal(p)
+    unit.set_audio("silenced")
+    unit.air_bubble(p.single_air_bubble_volume + pump.Fraction(1, 100))
+    expect(pump.AIR_EMBOLISM in unit.alarms, "no air-embolism notification")
+    expect(unit.sounding == [], f"sounds while silenced: {[alarm.name for alarm in unit.sounding]}")
+    unit.set_audio("disabled")
+    unit.inhibit()
+    expect(pump.INFUSION_STOPPED_MANUALLY in unit.alarms, "no infusion-stopped-manually notification")
+    expect(unit.sounding == [], f"sounds while disabled: {[alarm.name for alarm in unit.sounding]}")
+
+
 V1 = (t01, t02, t03, t04, t05, t06, t07, t08, t09, t10, t11, t12)
 BATCH_1 = (t13, t14, t15, t16, t17, t18, t19, t20, t21)
 BATCH_2 = (t22, t23, t24, t25, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35)
+BATCH_3 = (t36, t37, t38, t39, t40, t41, t42, t43, t44, t45, t46, t47, t48)
 SCENARIOS: Mapping[str, Callable[[Parameters], None]] = {
-    f"GPCA-T{number:02d}": scenario for number, scenario in enumerate(V1 + BATCH_1 + BATCH_2, start=1)
+    f"GPCA-T{number:02d}": scenario for number, scenario in enumerate(V1 + BATCH_1 + BATCH_2 + BATCH_3, start=1)
 }
 
 

@@ -95,6 +95,16 @@ package GPCA {
     part def <'GPCA-ME26'> InhibitManager {
         doc /* Holds the infusion, square bolus and patient bolus inhibits set by the active notifications. */
     }
+    // Parts added in batch 3 of data/gpca-xl (plan step B4b); not compared with the AADL model (S3)
+    part def <'GPCA-ME27'> ConfigurationTimer {
+        doc /* Times how long the clinician configures the prescription and signals when the configuration warning duration or the maximum configuration duration is passed. */
+    }
+    part def <'GPCA-ME28'> NotificationList {
+        doc /* Holds the active notifications in order of priority and time, gives the one in effect and removes them one at a time when the clinician cancels them. */
+    }
+    part def <'GPCA-ME29'> AudioSettings {
+        doc /* Holds the setting of the audio alarm chosen by the clinician: enabled, disabled or silenced. */
+    }
     part def <'GPCA-ME01'> InfusionPump {
         doc /* The pump as a whole. Closest package of the AADL model (S3), by name: GPCA_Device. */
         part modeController : ModeController;
@@ -118,6 +128,9 @@ package GPCA {
         part squareBolusScheduler : SquareBolusScheduler;
         part modeTimer : ModeTimer;
         part inhibitManager : InhibitManager;
+        part configurationTimer : ConfigurationTimer;
+        part notificationList : NotificationList;
+        part audioSettings : AudioSettings;
     }
 
     // Dependencies between model elements (a change of the second may affect the first)
@@ -155,6 +168,15 @@ package GPCA {
     dependency from InhibitManager to AlarmManager;
     dependency from ModeController to InhibitManager;
     dependency from BolusManager to InhibitManager;
+    dependency from ConfigurationTimer to PrescriptionManager;
+    dependency from AlarmManager to ConfigurationTimer;
+    dependency from NotificationList to AlarmManager;
+    dependency from NotificationArbiter to NotificationList;
+    dependency from NotificationList to ClinicianInterface;
+    dependency from InhibitManager to NotificationList;
+    dependency from AudioSettings to ClinicianInterface;
+    dependency from AudioSettings to AudioSilenceTimer;
+    dependency from AudioNotifier to AudioSettings;
 
     // Requirements: the texts repeat data/gpca-xl/requirements.yaml, which is the source (checked by a test)
     requirement def <'GPCA-R01'> NoDeliveryWhenOff {
@@ -297,6 +319,66 @@ package GPCA {
         doc /* When the hospital drug database cannot be reached while the prescription values are validated, the pump shall refuse to save the values and raise a low-priority drug-database-not-reachable notification. */
         subject pump : InfusionPump;
     }
+    requirement def <'GPCA-R36'> DrugSafeValueNotPresent {
+        doc /* When a drug safe value needed to validate a prescription value is missing from the hospital drug database, the pump shall skip the check of that value, raise a low-priority drug-safe-value-not-present notification naming the missing value and go on checking the other values. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R37'> ValidPrescriptionSaved {
+        doc /* When the validation of the prescription values raises no notification, the pump shall save the prescription, cancel the notifications of earlier validations and allow the infusion to start with the new values. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R38'> ConfigurationKeepsActivePrescription {
+        doc /* While the clinician configures new prescription values, the pump shall stay in its current mode with the active prescription until the new values are saved and started. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R39'> ConfigTimeNotification {
+        doc /* When the clinician configures the prescription for longer than the configuration warning duration, the pump shall raise a low-priority config-time notification. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R40'> UnsavedConfigurationCleared {
+        doc /* When the clinician configures the prescription for longer than the maximum configuration duration, the pump shall clear the values not yet saved and raise an unsaved-configuration-cleared notification. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R41'> EqualPriorityMostRestrictiveApplies {
+        doc /* When notifications of the same priority occur at the same time, the pump shall apply the actions of the most restrictive one. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R42'> HigherPriorityNotificationTakesOver {
+        doc /* When a notification of higher priority, or of the same priority with more restrictive actions, occurs while another notification is in effect, the pump shall apply the actions of the new notification. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R43'> LowPriorityNotificationQueued {
+        doc /* When a low-priority notification occurs while a high-priority notification is in effect, the pump shall add the new notification to the list of active notifications and keep applying the high-priority one. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R44'> CancelNotificationsFromTop {
+        doc /* When the clinician cancels notifications, the pump shall cancel them one at a time, starting from the top of the list of active notifications. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R45'> CancelClearsInhibitsAndAudio {
+        doc /* When the clinician cancels a notification, the pump shall clear the inhibits set by that notification and stop its audio alarm. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R46'> NextNotificationAfterCancel {
+        doc /* When a notification is cancelled, the pump shall apply the actions of the next active notification, chosen by priority, then by the most recent. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R47'> NotificationListDisplayOrder {
+        doc /* While notifications are active, the pump shall display all of them, ordered by priority and, within a priority, newest first. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R48'> AudioSettingCommands {
+        doc /* When the clinician commands an audio disable, a temporary audio silence or an audio enable, the pump shall set the audio alarm to disabled, silenced or enabled as commanded. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R49'> NoSoundWhileDisabledOrSilenced {
+        doc /* While the audio alarm is disabled or silenced, the pump shall emit no audible sound for any notification. */
+        subject pump : InfusionPump;
+    }
+    requirement def <'GPCA-R50'> AudioRepeatedAfterSilence {
+        doc /* When the audio alarm is enabled again at the end of a temporary silence, the pump shall sound again the audio alarm of every notification that needs one and is still active. */
+        subject pump : InfusionPump;
+    }
 
     // The system under study and the allocation of the requirements
     part pump : InfusionPump;
@@ -416,6 +498,57 @@ package GPCA {
     satisfy r35 by pump.prescriptionManager;
     satisfy r35 by pump.drugLibraryInterface;
     satisfy r35 by pump.alarmManager;
+    requirement r36 : DrugSafeValueNotPresent;
+    satisfy r36 by pump.prescriptionManager;
+    satisfy r36 by pump.drugLibraryInterface;
+    satisfy r36 by pump.alarmManager;
+    requirement r37 : ValidPrescriptionSaved;
+    satisfy r37 by pump.prescriptionManager;
+    satisfy r37 by pump.alarmManager;
+    requirement r38 : ConfigurationKeepsActivePrescription;
+    satisfy r38 by pump.prescriptionManager;
+    satisfy r38 by pump.modeController;
+    satisfy r38 by pump.infusionController;
+    requirement r39 : ConfigTimeNotification;
+    satisfy r39 by pump.configurationTimer;
+    satisfy r39 by pump.alarmManager;
+    requirement r40 : UnsavedConfigurationCleared;
+    satisfy r40 by pump.configurationTimer;
+    satisfy r40 by pump.prescriptionManager;
+    satisfy r40 by pump.alarmManager;
+    requirement r41 : EqualPriorityMostRestrictiveApplies;
+    satisfy r41 by pump.notificationArbiter;
+    satisfy r41 by pump.alarmManager;
+    requirement r42 : HigherPriorityNotificationTakesOver;
+    satisfy r42 by pump.notificationArbiter;
+    satisfy r42 by pump.alarmManager;
+    requirement r43 : LowPriorityNotificationQueued;
+    satisfy r43 by pump.notificationArbiter;
+    satisfy r43 by pump.notificationList;
+    requirement r44 : CancelNotificationsFromTop;
+    satisfy r44 by pump.notificationList;
+    satisfy r44 by pump.clinicianInterface;
+    requirement r45 : CancelClearsInhibitsAndAudio;
+    satisfy r45 by pump.notificationList;
+    satisfy r45 by pump.inhibitManager;
+    satisfy r45 by pump.audioNotifier;
+    requirement r46 : NextNotificationAfterCancel;
+    satisfy r46 by pump.notificationList;
+    satisfy r46 by pump.notificationArbiter;
+    requirement r47 : NotificationListDisplayOrder;
+    satisfy r47 by pump.notificationList;
+    satisfy r47 by pump.clinicianInterface;
+    requirement r48 : AudioSettingCommands;
+    satisfy r48 by pump.audioSettings;
+    satisfy r48 by pump.clinicianInterface;
+    satisfy r48 by pump.audioSilenceTimer;
+    requirement r49 : NoSoundWhileDisabledOrSilenced;
+    satisfy r49 by pump.audioSettings;
+    satisfy r49 by pump.audioNotifier;
+    requirement r50 : AudioRepeatedAfterSilence;
+    satisfy r50 by pump.audioSilenceTimer;
+    satisfy r50 by pump.audioNotifier;
+    satisfy r50 by pump.notificationList;
 
     // Dependencies between requirements (a change of the second may affect the first)
     dependency from r12 to r06;
@@ -430,4 +563,15 @@ package GPCA {
     dependency from r30 to r29;
     dependency from r31 to r17;
     dependency from r34 to r33;
+    dependency from r37 to r36;
+    dependency from r37 to r11;
+    dependency from r41 to r19;
+    dependency from r42 to r41;
+    dependency from r43 to r42;
+    dependency from r45 to r44;
+    dependency from r46 to r44;
+    dependency from r46 to r41;
+    dependency from r49 to r48;
+    dependency from r50 to r20;
+    dependency from r50 to r12;
 }

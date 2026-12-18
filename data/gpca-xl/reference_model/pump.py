@@ -11,7 +11,12 @@ audio alarm (GPCA-R12, GPCA-R20) is not modelled. Batch 2 (plan step B4a) adds t
 (GPCA-R21, GPCA-R22), the confirmed start of an infusion with or without an inhibited infusion (GPCA-R23 to
 GPCA-R25, GPCA-R33, GPCA-R34), the frequent and exceeded bolus requests (GPCA-R28 to GPCA-R30), the pause of the
 basal infusion when a notification inhibits it (GPCA-R31) and the time spent in PAUSED mode (GPCA-R32); the idle
-time (GPCA-R26), the square bolus (GPCA-R27) and the drug database link (GPCA-R35) are not modelled. Rates and
+time (GPCA-R26), the square bolus (GPCA-R27) and the drug database link (GPCA-R35) are not modelled. Batch 3
+(plan step B4b) adds a missing drug safe value and a successful validation (GPCA-R36, GPCA-R37), the configuration
+time (GPCA-R39), the notification in effect, chosen by priority, restrictiveness and recency (GPCA-R41 to
+GPCA-R43, GPCA-R46), the cancellation from the top of the list (GPCA-R44, GPCA-R45), the displayed list
+(GPCA-R47) and the audio settings (GPCA-R48, GPCA-R49); configuring during an infusion (GPCA-R38), the maximum
+configuration duration (GPCA-R40) and the sound repeated after a silence (GPCA-R50) are not modelled. Rates and
 volumes are exact fractions, so a value at the limit of a tolerance is compared exactly.
 The values are in `parameters.yaml`, each with its source (S1 or an assumption of the team).
 """
@@ -58,6 +63,8 @@ INFUSION_INHIBITED = Alarm("infusion-inhibited", "medium")
 FREQUENT_BOLUS_REQUESTS = Alarm("frequent-bolus-requests", "low")
 BOLUS_EXCEEDED = Alarm("bolus-exceeded", "medium")
 PAUSED_TIME = Alarm("paused-time", "low")
+CONFIG_TIME = Alarm("config-time", "low")
+DRUG_SAFE_VALUE_NOT_PRESENT = Alarm("drug-safe-value-not-present", "low")
 INHIBITS_INFUSION = frozenset(
     {
         OVER_INFUSION,
@@ -71,6 +78,32 @@ INHIBITS_INFUSION = frozenset(
     }
 )
 """Notifications whose actions inhibit the infusion in the notification table of REQ 59 of S1."""
+INHIBITS_PATIENT_BOLUS = frozenset({LOW_RESERVOIR, BOLUS_EXCEEDED})
+"""Notifications that set the patient bolus inhibit of the model (GPCA-R13, GPCA-R29); cleared on cancellation."""
+RESTRICTIVENESS = {
+    **dict.fromkeys((EMPTY_RESERVOIR, AIR_EMBOLISM, REVERSE_DELIVERY, OVER_INFUSION, OVER_INFUSION_VTBI), 4),
+    LOW_RESERVOIR: 3,
+    **dict.fromkeys((INFUSION_INHIBITED, INFUSION_MANUALLY_INHIBITED, INFUSION_STOPPED_MANUALLY), 2),
+    BOLUS_EXCEEDED: 1,
+}
+"""Number of inhibit and stop actions of each notification in the table of REQ 59 of S1 (GPCA-R41); 0 if absent."""
+AUDIBLE = frozenset(
+    {
+        EMPTY_RESERVOIR,
+        AIR_EMBOLISM,
+        REVERSE_DELIVERY,
+        OVER_INFUSION,
+        OVER_INFUSION_VTBI,
+        BOLUS_EXCEEDED,
+        INFUSION_INHIBITED,
+        INFUSION_MANUALLY_INHIBITED,
+        INFUSION_STOPPED_MANUALLY,
+        INFUSION_COMPLETE,
+        PAUSED_TIME,
+        CONFIG_TIME,
+    }
+)
+"""Notifications of the model that need an audio alarm in the table of REQ 59 of S1 (GPCA-R49)."""
 RANK = {"low": 1, "medium": 2, "high": 3}
 
 
@@ -87,6 +120,7 @@ class Parameters:
     reverse_delivery_continuous: Fraction
     reverse_delivery_cumulative: Fraction
     max_paused_duration: Fraction
+    config_warning_duration: Fraction
     basal_rate: Fraction
     patient_bolus_rate: Fraction
     lockout_period: Fraction
@@ -95,8 +129,9 @@ class Parameters:
     total_volume: Fraction
     total_duration: Fraction
     drug: str
-    basal_rate_low: Fraction
-    basal_rate_high: Fraction
+    basal_rate_low: Fraction | None
+    basal_rate_high: Fraction | None
+    """A limit set to None is a drug safe value missing from the drug database (GPCA-R36)."""
     volume_high: Fraction
 
     @classmethod
@@ -117,6 +152,7 @@ class Parameters:
             reverse_delivery_continuous=value(constants, "reverse_delivery_continuous_minutes"),
             reverse_delivery_cumulative=value(constants, "reverse_delivery_cumulative_minutes"),
             max_paused_duration=value(constants, "max_paused_duration_minutes"),
+            config_warning_duration=value(constants, "config_warning_duration_minutes"),
             basal_rate=value(prescription, "basal_rate"),
             patient_bolus_rate=value(prescription, "patient_bolus_rate"),
             lockout_period=value(prescription, "lockout_period"),
@@ -165,6 +201,14 @@ class Pump:
     mode_since: Fraction = Fraction(0)
     """Time on the clock when the pump entered its current mode (GPCA-R32)."""
     bolus_count: int = 0
+    invalid_values: list[str] = field(default_factory=list)
+    """Prescription values found outside the drug database limits by the last validation (GPCA-R36)."""
+    configuring_since: Fraction | None = None
+    """Time on the clock when the clinician began to configure the prescription (GPCA-R39)."""
+    audio: str = "enabled"
+    """Audio alarm setting of the clinician: enabled, disabled or silenced (GPCA-R48)."""
+    sounding: list[Alarm] = field(default_factory=list)
+    """Active notifications whose audio alarm sounds (GPCA-R45, GPCA-R49)."""
 
     def enter(self, mode: Mode) -> None:
         if mode is not self.mode:
@@ -195,24 +239,72 @@ class Pump:
         if self.mode is not Mode.OFF:
             self.enter(Mode.OFF)
             self.alarms.clear()
+            self.sounding.clear()
 
     def cancel(self, alarm: Alarm) -> None:
-        """The clinician cancels an active notification (REQ 65 and REQ 66 of S1, not encoded as requirements)."""
+        """Remove an active notification with its inhibits and its sound (GPCA-R45); used by GPCA-T35 directly."""
         if alarm in self.alarms:
             self.alarms.remove(alarm)
+        if alarm in self.sounding:
+            self.sounding.remove(alarm)
+        if alarm in INHIBITS_PATIENT_BOLUS and not INHIBITS_PATIENT_BOLUS & set(self.alarms):
+            self.bolus_inhibited = False
+
+    def cancel_top(self) -> None:
+        """The clinician cancels the notification at the top of the list, one at a time (GPCA-R44)."""
+        if self.alarms:
+            self.cancel(self.in_effect)
+
+    @property
+    def in_effect(self) -> Alarm | None:
+        """Notification whose actions apply: highest priority, then most restrictive, then newest (GPCA-R41 to R46)."""
+        if not self.alarms:
+            return None
+        ordered = sorted(
+            enumerate(self.alarms), key=lambda item: (RANK[item[1].priority], RESTRICTIVENESS.get(item[1], 0), item[0])
+        )
+        return ordered[-1][1]
+
+    def display(self) -> list[str]:
+        """Names of the active notifications, by priority, then newest first (GPCA-R47)."""
+        ordered = sorted(enumerate(self.alarms), key=lambda item: (-RANK[item[1].priority], -item[0]))
+        return [alarm.name for _, alarm in ordered]
+
+    def set_audio(self, setting: str) -> None:
+        """The clinician disables, silences or enables the audio alarm (GPCA-R48)."""
+        if setting not in ("enabled", "disabled", "silenced"):
+            raise ValueError(setting)
+        self.audio = setting
+
+    def begin_configuration(self) -> None:
+        """The clinician begins to edit the prescription values (GPCA-R39)."""
+        if self.mode is not Mode.OFF and self.configuring_since is None:
+            self.configuring_since = self.clock
 
     def edit_prescription(self, prescription: Prescription) -> bool:
-        """Save the prescription if it is within the drug database (GPCA-R11); return whether it was saved."""
+        """Validate and save the prescription (GPCA-R11, GPCA-R36, GPCA-R37); return whether it was saved."""
         if self.mode is not Mode.IDLE:
             return False
         p = self.parameters
-        within = prescription.drug == p.drug and p.basal_rate_low <= prescription.basal_rate <= p.basal_rate_high
-        if within:
+        self.invalid_values = []
+        if prescription.drug != p.drug:
+            self.invalid_values.append("drug")
+        if p.basal_rate_low is None or p.basal_rate_high is None:
+            self.raise_alarm(DRUG_SAFE_VALUE_NOT_PRESENT)
+        if (p.basal_rate_low is not None and prescription.basal_rate < p.basal_rate_low) or (
+            p.basal_rate_high is not None and prescription.basal_rate > p.basal_rate_high
+        ):
+            self.invalid_values.append("basal_rate")
+        missing = p.basal_rate_low is None or p.basal_rate_high is None
+        saved = not self.invalid_values and not missing
+        if saved:
             self.prescription = prescription
             self.editable = False
+            self.configuring_since = None
+            self.cancel(DRUG_SAFE_VALUE_NOT_PRESENT)
         else:
             self.editable = True
-        return within
+        return saved
 
     def start_infusion(self, reservoir: Fraction) -> None:
         """Fill the reservoir and confirm the start of the infusion in IDLE mode."""
@@ -258,10 +350,13 @@ class Pump:
             self.last_bolus_end = self.clock
 
     def wait(self, minutes: Fraction) -> None:
-        """Let some minutes pass; a pump in PAUSED mode for longer than the maximum raises a notification (GPCA-R32)."""
+        """Let some minutes pass; paused or configuring for longer than the maximum raises a notification."""
         self.clock += minutes
         if self.mode is Mode.PAUSED and self.clock - self.mode_since > self.parameters.max_paused_duration:
             self.raise_alarm(PAUSED_TIME)
+        since = self.configuring_since
+        if since is not None and self.clock - since > self.parameters.config_warning_duration:
+            self.raise_alarm(CONFIG_TIME)
 
     def pause(self, alarm: Alarm) -> None:
         self.enter(Mode.PAUSED)
@@ -271,13 +366,15 @@ class Pump:
         """Make a notification active; one that inhibits the infusion pauses the basal infusion (GPCA-R31)."""
         if alarm not in self.alarms:
             self.alarms.append(alarm)
+            if alarm in AUDIBLE and self.audio == "enabled":
+                self.sounding.append(alarm)
         if self.mode is Mode.BASAL and self.infusion_inhibited:
             self.enter(Mode.PAUSED)
 
     def apply_highest(self, raised: list[tuple[Alarm, Callable[[], None]]]) -> None:
-        """Of the notifications raised at the same time, apply only the actions of the highest priority (GPCA-R19)."""
+        """Of notifications raised together, apply those of highest priority, then most restrictive (GPCA-R19, R41)."""
         if raised:
-            alarm, actions = max(raised, key=lambda item: RANK[item[0].priority])
+            alarm, actions = max(raised, key=lambda item: (RANK[item[0].priority], RESTRICTIVENESS.get(item[0], 0)))
             actions()
             self.raise_alarm(alarm)
 

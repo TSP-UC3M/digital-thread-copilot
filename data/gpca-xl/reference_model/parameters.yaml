@@ -32,6 +32,9 @@ constants:
   max_paused_duration_minutes:
     value: "10"
     source: "assumption, not in S1 (constant Max PAUSED Duration left open, REQ 44)"
+  config_warning_duration_minutes:
+    value: "5"
+    source: "assumption, not in S1 (constant Config Warning Duration left open, in seconds in S1, REQ 57)"
 prescription:
   # Values programmed by the clinician in the scenarios; S1 allows 0 to 999 for each of them.
   basal_rate: {value: "10", source: "scenario value, within 0 to 999 (S1, appendix A.2)"}
