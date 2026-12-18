@@ -165,7 +165,9 @@ def test_the_grown_case_study_builds_its_graph_and_its_cut_text():
     if grown == len(run.identifiers(run.build_repository())):
         pytest.skip("data/gpca-xl has no batch merged yet (plan B3 to B4c)")
     message, record = run.r2_text(ROOT, "data/gpca-xl", run.r2_budget(run.EXPECTED_CONTEXT))
-    assert record["cut"] is True and len(message) <= record["budget_chars"]
+    # The folder grows batch by batch (plan B3 to B4c): it is cut only once its text is over the budget.
+    assert record["cut"] is (record["whole_chars"] > record["budget_chars"])
+    assert len(message) <= record["budget_chars"]
 
 
 def test_the_analysis_reports_the_cut_instead_of_a_projection():

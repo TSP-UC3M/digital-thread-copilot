@@ -5,7 +5,7 @@
 # trigger D, decision T1-FD), so the results are recorded in results/ and none is invented.
 schema_version: 1
 case_study: "gpca"
-untested_on_purpose: ["GPCA-R10", "GPCA-R12"]  # needed by step H4 (draft a test for an uncovered requirement)
+untested_on_purpose: ["GPCA-R10", "GPCA-R12", "GPCA-R20"]  # needed by step H4 (draft a test for an uncovered requirement)
 test_cases:
   - id: "GPCA-T01"
     title: "No flow in OFF mode"
@@ -79,3 +79,58 @@ test_cases:
     given: "The pump is in IDLE mode and the clinician edits the prescription."
     when: "The clinician initiates the infusion with a basal flow rate above the upper limit of the hospital drug database for the selected drug."
     then: "The prescription is not saved, the values can be edited again and the pump stays in IDLE mode."
+  # Batch 1 (plan step B3): test cases of GPCA-R13 to GPCA-R19; GPCA-R20 is untested on purpose.
+  - id: "GPCA-T13"
+    title: "Low reservoir raises a notification and the basal infusion continues"
+    verifies: ["GPCA-R13"]
+    given: "The pump is in BASAL mode."
+    when: "The volume of drug in the reservoir falls below the low-reservoir threshold but stays above the empty-reservoir threshold."
+    then: "A high-priority low-reservoir notification is active and the pump stays in BASAL mode."
+  - id: "GPCA-T14"
+    title: "Low reservoir ends the patient bolus and blocks new requests"
+    verifies: ["GPCA-R13"]
+    given: "The pump is in PATIENT BOLUS mode."
+    when: "The volume of drug in the reservoir falls below the low-reservoir threshold, then the patient requests a bolus after the lockout period."
+    then: "The bolus ends, the request is ignored and the pump stays in BASAL mode."
+  - id: "GPCA-T15"
+    title: "Volume above the drug database maximum pauses the infusion"
+    verifies: ["GPCA-R14", "GPCA-R19"]
+    given: "The pump is in BASAL mode with a programmed total volume equal to the maximum safe volume of the drug database."
+    when: "The volume infused goes past both values in the same step."
+    then: "The pump enters PAUSED mode, not IDLE mode, and a high-priority over-infusion-VTBI alarm is active."
+  - id: "GPCA-T16"
+    title: "Continuous reverse delivery pauses the infusion"
+    verifies: ["GPCA-R15"]
+    given: "The pump is in BASAL mode."
+    when: "The drug flows back for longer than the continuous reverse-delivery limit."
+    then: "The pump enters PAUSED mode and a high-priority reverse-delivery alarm is active."
+  - id: "GPCA-T17"
+    title: "Cumulative reverse delivery pauses the infusion"
+    verifies: ["GPCA-R15"]
+    given: "The pump is in BASAL mode."
+    when: "The drug flows back in several episodes, each shorter than the continuous limit, whose total exceeds the cumulative reverse-delivery limit."
+    then: "The pump enters PAUSED mode and a high-priority reverse-delivery alarm is active."
+  - id: "GPCA-T18"
+    title: "Programmed total volume reached ends the infusion"
+    verifies: ["GPCA-R16"]
+    given: "The pump is in BASAL mode."
+    when: "The volume infused reaches the programmed total volume, before the programmed total duration."
+    then: "The pump returns to IDLE mode and a low-priority infusion-complete notification is active."
+  - id: "GPCA-T19"
+    title: "Programmed total duration reached ends the infusion"
+    verifies: ["GPCA-R16"]
+    given: "The pump is in BASAL mode with a basal flow rate too low to reach the programmed total volume in the programmed total duration."
+    when: "The infusion runs for the programmed total duration."
+    then: "The pump returns to IDLE mode and a low-priority infusion-complete notification is active."
+  - id: "GPCA-T20"
+    title: "Manual inhibit pauses an active infusion"
+    verifies: ["GPCA-R17"]
+    given: "The pump is in BASAL mode."
+    when: "The clinician commands an infusion inhibit."
+    then: "The pump enters PAUSED mode and a medium-priority infusion-manually-inhibited notification is active."
+  - id: "GPCA-T21"
+    title: "Manual inhibit in PAUSED mode stops the infusion"
+    verifies: ["GPCA-R18"]
+    given: "The pump is in PAUSED mode after a manual inhibit."
+    when: "The clinician commands an infusion inhibit again."
+    then: "The pump returns to IDLE mode and a medium-priority infusion-stopped-manually notification is active."
