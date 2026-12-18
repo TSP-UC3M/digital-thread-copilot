@@ -110,3 +110,22 @@ body:has(.md-content div.v2) .md-header,
 body:has(.md-content div.v2) .md-tabs {
   background-color: #00796b;
 }
+
+/* Home page: the notice that announces version 2 and explains the teal colour
+   (admonition "v2-legend"), in teal like the rest of version 2. */
+.md-typeset .admonition.v2-legend,
+.md-typeset details.v2-legend {
+  border-color: var(--v2-color);
+}
+
+.md-typeset .v2-legend > .admonition-title,
+.md-typeset .v2-legend > summary {
+  background-color: color-mix(in srgb, var(--v2-color) 10%, transparent);
+}
+
+.md-typeset .v2-legend > .admonition-title::before,
+.md-typeset .v2-legend > summary::before {
+  background-color: var(--v2-color);
+  -webkit-mask-image: var(--md-admonition-icon--info);
+  mask-image: var(--md-admonition-icon--info);
+}
