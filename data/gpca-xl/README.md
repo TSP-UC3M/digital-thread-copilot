@@ -60,4 +60,4 @@ until that check is done. The reference links of these batches have the author `
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 (copy of `v1.0.0`) | 12 | 18 | 12 | 2 | 53 | not measured on this folder (`data/gpca`: 7,540 tokens, `docs/05-evaluation.md`) | plan step B2 |
 | 1 (S1: REQ 18, 20, 22, 28, 29, 47, 60, 75) | 20 | 22 | 21 | 3 | 95 | not measured; estimate about 11,600 tokens, 47 % of the context (artifact text 40,969 characters, 1.53 times the v1 files, scaled from the measured 7,540 tokens of v1) | plan step B3 |
-| 2 (S1: REQ 4, 5, 7, 12, 13, 15, 24, 26, 27, 32, 37, 44, 45, 46, 52) | 35 | 26 | 35 | 6 | 163 | not measured; estimate about 18,600 tokens, 76 % of the context (artifact text 65,923 characters, 2.47 times the v1 files, scaled from the measured 7,540 tokens of v1) | plan step B4a |
+| 2 (S1: REQ 4, 5, 7, 12, 13, 15, 24, 26, 27, 32, 37, 44, 45, 46, 52) | 35 | 26 | 35 | 6 | 162 | not measured; estimate about 18,600 tokens, 76 % of the context (artifact text 65,874 characters, 2.46 times the v1 files, scaled from the measured 7,540 tokens of v1) | plan step B4a |

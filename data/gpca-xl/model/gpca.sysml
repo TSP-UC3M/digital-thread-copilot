@@ -151,7 +151,6 @@ package GPCA {
     dependency from PowerManager to AlarmManager;
     dependency from SquareBolusScheduler to PrescriptionManager;
     dependency from InfusionController to SquareBolusScheduler;
-    dependency from ModeTimer to ModeController;
     dependency from AlarmManager to ModeTimer;
     dependency from InhibitManager to AlarmManager;
     dependency from ModeController to InhibitManager;

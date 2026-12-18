@@ -174,7 +174,7 @@ requirements:
       document: "S1"
       section: "4.3.2"
       identifiers: ["REQ 75"]
-      page: 32
+      page: 33
       note: "S1 sets the audio-enable duration to 30 minutes (appendix A.4)."
     tested: false
     checked_by: "to verify by FL"
