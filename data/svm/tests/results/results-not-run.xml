@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simple Vehicle Model case study, recorded results (plan step X17).
+     No test case was executed: no executable model of the vehicle exists. Every result is recorded as
+     skipped with its reason; no result is invented. -->
+<testsuites name="Simple Vehicle Model case study" tests="5" failures="0" errors="0" skipped="5">
+  <testsuite name="svm" tests="5" failures="0" errors="0" skipped="5">
+    <testcase classname="svm" name="SVM-T01" time="0">
+      <properties>
+        <property name="title" value="Vehicle mass with a full tank"/>
+        <property name="verifies" value="SVM-R01"/>
+      </properties>
+      <skipped message="not run: no executable model of the vehicle"/>
+    </testcase>
+    <testcase classname="svm" name="SVM-T02" time="0">
+      <properties>
+        <property name="title" value="Engine mass"/>
+        <property name="verifies" value="SVM-R04"/>
+      </properties>
+      <skipped message="not run: no executable model of the vehicle"/>
+    </testcase>
+    <testcase classname="svm" name="SVM-T03" time="0">
+      <properties>
+        <property name="title" value="City fuel economy"/>
+        <property name="verifies" value="SVM-R02"/>
+      </properties>
+      <skipped message="not run: no executable model of the vehicle"/>
+    </testcase>
+    <testcase classname="svm" name="SVM-T04" time="0">
+      <properties>
+        <property name="title" value="Highway fuel economy"/>
+        <property name="verifies" value="SVM-R03"/>
+      </properties>
+      <skipped message="not run: no executable model of the vehicle"/>
+    </testcase>
+    <testcase classname="svm" name="SVM-T05" time="0">
+      <properties>
+        <property name="title" value="Engine torque over its speed range"/>
+        <property name="verifies" value="SVM-R05"/>
+      </properties>
+      <skipped message="not run: no executable model of the vehicle"/>
+    </testcase>
+  </testsuite>
+</testsuites>

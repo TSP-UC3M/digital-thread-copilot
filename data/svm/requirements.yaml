@@ -1,0 +1,51 @@
+# Simple Vehicle Model requirements (plan step X17, second case study; schema: requirements.schema.json).
+# Each text is our own wording of a requirement of the model (S1 of data/svm/PROVENANCE.md): the
+# requirement definitions MassRequirement, FuelEconomyRequirement, TorqueGenerationRequirement,
+# DrivePowerOutputRequirement and ReliabilityRequirement, and their usages in vehicleSpecification and
+# engineSpecification of configuration vehicle_b, with the values given there. `section` is the package of
+# the source, `identifiers` the qualified name of the requirement in it. Every text value is quoted.
+schema_version: 1
+case_study: "svm"
+requirements:
+  - id: "SVM-R01"
+    name: "VehicleMassLimit"
+    text: "The vehicle shall have a total mass, with a full fuel tank of 60 kg, of at most 2000 kg."
+    type: "physical"
+    source: {document: "S1", section: "VehicleConfiguration_b::Requirements", identifiers: ["vehicleSpecification.vehicleMassRequirement"]}
+    tested: true
+  - id: "SVM-R02"
+    name: "CityFuelEconomy"
+    text: "While it carries a cargo of at most 500 kg, the vehicle shall reach an average fuel economy of at least 10 km/L in the city driving scenario."
+    type: "performance"
+    source: {document: "S1", section: "VehicleConfiguration_b::Requirements", identifiers: ["vehicleSpecification.vehicleFuelEconomyRequirements.cityFuelEconomyRequirement"]}
+    tested: true
+  - id: "SVM-R03"
+    name: "HighwayFuelEconomy"
+    text: "While it carries a cargo of at most 500 kg, the vehicle shall reach an average fuel economy of at least 12.75 km/L in the highway driving scenario."
+    type: "performance"
+    source: {document: "S1", section: "VehicleConfiguration_b::Requirements", identifiers: ["vehicleSpecification.vehicleFuelEconomyRequirements.highwayFuelEconomyRequirement"]}
+    tested: true
+  - id: "SVM-R04"
+    name: "EngineMassLimit"
+    text: "The engine shall have a total mass of at most 200 kg."
+    type: "physical"
+    source: {document: "S1", section: "VehicleConfiguration_b::Requirements", identifiers: ["engineSpecification.engineMassRequirement"], note: "Derived from vehicleSpecification.vehicleMassRequirement in the source (derivation connection)."}
+    tested: true
+  - id: "SVM-R05"
+    name: "EngineTorqueCurve"
+    text: "The engine shall generate, at each engine speed, the torque given for that speed by the torque table of the engine specification."
+    type: "functional"
+    source: {document: "S1", section: "VehicleConfiguration_b::Requirements", identifiers: ["engineSpecification.torqueGenerationRequirement"], note: "The torque table is referred to by the source but not given in it."}
+    tested: true
+  - id: "SVM-R06"
+    name: "EngineDrivePowerOutput"
+    text: "The engine shall provide a connection point that transfers its torque to the transmission."
+    type: "interface"
+    source: {document: "S1", section: "VehicleConfiguration_b::Requirements", identifiers: ["engineSpecification.drivePowerOutputRequirement"]}
+    tested: false
+  - id: "SVM-R07"
+    name: "VehicleReliability"
+    text: "The vehicle shall have a reliability at least equal to the required reliability."
+    type: "performance"
+    source: {document: "S1", section: "Definitions::RequirementDefinitions", identifiers: ["ReliabilityRequirement"], note: "Definition only: the source gives no required value and no usage of it in vehicle_b."}
+    tested: false

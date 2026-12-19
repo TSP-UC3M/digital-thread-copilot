@@ -1,0 +1,39 @@
+# Simple Vehicle Model test cases (plan step X17; schema: test-cases.schema.json).
+# Written from the requirements of data/svm/requirements.yaml. SVM-T01 follows the verification case
+# massTests of the source model (S1 of data/svm/PROVENANCE.md: weigh the vehicle, then pass if the
+# vehicle mass requirement holds); the others are ours. No executable model exists: the results in
+# results/ are recorded as not run, none is invented.
+schema_version: 1
+case_study: "svm"
+untested_on_purpose: ["SVM-R06", "SVM-R07"]  # coverage gaps on purpose, as GPCA-R10 and GPCA-R12
+test_cases:
+  - id: "SVM-T01"
+    title: "Vehicle mass with a full tank"
+    verifies: ["SVM-R01"]
+    given: "The vehicle is assembled and its fuel tank holds 60 kg of fuel."
+    when: "The vehicle is weighed."
+    then: "The measured mass is at most 2000 kg."
+  - id: "SVM-T02"
+    title: "Engine mass"
+    verifies: ["SVM-R04"]
+    given: "The engine is fully assembled and removed from the vehicle."
+    when: "The engine is weighed."
+    then: "The measured mass is at most 200 kg."
+  - id: "SVM-T03"
+    title: "City fuel economy"
+    verifies: ["SVM-R02"]
+    given: "The vehicle carries a cargo of 500 kg."
+    when: "The vehicle drives the city driving scenario and its fuel use is measured."
+    then: "The average fuel economy is at least 10 km/L."
+  - id: "SVM-T04"
+    title: "Highway fuel economy"
+    verifies: ["SVM-R03"]
+    given: "The vehicle carries a cargo of 500 kg."
+    when: "The vehicle drives the highway driving scenario and its fuel use is measured."
+    then: "The average fuel economy is at least 12.75 km/L."
+  - id: "SVM-T05"
+    title: "Engine torque over its speed range"
+    verifies: ["SVM-R05"]
+    given: "The engine is mounted on a dynamometer."
+    when: "The torque is measured at each engine speed of the torque table."
+    then: "Each measured torque equals the torque of the table for that speed."
