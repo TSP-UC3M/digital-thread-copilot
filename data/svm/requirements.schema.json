@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Simple Vehicle Model case study requirements",
+  "description": "Schema of data/svm/requirements.yaml (plan step X17). Texts are the group's own wording of the requirements of the source model (data/svm/PROVENANCE.md).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "case_study",
+    "requirements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "case_study": {
+      "const": "svm"
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "text",
+          "type",
+          "source",
+          "tested"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^SVM-R[0-9]{2}$"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z0-9]+$"
+          },
+          "text": {
+            "type": "string",
+            "pattern": "^((While|When) [^,]*, )?[Tt]he (vehicle|engine) shall .*\\.$"
+          },
+          "type": {
+            "enum": [
+              "functional",
+              "interface",
+              "performance",
+              "physical"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "document",
+              "section",
+              "identifiers"
+            ],
+            "properties": {
+              "document": {
+                "type": "string",
+                "pattern": "^S[0-9]+$"
+              },
+              "section": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*$"
+              },
+              "identifiers": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)*$"
+                }
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "tested": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+# Reference questions of the second case study (plan step X17), in the form of eval/questions.yaml.
+# Written before any copilot answer on this case study; reference answers derived from
+# data/svm/gold-links.csv with the rules below (checked against the tools by tests/unit/test_svm_case_study.py).
+# Written by an AI assistant, to be reviewed by a member ("reviewer: pending"). Not part of the frozen
+# evaluation set: no measured run on these questions yet. Every text value is quoted (ADR-0005).
+schema_version: 1
+case_study: "svm"
+reference_links: "data/svm/gold-links.csv"
+rules:
+  - "A depends-on B: A is affected when B changes, transitively."
+  - "A changed model element affects the requirements satisfied by itself and by the elements that depend on it, then the requirements that depend on those."
+  - "Affected requirements affect the test cases that verify them."
+  - "A changed requirement affects the elements that satisfy it and those that satisfy the requirements that depend on it."
+  - "Acceptable identifiers are those a correct justification may cite (changed element, elements on the path, witnesses); they are never counted as errors."
+questions:
+  - id: "SVM-Q01"
+    kind: "traceability"
+    text: "List every test case that checks requirement SVM-R01."
+    required: ["SVM-T01"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending"
+  - id: "SVM-Q02"
+    kind: "traceability"
+    text: "Which requirements does SVM-ME02 satisfy?"
+    required: ["SVM-R04", "SVM-R05", "SVM-R06"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending"
+  - id: "SVM-Q03"
+    kind: "traceability"
+    text: "Which model elements satisfy SVM-R03?"
+    required: ["SVM-ME01"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending"
+  - id: "SVM-Q04"
+    kind: "traceability"
+    text: "Which requirement does SVM-T05 verify?"
+    required: ["SVM-R05"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending"
+  - id: "SVM-Q05"
+    kind: "coverage"
+    text: "Which requirements of the vehicle have no test case?"
+    required: ["SVM-R06", "SVM-R07"]
+    acceptable: []
+    author: "AI"
+    reviewer: "pending"
+  - id: "SVM-Q06"
+    kind: "impact"
+    text: "Which model elements are affected if SVM-ME04 changes?"
+    required: ["SVM-ME01", "SVM-ME05", "SVM-ME11"]
+    acceptable: ["SVM-ME04"]
+    author: "AI"
+    reviewer: "pending"
+  - id: "SVM-Q07"
+    kind: "impact"
+    text: "Which model elements are affected if requirement SVM-R01 changes?"
+    required: ["SVM-ME01", "SVM-ME02"]
+    acceptable: ["SVM-R01", "SVM-R04"]
+    author: "AI"
+    reviewer: "pending"
+  - id: "SVM-Q08"
+    kind: "impact"
+    text: "Which test cases must be run again if SVM-ME03 changes?"
+    required: ["SVM-T01", "SVM-T02", "SVM-T03", "SVM-T04"]
+    acceptable: ["SVM-ME03", "SVM-ME01", "SVM-R01", "SVM-R02", "SVM-R03", "SVM-R04"]
+    author: "AI"
+    reviewer: "pending"

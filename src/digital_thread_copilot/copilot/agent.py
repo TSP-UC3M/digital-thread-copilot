@@ -15,6 +15,9 @@ profile it has the reading tools of `core.tools.TOOLS` and `traceability_report`
 files of a case study: the profile `copilot` of `copilot.proposals` adds `draft_test_case` and
 `propose_architecture` and turns the accepted drafts of the turn into proposals that the engineer confirms.
 Another profile (the review of `copilot.review`) gives other tools and its own system message.
+
+Since plan step X17 the identifiers cited in an answer may belong to any case study of `CASE_STUDY_PREFIXES`
+(GPCA, and SVM for the Simple Vehicle Model); the tools and the system message do not depend on the case study.
 """
 
 import os
@@ -118,8 +121,20 @@ def configuration_from_environment(environ: Mapping[str, str] | None = None) -> 
     return configuration
 
 
-IDENTIFIER = re.compile(r"\bGPCA-(?:R|ME|T)\d+(?:-RES)?\b")
-"""Identifiers of the case study as the tools return them (`dcterms:identifier`)."""
+CASE_STUDY_PREFIXES = ("GPCA", "SVM")
+"""Prefixes of the identifiers of the case studies: GPCA, and SVM for the Simple Vehicle Model (plan step X17)."""
+
+
+def identifier_pattern(prefixes: Sequence[str] = CASE_STUDY_PREFIXES) -> re.Pattern[str]:
+    """Identifiers with one of `prefixes` as the tools return them: `<prefix>-R01`, `-ME01`, `-T01`, `-T01-RES`."""
+    if not prefixes or not all(re.fullmatch(r"[A-Z][A-Z0-9]*", prefix) for prefix in prefixes):
+        raise ValueError(f"identifier prefixes must be upper-case words, not {tuple(prefixes)!r}")
+    alternatives = "|".join(prefixes)
+    return re.compile(rf"\b(?:{alternatives})-(?:R|ME|T)\d+(?:-RES)?\b")
+
+
+IDENTIFIER = identifier_pattern()
+"""Identifiers of the case studies as the tools return them (`dcterms:identifier`), checked by the guardrail."""
 
 
 def cited_identifiers(text: str) -> tuple[str, ...]:
