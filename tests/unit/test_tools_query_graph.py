@@ -3,8 +3,8 @@
 A small hand-made graph (250 requirements, two test cases with a result) checks the rows, the row cap and the
 timeout without the ingestion pipeline. On the case study, the competency question CQ08 of step X9 and the example
 query of the description must return the rows that `test_ontology_case_study.py` expects. Every refused query is
-a ToolError, as the agent returns it to the model. The tool is not in `TOOLS` (step X7 registers it), so every call
-names it explicitly.
+a ToolError, as the agent returns it to the model. The tool is in `TOOLS` since step X7 (round 2); the calls of
+the hand-made graph still name it explicitly.
 """
 
 import threading
@@ -72,8 +72,8 @@ def case_study() -> GraphRepository:
     return repository
 
 
-def test_not_a_default_tool_until_step_x7():
-    assert query_graph.NAME not in TOOLS
+def test_a_default_tool_since_step_x7():
+    assert list(TOOLS)[-1] == query_graph.NAME and TOOLS[query_graph.NAME] == Tool.of(query_graph)
 
 
 def test_description_says_last_resort_and_gives_one_example():

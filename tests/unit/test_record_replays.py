@@ -106,3 +106,22 @@ def test_main_records_the_selected_questions(tmp_path, capsys):
     assert record_replays.main([str(tmp_path), "--only", "S3"], environ=ENV, new_model=new_model) == 0
     assert (tmp_path / "smoke-S3.json").is_file()
     assert "1/1 questions written" in capsys.readouterr().out
+
+
+def test_the_profile_copilot_is_written_next_to_the_agent_without_profile_and_both_replay(tmp_path, repository):
+    for profile in (None, "copilot"):
+        new_model, _ = attempts(GOOD)
+        assert record_replays.record(
+            s3(), tmp_path, new_model=new_model, repository=repository, env=ENV, log=lambda _: None, profile=profile
+        )
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["smoke-S3.copilot.json", "smoke-S3.json"]
+    recordings = ReplayModel(tmp_path).recordings
+    assert len(next(iter(recordings.values()))) == 2, "two fingerprints for one question"
+    for profile in (None, "copilot"):
+        agent = Agent(repository, ReplayModel(tmp_path), profile=record_replays.agent_profile(profile))
+        assert asyncio.run(Guardrail(agent.answer).answer(S3)).text == GOOD
+
+
+def test_an_unknown_profile_is_refused():
+    with pytest.raises(ValueError, match="unknown profile"):
+        record_replays.agent_profile("review")

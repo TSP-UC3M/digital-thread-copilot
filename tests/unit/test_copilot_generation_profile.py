@@ -1,7 +1,10 @@
-"""Unit tests of the profile `generation` of the agent and of the proposals of a turn (plan step H5, H5-T).
+"""Unit tests of the profile of the single agent and of the proposals of a turn (plan steps H5, X13 and X7).
 
-A scripted fake model calls the tools; the default profile must stay exactly the one of the replay recordings
-(5 tools of H1, system message of H2), and only the profile `generation` turns accepted drafts into proposals.
+A scripted fake model calls the tools. Since plan step X7 there is one agent with one system message: without a
+case study it has the reading tools and `traceability_report`; the profile `copilot` (v1 name `generation`)
+adds `draft_test_case` and `propose_architecture` and is the only one that turns accepted drafts into
+proposals. Since plan step X13 an architecture is proposed one part per call: the accepted parts of the turn
+are joined into one proposal.
 """
 
 import asyncio
@@ -13,17 +16,19 @@ from digital_thread_copilot.__main__ import case_study_repository
 from digital_thread_copilot.copilot.agent import SYSTEM_MESSAGE, Agent, Profile, tool_specs
 from digital_thread_copilot.copilot.guardrail import Guardrail
 from digital_thread_copilot.copilot.proposals import (
+    COPILOT,
     GENERATION,
     GENERATION_SYSTEM_MESSAGE,
     AddArchitecture,
     AddTestCase,
+    copilot_profile,
     generation_profile,
 )
 from digital_thread_copilot.core.tools import TOOLS
 
 ROOT = Path(__file__).resolve().parents[2]
 CASE_STUDY = ROOT / "data" / "gpca"
-PARTS = [{"name": "DeliveryInterlock", "doc": "Stops delivery unless in therapy.", "satisfies": ["GPCA-R01"]}]
+PART = {"name": "DeliveryInterlock", "description": "Stops delivery unless in therapy.", "requirements": "GPCA-R01"}
 
 
 class ScriptedModel:
@@ -48,19 +53,20 @@ def repository():
     return case_study_repository(ROOT)
 
 
-def test_the_default_profile_is_unchanged(repository):
+def test_without_a_case_study_the_agent_has_the_reading_tools_and_the_report(repository):
     agent = Agent(repository, ScriptedModel([], "x"))
 
     assert agent.system_message == SYSTEM_MESSAGE
-    assert agent.tools == tool_specs() and [spec.name for spec in agent.tools] == list(TOOLS)
-    # 5 tools of H1, then coverage_matrix (plan step A3, recordings made again in step A5).
-    assert len(TOOLS) == 6, "a new default tool makes every replay recording stale (decision H5-T)"
+    assert agent.tools == tool_specs() and [spec.name for spec in agent.tools] == [*TOOLS, "traceability_report"]
+    # 5 tools of H1, coverage_matrix (A3), list_artifacts and query_graph (X7); recordings made again in R2-REC.
+    assert len(TOOLS) == 8, "a new default tool makes every replay recording stale (decision H5-T)"
 
 
-def test_the_generation_profile_adds_the_generation_tools_and_its_system_message():
-    profile = generation_profile(CASE_STUDY)
+def test_the_profile_of_a_case_study_adds_the_generation_tools_with_the_one_system_message():
+    profile = copilot_profile(CASE_STUDY)
 
-    assert profile.name == GENERATION and profile.system_message == GENERATION_SYSTEM_MESSAGE
+    assert generation_profile is copilot_profile and GENERATION == COPILOT == profile.name
+    assert profile.system_message == GENERATION_SYSTEM_MESSAGE == SYSTEM_MESSAGE
     assert list(profile.tools) == [
         *TOOLS,
         "draft_test_case",
@@ -79,12 +85,12 @@ def test_accepted_drafts_of_the_turn_become_proposals(repository):
     model = ScriptedModel(
         [
             ("trace", {"id": "GPCA-R01"}),
-            ("propose_architecture", {"requirements": ["GPCA-R01", "GPCA-R02"], "parts": PARTS}),  # refused
-            ("propose_architecture", {"requirements": ["GPCA-R01"], "parts": PARTS}),
+            ("propose_architecture", {**PART, "name": "ModeController"}),  # refused: the name is taken
+            ("propose_architecture", PART),
             ("draft_test_case", {"requirement": "GPCA-R10"}),
             ("traceability_report", {"requirements": ["GPCA-R01"]}),
         ],
-        "GPCA-ME19 DeliveryInterlock satisfies GPCA-R01; draft GPCA-T13 verifies GPCA-R10.",
+        "DeliveryInterlock satisfies GPCA-R01; draft GPCA-T13 verifies GPCA-R10.",
     )
     agent = Agent(repository, model, profile=generation_profile(CASE_STUDY))
 
@@ -93,19 +99,32 @@ def test_accepted_drafts_of_the_turn_become_proposals(repository):
     assert model.seen[0][0] == GENERATION_SYSTEM_MESSAGE and "propose_architecture" in model.seen[0][1]
     assert not answer.replaced
     kinds = [(type(proposal), proposal.artifact) for proposal in answer.proposals]
-    assert kinds == [(AddArchitecture, "GPCA-ME19"), (AddTestCase, "GPCA-T13")]
-    assert answer.proposals[0].model_file == CASE_STUDY / "model" / "gpca.sysml"
+    assert kinds == [(AddTestCase, "GPCA-T13"), (AddArchitecture, "GPCA-ME19")]
+    assert answer.proposals[1].model_file == CASE_STUDY / "model" / "gpca.sysml"
+    assert "ModeController" not in answer.proposals[1].snippet
 
 
-def test_a_later_draft_of_the_same_artifact_replaces_the_first(repository):
-    draft = ("propose_architecture", {"requirements": ["GPCA-R01"], "parts": PARTS})
-    second = {**PARTS[0], "name": "TherapyGate"}
-    model = ScriptedModel(
-        [draft, ("propose_architecture", {"requirements": ["GPCA-R01"], "parts": [second]})], "GPCA-ME19 for GPCA-R01."
-    )
+@pytest.mark.req("FR-GEN-02")
+def test_the_parts_of_the_turn_are_joined_into_one_proposal(repository):
+    second = {"name": "TherapyGate", "description": "Opens the delivery in therapy.", "requirements": "GPCA-R02"}
+    model = ScriptedModel([("propose_architecture", PART), ("propose_architecture", second)], "GPCA-R01, GPCA-R02.")
     answer = asyncio.run(Agent(repository, model, profile=generation_profile(CASE_STUDY)).answer("q"))
 
-    assert [proposal.snippet.count("TherapyGate") > 0 for proposal in answer.proposals] == [True]
+    [proposal] = answer.proposals
+    assert isinstance(proposal, AddArchitecture)
+    assert proposal.parts == ("GPCA-ME19", "GPCA-ME20") and proposal.requirements == ("GPCA-R01", "GPCA-R02")
+    assert "satisfy r01 by deliveryInterlock;" in proposal.snippet
+    assert "satisfy r02 by therapyGate;" in proposal.snippet
+
+
+def test_a_later_draft_of_the_same_part_replaces_the_first(repository):
+    corrected = {**PART, "description": "Blocks the delivery outside therapy."}
+    model = ScriptedModel([("propose_architecture", PART), ("propose_architecture", corrected)], "GPCA-R01.")
+    answer = asyncio.run(Agent(repository, model, profile=generation_profile(CASE_STUDY)).answer("q"))
+
+    [proposal] = answer.proposals
+    assert proposal.parts == ("GPCA-ME19",)
+    assert "Blocks the delivery outside therapy." in proposal.snippet and "Stops delivery" not in proposal.snippet
 
 
 def test_without_a_profile_or_when_replaced_there_is_no_proposal(repository):
@@ -113,7 +132,7 @@ def test_without_a_profile_or_when_replaced_there_is_no_proposal(repository):
     plain = asyncio.run(Agent(repository, ScriptedModel(calls, "GPCA-R01.")).answer("q"))
     assert plain.proposals == ()
 
-    model = ScriptedModel([("propose_architecture", {"requirements": ["GPCA-R01"], "parts": PARTS})], "GPCA-R77.")
+    model = ScriptedModel([("propose_architecture", PART)], "GPCA-R77.")
     guarded = asyncio.run(
         Guardrail(Agent(repository, model, profile=generation_profile(CASE_STUDY)).answer).answer("q")
     )

@@ -54,10 +54,10 @@ def test_llm_only_gives_the_model_the_question_alone_and_no_tool():
     assert answer.cited == ("GPCA-R04", "GPCA-T05")
 
 
-def test_the_copilot_registers_the_five_tools():
+def test_the_copilot_registers_the_reading_tools_and_the_report():
     agent = Agent(GraphRepository(), RecordingModel())
     assert agent.configuration == COPILOT
-    assert [spec.name for spec in agent.tools] == list(TOOLS)
+    assert [spec.name for spec in agent.tools] == [*TOOLS, "traceability_report"]
     assert agent.system_message == SYSTEM_MESSAGE
 
 

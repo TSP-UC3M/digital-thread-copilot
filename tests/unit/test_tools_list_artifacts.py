@@ -3,7 +3,7 @@
 On the whole case study, the graph is built once by the ingestion pipeline and every expected list is derived
 from the data files alone, independently of the graph and of SPARQL: the requirement file, the test case file
 (`verifies`, `untested_on_purpose`) and the gold links (`satisfies`, `depends-on`), which test_gold_links.py
-already checks against the model. The tool is not in `TOOLS` (step X7 registers it), so every call names it.
+already checks against the model. The tool is in `TOOLS` since step X7 (round 2).
 """
 
 import csv
@@ -75,14 +75,14 @@ def case_study() -> GraphRepository:
     return repository
 
 
-def test_the_tool_has_the_shape_of_the_other_tools_and_is_not_a_default_tool():
+def test_the_tool_has_the_shape_of_the_other_tools_and_is_a_default_tool():
     assert list_artifacts.NAME == "list_artifacts"
     jsonschema.Draft202012Validator.check_schema(list_artifacts.INPUT_SCHEMA)
     jsonschema.Draft202012Validator.check_schema(list_artifacts.OUTPUT_SCHEMA)
     assert "listing and aggregate questions" in list_artifacts.DESCRIPTION
     assert callable(list_artifacts.run)
     # Registered by step X7 of round 2, with the replay recordings made again in R2-REC.
-    assert list_artifacts.NAME not in TOOLS
+    assert TOOLS[list_artifacts.NAME] == Tool.of(list_artifacts)
 
 
 def test_every_requirement_with_its_title(case_study):

@@ -86,7 +86,7 @@ class CaseStudyCopy:
     def _load(self) -> None:
         from digital_thread_copilot.copilot.agent import Agent
         from digital_thread_copilot.copilot.guardrail import Guardrail
-        from digital_thread_copilot.copilot.proposals import generation_profile
+        from digital_thread_copilot.copilot.proposals import copilot_profile
         from digital_thread_copilot.copilot.review import review_profile
         from digital_thread_copilot.ingest.pipeline import content_hash
 
@@ -94,10 +94,11 @@ class CaseStudyCopy:
         ingested = content_hash(self.folder / name for name in case_study_files(self.folder))
         repository = case_study_repository(gpca=self.folder)
         # the profile reads the model and the schema of the copy when it is built: rebuilt after every write
-        profile = generation_profile(self.folder)
+        profile = copilot_profile(self.folder)
         self.repository = repository
-        self._guardrail = Guardrail(Agent(repository, self._model).answer)
-        self._generation = Guardrail(Agent(repository, self._model, profile=profile).answer)
+        # one agent (plan step X7): a question may end in a draft or an architecture proposed for confirmation
+        self._guardrail = Guardrail(Agent(repository, self._model, profile=profile).answer)
+        self._generation = self._guardrail
         self._review = Guardrail(Agent(repository, self._model, profile=review_profile()).answer)
         self._ingested = ingested  # set last: after a failed ingestion the next check tries again
 
@@ -152,7 +153,7 @@ class CaseStudyCopy:
         return await self._guardrail.answer(question)
 
     async def ask_generation(self, question: str):
-        """Answer with the profile `generation` of the agent on the copy (plan step H5), behind the same guardrail."""
+        """`/architecture`: the same single agent as `ask` since plan step X7 (a shortcut kept from plan step H5)."""
         await asyncio.to_thread(self.refresh)
         return await self._generation.answer(question)
 
@@ -287,7 +288,13 @@ def model_label(model) -> str:
     recordings = getattr(model, "recordings", None)
     if recordings is None:
         return model.name
-    recorded = sorted({recording.get("model", "unknown") for recording in recordings.values()})
+    recorded = sorted(
+        {
+            recording.get("model", "unknown")
+            for by_fingerprint in recordings.values()
+            for recording in by_fingerprint.values()
+        }
+    )
     return f"replay of recorded answers ({', '.join(recorded) or 'none'})"
 
 

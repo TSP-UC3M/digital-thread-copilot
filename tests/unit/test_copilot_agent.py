@@ -15,14 +15,17 @@ import rdflib
 import yaml
 
 from digital_thread_copilot.copilot.agent import (
+    DEFAULT_TOOLS,
+    EMPTY_ANSWER,
     IDENTIFIER,
     NO_SUPPORTING_ARTIFACT,
     SYSTEM_MESSAGE,
     Agent,
     cited_identifiers,
 )
+from digital_thread_copilot.copilot.guardrail import Guardrail
 from digital_thread_copilot.core.graph import GraphRepository
-from digital_thread_copilot.core.tools import TOOLS, ToolError, call
+from digital_thread_copilot.core.tools import TOOLS, ToolError, agent_tools, call
 from digital_thread_copilot.ingest.model import ModelAdapter
 from digital_thread_copilot.ingest.pipeline import Source, ingest
 from digital_thread_copilot.ingest.requirements import RequirementsAdapter
@@ -89,8 +92,8 @@ def test_the_model_gets_the_agent_system_message_and_the_default_tools(repositor
     _, model = ask(repository, "fixture-trace")
     assert model.seen["system"] == SYSTEM_MESSAGE
     assert NO_SUPPORTING_ARTIFACT in SYSTEM_MESSAGE
-    assert [spec.name for spec in model.seen["tools"]] == list(TOOLS)
-    assert all(spec.parameters == TOOLS[spec.name].input_schema for spec in model.seen["tools"])
+    assert [spec.name for spec in model.seen["tools"]] == [*TOOLS, "traceability_report"] == list(DEFAULT_TOOLS)
+    assert all(spec.parameters == DEFAULT_TOOLS[spec.name].input_schema for spec in model.seen["tools"])
 
 
 def test_a_refused_tool_call_is_returned_to_the_model_and_the_turn_goes_on(repository):
@@ -102,10 +105,18 @@ def test_a_refused_tool_call_is_returned_to_the_model_and_the_turn_goes_on(repos
     assert answer.text == NO_SUPPORTING_ARTIFACT and answer.cited == ()
 
 
-def test_an_empty_answer_becomes_the_no_supporting_artifact_reply(repository):
+def test_an_empty_answer_is_shown_as_such_not_as_the_fixed_reply(repository):
     answer, _ = ask(repository, "fixture-empty")
-    assert answer.text == NO_SUPPORTING_ARTIFACT
-    assert answer.tool_calls == ()
+    assert answer.text == EMPTY_ANSWER == "The model returned an empty answer."
+    assert answer.cited == () and answer.tool_calls == ()
+
+
+def test_an_empty_answer_is_kept_as_the_raw_answer_and_the_guardrail_gives_the_fixed_reply(repository):
+    model = ScriptedModel(TURNS["fixture-empty"])
+    guarded = asyncio.run(Guardrail(Agent(repository, model).answer).answer(TURNS["fixture-empty"]["question"]))
+    assert guarded.raw.text == EMPTY_ANSWER, "the evaluation reads the empty answer as such"
+    assert guarded.replaced and guarded.text == NO_SUPPORTING_ARTIFACT
+    assert [turn.text for turn in guarded.turns] == [EMPTY_ANSWER, EMPTY_ANSWER], "rejected, retried once"
 
 
 @pytest.mark.parametrize(
@@ -144,11 +155,23 @@ def test_the_system_message_keeps_v1_then_adds_three_worked_examples():
     assert "counted once" in added and "listed once" in added
 
 
-def test_the_system_message_names_only_default_tools():
+def test_the_system_message_names_only_tools_of_the_single_agent():
+    every = agent_tools({}, "model")  # plan step X7: the reading tools, then the generation tools
     named = set(re.findall(r"\b([a-z_]+) \{", SYSTEM_MESSAGE)) | {"coverage_matrix", "test_results"}
-    assert named <= set(TOOLS), named - set(TOOLS)
-    for other in ("draft_test_case", "propose_architecture", "traceability_report"):
-        assert other not in SYSTEM_MESSAGE
+    assert named <= set(every), named - set(every)
+    for name in ("list_artifacts", "query_graph", "draft_test_case", "propose_architecture", "traceability_report"):
+        assert name in SYSTEM_MESSAGE
+
+
+def test_the_system_message_says_when_to_answer_draft_or_propose():
+    reading, generation = SYSTEM_MESSAGE.split("\n")
+    assert "Example 3." in reading and "Example" not in generation.replace("Example of arguments", "")
+    assert generation.startswith("When to answer, draft or propose.")
+    assert "it never needs a draft" in generation
+    assert "Call draft_test_case only when" in generation
+    assert "Call propose_architecture only when" in generation and "once per part" in generation
+    assert "the engineer confirms each proposal" in generation
+    assert generation.endswith(f"reply exactly: {NO_SUPPORTING_ARTIFACT}")
 
 
 def test_the_example_identifiers_exist_in_no_artifact_of_the_case_study():

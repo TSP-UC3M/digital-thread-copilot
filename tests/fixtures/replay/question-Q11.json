@@ -1,0 +1,28 @@
+{
+  "format": "dtc-replay/1",
+  "recorded_at": "2026-12-18T14:05:51+00:00",
+  "model": "qwen3:8b",
+  "requested_model": "qwen3:8b",
+  "model_digest": "500a1f067a9f",
+  "provider": "http://localhost:11434/v1",
+  "reasoning_effort": "none",
+  "sdk": "github-copilot-sdk 1.0.34",
+  "attempt": "3 of at most 3",
+  "fingerprint_sha256": "d8cf1d32256e4814d21cf2c152c04340a58cb49309cd4ca8db26400f15c33e06",
+  "question": "Which requirements depend, directly or indirectly, on GPCA-R08?",
+  "tool_calls": [
+    {
+      "name": "query_graph",
+      "arguments": {
+        "query": "SELECT ?req WHERE { ?req dtc:dependsOn+ <GPCA-R08> }"
+      }
+    },
+    {
+      "name": "trace",
+      "arguments": {
+        "id": "GPCA-R08"
+      }
+    }
+  ],
+  "answer": "The requirement **GPCA-R12** (\"AudioAlarmOnNotification\") directly depends on **GPCA-R08** (\"EmptyReservoirPausesDelivery\") via a `depends-on` link. No indirect dependencies were found. \n\nAnswer: GPCA-R12."
+}

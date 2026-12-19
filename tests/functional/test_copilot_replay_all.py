@@ -11,6 +11,9 @@ recording in a folder gives no test case, so no skipped test keeps FR-AGT-02 or 
 protocol): this test checks that the recordings still replay and still give the expected identifiers, not the
 quality of a model.
 
+A question may also have a recording of the agent of the web chat (`<name>.copilot.json`, written by
+scripts/record_replays.py --profile copilot, plan step R2-REC): it is replayed by that agent.
+
 The checks are those of tests/functional/test_copilot_smoke.py, with the identifiers of the question itself also
 allowed, as the metrics of the evaluation do (`neutral` identifiers, eval/metrics.py).
 """
@@ -25,6 +28,7 @@ import yaml
 from digital_thread_copilot.__main__ import case_study_repository
 from digital_thread_copilot.copilot.agent import NO_SUPPORTING_ARTIFACT, Agent, cited_identifiers
 from digital_thread_copilot.copilot.guardrail import Guardrail
+from digital_thread_copilot.copilot.proposals import copilot_profile
 from digital_thread_copilot.llm.replay import FORMAT, ReplayModel
 
 pytestmark = pytest.mark.functional
@@ -41,7 +45,21 @@ QUESTIONS = [
     for path, prefix in SOURCES
     for item in yaml.safe_load(path.read_text(encoding="utf-8"))["questions"]
 ]
-CASES = [(folder, question) for folder in FOLDERS for question in QUESTIONS if (folder / question["file"]).is_file()]
+PROFILES = (None, "copilot")
+"""The agent without a profile (`<name>.json`) and the agent of the web chat (`<name>.copilot.json`)."""
+
+
+def _file(question: dict, profile: str | None) -> str:
+    return question["file"] if profile is None else question["file"].replace(".json", f".{profile}.json")
+
+
+CASES = [
+    (folder, question, profile)
+    for folder in FOLDERS
+    for question in QUESTIONS
+    for profile in PROFILES
+    if (folder / _file(question, profile)).is_file()
+]
 
 
 def _name(folder: Path) -> str:
@@ -56,10 +74,13 @@ def repository():
 @pytest.mark.req("FR-AGT-02")
 @pytest.mark.req("NFR-OPS-03")
 @pytest.mark.parametrize(
-    ("folder", "question"), CASES, ids=[f"{_name(folder)}-{question['id']}" for folder, question in CASES]
+    ("folder", "question", "profile"),
+    CASES,
+    ids=[f"{_name(folder)}-{question['id']}{'-' + profile if profile else ''}" for folder, question, profile in CASES],
 )
-def test_each_recording_replays_with_the_expected_identifiers(repository, folder, question):
-    agent = Agent(repository, ReplayModel(folder))
+def test_each_recording_replays_with_the_expected_identifiers(repository, folder, question, profile):
+    agent_profile = None if profile is None else copilot_profile(ROOT / "data" / "gpca")
+    agent = Agent(repository, ReplayModel(folder), profile=agent_profile)
     result = asyncio.run(Guardrail(agent.answer).answer(question["text"]))
 
     assert result.rejections == (), "the guardrail must accept the recorded answer"
@@ -78,7 +99,7 @@ def test_each_recording_replays_with_the_expected_identifiers(repository, folder
 
 def test_every_recording_is_named_after_a_known_question():
     """A recording of a question that left both files would never be replayed: it must be removed."""
-    known = {question["file"] for question in QUESTIONS} | {"architecture-H5.json"}
+    known = {_file(question, profile) for question in QUESTIONS for profile in PROFILES} | {"architecture-H5.json"}
     for folder in FOLDERS:
         for path in folder.glob("*.json"):
             recording = json.loads(path.read_text(encoding="utf-8"))

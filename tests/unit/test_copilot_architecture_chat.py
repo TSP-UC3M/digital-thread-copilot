@@ -1,8 +1,8 @@
 """The architecture request in the web chat (plan step H5, decisions H5-T and H5-CHAT; FR-GEN-02, FR-GRD-02).
 
-The engineer chooses the profile `generation` with `/architecture <request>`; the working copy of `dtc serve`
-answers it with the same guardrail as the questions, on the copy only, and rebuilds the generation agent after
-every confirmed write, since the profile reads the model of the copy when it is built.
+Since plan step X7 a question and `/architecture <request>` go to the same single agent, which chooses itself to
+propose an architecture; the working copy of `dtc serve` answers with the guardrail, on the copy only, and
+rebuilds the agent after every confirmed write, since the profile reads the model of the copy when it is built.
 """
 
 import asyncio
@@ -43,9 +43,13 @@ class OnePartModel:
         if "propose_architecture" not in {spec.name for spec in tools}:
             return "No supporting artifact found."
         self.count += 1
-        part = {"name": f"SafetyMonitor{self.count}", "doc": "Watches the delivery.", "satisfies": ["GPCA-R01"]}
-        result = invoke("propose_architecture", {"requirements": ["GPCA-R01"], "parts": [part]})
-        return f"{result['parts'][0]['id']} satisfies GPCA-R01."
+        part = {
+            "name": f"SafetyMonitor{self.count}",
+            "description": "Watches the delivery.",
+            "requirements": "GPCA-R01",
+        }
+        result = invoke("propose_architecture", part)
+        return f"{result['part']['name']} satisfies GPCA-R01."
 
 
 def satisfied_by(repository, requirement: str) -> set[str]:
@@ -101,7 +105,11 @@ def test_two_confirmed_architectures_in_a_row_get_different_identifiers(tmp_path
     assert digest(GPCA) == before, "data/gpca is never written"
 
 
-def test_a_question_without_the_command_keeps_the_default_profile(tmp_path):
+def test_a_question_without_the_command_goes_to_the_same_single_agent(tmp_path):
+    before = digest(GPCA)
     workspace = CaseStudyCopy(tmp_path / "gpca", OnePartModel())
     answer = asyncio.run(workspace.ask("Propose a part for GPCA-R01."))
-    assert answer.text == "No supporting artifact found." and answer.proposals == ()  # no generation tool
+    [proposal] = answer.proposals  # the agent chose propose_architecture itself (plan step X7)
+    assert isinstance(proposal, AddArchitecture) and proposal.parts == ("GPCA-ME19",)
+    assert workspace.decide(proposal, confirmed=False) is False
+    assert digest(GPCA) == before, "nothing is written without the confirmation of the engineer"

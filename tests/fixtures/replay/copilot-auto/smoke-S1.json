@@ -1,13 +1,14 @@
 {
   "format": "dtc-replay/1",
-  "recorded_at": "2026-12-17T13:23:57+00:00",
+  "recorded_at": "2026-12-18T15:13:34+00:00",
   "model": "mai-code-2-flash",
   "requested_model": "auto",
   "model_digest": "not exposed by GitHub Copilot",
   "provider": "GitHub Copilot login",
   "reasoning_effort": "default",
   "sdk": "github-copilot-sdk 1.0.34",
-  "fingerprint_sha256": "16673ef4c3d89dfcdc2c57bfe31a1d4f24eac2795c2d63da7926ade3ac17dab5",
+  "attempt": "1 of at most 3",
+  "fingerprint_sha256": "d8cf1d32256e4814d21cf2c152c04340a58cb49309cd4ca8db26400f15c33e06",
   "question": "Component GPCA-ME09: which requirements is it responsible for?",
   "tool_calls": [
     {
@@ -17,5 +18,5 @@
       }
     }
   ],
-  "answer": "Component GPCA-ME09 is responsible for:\n\n- GPCA-R03 — BasalFlowWithinTolerance\n- GPCA-R06 — OverInfusionPausesDelivery\n- GPCA-R07 — UnderInfusionWarning"
+  "answer": "GPCA-ME09 (FlowSensor) is responsible for:\n\n- GPCA-R03 — BasalFlowWithinTolerance\n- GPCA-R06 — OverInfusionPausesDelivery\n- GPCA-R07 — UnderInfusionWarning"
 }

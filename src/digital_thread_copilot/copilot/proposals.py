@@ -6,10 +6,18 @@ schema of the test case file before it is proposed) and returns a command `AddTe
 `copilot.commands.Commands.run`: the engineer sees the draft (`describe`) and confirms it; only then is the
 draft appended to the test case file (`execute`). The path of the file is an argument, so that tests write
 to a copy and never to `data/`. After the write, a new ingestion of the file puts the test case in the graph.
+
+An architecture is proposed one part per call of the tool `propose_architecture` (flat input, plan step X13);
+`assemble_architecture` joins the accepted parts of a turn into one command `AddArchitecture`, which the
+profile gives as the proposal of the turn.
+
+`copilot_profile` binds the single agent (plan step X7) to the files of a case study: every tool, the one
+system message of `copilot.agent`, and the proposals of the turn. `generation_profile` is the same profile,
+kept under its v1 name for the `/architecture` shortcut of the chat.
 """
 
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -17,11 +25,11 @@ from typing import Any
 import jsonschema
 import yaml
 
-from digital_thread_copilot.copilot.agent import NO_SUPPORTING_ARTIFACT, Profile
+from digital_thread_copilot.copilot.agent import SYSTEM_MESSAGE, Profile
 from digital_thread_copilot.copilot.commands import Command
 from digital_thread_copilot.copilot.ports import ToolCall
 from digital_thread_copilot.core.graph import GraphRepository
-from digital_thread_copilot.core.tools import TOOLS, ToolError, call, generation_tools
+from digital_thread_copilot.core.tools import ToolError, agent_tools, call, generation_tools
 from digital_thread_copilot.core.tools import propose_architecture as architecture
 
 SCHEMA_NAME = "test-cases.schema.json"
@@ -31,27 +39,13 @@ TEST_CASES_FILE = Path("tests") / "test-cases.yaml"
 MODEL_FILE = Path("model") / "gpca.sysml"
 """Files of a case study folder (`data/gpca` or its working copy) that the proposals write to."""
 
-GENERATION = "generation"
-GENERATION_SYSTEM_MESSAGE = (
-    "You are an engineering assistant for a digital thread made of requirements, model elements and test "
-    "cases. You draft new artifacts with your tools; nothing is written until the engineer confirms it. Never "
-    "answer from memory.\n"
-    "To propose an architecture for requirements: (1) read each requirement with the tool trace; (2) you must "
-    "then call propose_architecture, with the requirement identifiers and the parts you propose, each part "
-    "named in UpperCamelCase, described in one sentence from the requirement texts, and listing the "
-    "requirements it satisfies, so that every requirement is satisfied by at least one part. Example of "
-    'arguments: {"requirements": ["GPCA-R01"], "parts": [{"name": "DeliveryInterlock", "doc": "Stops the '
-    'delivery unless the pump is in therapy.", "satisfies": ["GPCA-R01"]}]}. (3) If the tool returns errors, '
-    "correct the parts and call it again. (4) Answer with a short summary of the proposed parts and the "
-    "requirements they satisfy. A request of architecture on requirements that exist is always answered with "
-    "propose_architecture.\n"
-    "To draft a test case for a requirement without test, call draft_test_case. For a traceability report, "
-    "call traceability_report.\n"
-    "Cite identifiers exactly as the tools return them. Only if a requirement does not exist, or if the "
-    f"request is not about the artifacts, reply exactly: {NO_SUPPORTING_ARTIFACT} Do not modify files and do "
-    "not run commands."
-)
-"""System message of the profile `generation` (decision H5-T); the default profile keeps the one of H2."""
+COPILOT = "copilot"
+GENERATION = COPILOT
+"""Name of the profile of the single agent (plan step X7); `GENERATION` is its v1 name (decision H5-T)."""
+
+GENERATION_SYSTEM_MESSAGE = SYSTEM_MESSAGE
+"""Since plan step X7 the profile has the one system message of the agent, which says when to draft a test
+case and when to propose an architecture; this name is kept for the code written against version 1."""
 
 STEP_FIELDS = ("title", "given", "when", "then")
 
@@ -143,15 +137,38 @@ def propose_architecture(
 ) -> AddArchitecture:
     """Validate an architecture for `requirements` and return the command that writes it after confirmation.
 
-    `parts` are the parts proposed by the model (name, doc, satisfies). Raises ToolError for an identifier
-    that is not a requirement of the graph, and ProposalError for a snippet that does not pass the checks.
+    `parts` are the parts proposed by the model (name, doc, satisfies). Each part goes through one call of the
+    tool, as the agent makes it, then the parts are assembled. Raises ToolError for an identifier that is not a
+    requirement of the graph or for an invalid part, and ProposalError for a proposal that does not pass the
+    checks (every requirement satisfied, no part satisfying another requirement, free names, parse).
     """
     model_file = Path(model_file)
-    tools = generation_tools({}, model_file.read_text(encoding="utf-8"))
-    result = call(repository, architecture.NAME, {"requirements": requirements, "parts": parts}, tools)
+    model = model_file.read_text(encoding="utf-8")
+    tools = generation_tools({}, model)
+    accepted = [call(repository, architecture.NAME, _flat(part), tools)["part"] for part in parts]
+    result = architecture.assemble(accepted, model, requirements)
     if not result["proposed"]:
         raise ProposalError(", ".join(requirements), result["errors"])
     return architecture_command(result, model_file)
+
+
+def assemble_architecture(calls: Sequence[ToolCall], model: str, model_file: Path) -> tuple[AddArchitecture, ...]:
+    """The accepted calls of `propose_architecture` of one turn joined into one proposal, or none.
+
+    A later accepted call with the name of an earlier part replaces it (the model corrected that part). No
+    proposal when no part was accepted or when the joined parts do not pass the checks of
+    `propose_architecture.assemble`.
+    """
+    parts: dict[str, Mapping[str, Any]] = {}
+    for tool_call in calls:
+        result = tool_call.result
+        if tool_call.name == architecture.NAME and result is not None and result.get("proposed"):
+            parts.pop(result["part"]["name"], None)
+            parts[result["part"]["name"]] = result["part"]
+    if not parts:
+        return ()
+    result = architecture.assemble(list(parts.values()), model)
+    return (architecture_command(result, model_file),) if result["proposed"] else ()
 
 
 def architecture_command(result: Mapping[str, Any], model_file: Path) -> AddArchitecture:
@@ -160,29 +177,38 @@ def architecture_command(result: Mapping[str, Any], model_file: Path) -> AddArch
     return AddArchitecture(result["snippet"], parts, tuple(result["requirements"]), Path(model_file))
 
 
-def generation_profile(case_study: Path) -> Profile:
-    """The profile `generation` on a case study folder: the 5 tools of H1 and the generation tools.
+def copilot_profile(case_study: Path) -> Profile:
+    """The single agent on a case study folder (plan step X7): every tool, one system message, the proposals.
 
-    The tools are bound to the files of the folder as they are now: after a confirmed write, build the profile
-    again with the new repository (the chat of step H8 does both).
+    The reading tools of `TOOLS`, then `draft_test_case` (bound to the schema of the test case file),
+    `traceability_report` and `propose_architecture` (bound to the SysML v2 model). An accepted draft becomes
+    an `AddTestCase`, the accepted parts of the turn one `AddArchitecture`. The tools are bound to the files of
+    the folder as they are now: after a confirmed write, build the profile again with the new repository (the
+    chat of step H8 does both).
     """
     case_study = Path(case_study)
     test_cases_file = case_study / TEST_CASES_FILE
     model_file = case_study / MODEL_FILE
     schema = json.loads((test_cases_file.parent / SCHEMA_NAME).read_text(encoding="utf-8"))
-    tools = {**TOOLS, **generation_tools(schema, model_file.read_text(encoding="utf-8"))}
+    model = model_file.read_text(encoding="utf-8")
+    tools = agent_tools(schema, model)
 
     def proposal(tool_call: ToolCall) -> Command | None:
         result = tool_call.result
         if result is None or not result.get("proposed"):
             return None
-        if tool_call.name == architecture.NAME:
-            return architecture_command(result, model_file)
         if tool_call.name == "draft_test_case":
             return AddTestCase(result["test_case"], test_cases_file, schema)
-        return None
+        return None  # an architecture is made of the parts of the turn: see assemble_architecture
 
-    return Profile(GENERATION, GENERATION_SYSTEM_MESSAGE, tools, proposal)
+    def assemble(calls: Sequence[ToolCall]) -> tuple[Command, ...]:
+        return assemble_architecture(calls, model, model_file)
+
+    return Profile(COPILOT, SYSTEM_MESSAGE, tools, proposal, assemble)
+
+
+generation_profile = copilot_profile
+"""The v1 name of `copilot_profile` (plan step H5), used by the `/architecture` shortcut of the chat."""
 
 
 def propose_test_case(
@@ -204,6 +230,11 @@ def propose_test_case(
     if not result["proposed"]:
         raise ProposalError(requirement, result["errors"])
     return AddTestCase(result["test_case"], test_cases_file, schema)
+
+
+def _flat(part: Mapping[str, Any]) -> dict[str, str]:
+    """The arguments of one call of `propose_architecture` for a part given as name, doc and satisfies."""
+    return {"name": part["name"], "description": part["doc"], "requirements": ", ".join(part["satisfies"])}
 
 
 def _entry(test_case: Mapping[str, Any]) -> str:

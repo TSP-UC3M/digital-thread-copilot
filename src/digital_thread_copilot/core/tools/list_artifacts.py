@@ -8,7 +8,7 @@ listing or counting question ("which requirements have no test", "how many requi
 needs one call. Nothing is run and nothing is inferred: only the links stored in the graph are read.
 
 The graph has no priority of requirements (the requirement file has none), so there is no priority filter.
-Not in `TOOLS`: registering it changes the replay fingerprints (plan of version 2, round 2, step X7).
+In `TOOLS` since plan step X7 (version 2, round 2), with new replay recordings (step R2-REC).
 """
 
 from digital_thread_copilot.core.graph import GraphRepository
