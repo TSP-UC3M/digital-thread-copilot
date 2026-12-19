@@ -288,7 +288,13 @@ def model_label(model) -> str:
     recordings = getattr(model, "recordings", None)
     if recordings is None:
         return model.name
-    recorded = sorted({recording.get("model", "unknown") for recording in recordings.values()})
+    recorded = sorted(
+        {
+            recording.get("model", "unknown")
+            for by_fingerprint in recordings.values()
+            for recording in by_fingerprint.values()
+        }
+    )
     return f"replay of recorded answers ({', '.join(recorded) or 'none'})"
 
 
