@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0019
 date: 2026-11-15
 decision-makers: Ferdinand Lacroix
 consulted: Séléné Colle Conte, Elio Bonnenfant
@@ -56,3 +56,4 @@ Chosen option: "Home and problem statement only, frozen at tag `v0.1-planteamien
 
 - Decision identifier in the project plan: T10. Decided by Ferdinand Lacroix on 2026-11-15 from the options above, which were prepared with an AI assistant (see [AI usage](../ai-usage.md)).
 - Requirements concerned: None (documentation rule of the team). Identifiers are those of the project requirements v3 of Practica 1; they are rebaselined in step C1.
+- <span class="v2">Superseded by [ADR-0019](0019-translations-every-hand-written-page.md) on 2026-12-20: every hand-written page is translated.</span>

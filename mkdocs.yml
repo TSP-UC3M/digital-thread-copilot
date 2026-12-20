@@ -205,6 +205,7 @@ nav:
           - "ADR-0016 Guardrail against ungrounded identifiers": adr/0016-guardrail-against-ungrounded-identifiers.md
           - "ADR-0017 Architectural style and patterns": adr/0017-architectural-style-and-design-patterns.md
           - "ADR-0018 Ontology vocabulary": adr/0018-ontology-vocabulary-oslc-mapping.md
+          - "ADR-0019 Translations of every page": adr/0019-translations-every-hand-written-page.md
       - Ontology: 04-ontology.md
       - Case study artifacts: case-study.md
   - Guides:

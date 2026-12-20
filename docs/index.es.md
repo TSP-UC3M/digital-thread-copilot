@@ -26,4 +26,4 @@ Ver el [planteamiento](00-planteamiento.md) completo.
 Ferdinand Lacroix, Elio Bonnenfant, Séléné Colle Conte. Asignatura: Digitalización de Ingeniería de Sistemas Complejos, UC3M (2026-2027).
 
 !!! note "Idiomas"
-    Solo las páginas estables están traducidas. Las demás páginas se muestran en inglés, que es la versión de referencia.
+    Todas las páginas escritas a mano están traducidas. Las páginas generadas, el estado del arte y el uso de la IA se muestran en inglés, que es la versión de referencia ([ADR-0019](adr/0019-translations-every-hand-written-page.md)).

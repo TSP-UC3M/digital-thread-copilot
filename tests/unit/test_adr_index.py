@@ -22,3 +22,10 @@ def test_a_record_missing_from_the_nav_is_reported(monkeypatch, tmp_path):
     monkeypatch.setattr(build_adr_index, "MKDOCS", nav)
     assert "0000-use-madr.md" in build_adr_index.missing_from_nav()
     assert build_adr_index.main(["--check"]) == 1
+
+
+def test_translations_are_not_records(monkeypatch):
+    monkeypatch.chdir(ROOT)
+    names = [path.name for path in build_adr_index.records()]
+    assert "0000-use-madr.md" in names
+    assert not [name for name in names if name.endswith((".fr.md", ".es.md"))]
