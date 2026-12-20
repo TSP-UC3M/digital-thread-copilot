@@ -55,6 +55,7 @@ plugins:
             Results: Résultats
             Results per question: Résultats par question
             Results of version 2: Résultats de la version 2
+            Results on the grown case study: Résultats sur l'étude de cas agrandie
             Verification: Vérification
             Traceability: Traçabilité
             Verification report: Rapport de vérification
@@ -102,6 +103,7 @@ plugins:
             Results: Resultados
             Results per question: Resultados por pregunta
             Results of version 2: Resultados de la versión 2
+            Results on the grown case study: Resultados en el caso de estudio ampliado
             Verification: Verificación
             Traceability: Trazabilidad
             Verification report: Informe de verificación
@@ -216,6 +218,7 @@ nav:
       - Results: 05-evaluation.md
       - Results per question: evaluation/per-question.md
       - Results of version 2: evaluation/v2-results.md
+      - Results on the grown case study: evaluation/v2-scale-results.md
   - Verification:
       - verification/index.md
       - Traceability: traceability.md

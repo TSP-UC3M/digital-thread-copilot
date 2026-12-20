@@ -213,3 +213,30 @@ def test_a_version_2_page_gets_its_front_matter_and_its_title():
     assert page == "---\nstatus: v2\n---\n\n# Results on the grown case study\n\nText.\n"
     with pytest.raises(ValueError):
         analysis.v2_page("Text.\n", "Title")
+
+
+def test_the_page_of_the_grown_case_study_says_that_r2_got_part_of_the_thread():
+    path = ROOT / "eval" / "runs" / "v2-scale.json"
+    questions = analysis.yaml.safe_load((ROOT / "eval" / "questions-xl.yaml").read_text(encoding="utf-8"))
+    document = analysis.load_measurement(path, questions["questions"])
+    page = analysis.render(document, questions["questions"], "eval/runs/v2-scale.json")
+    assert "R2 received 62.1 % of its text, cut by the harness" in page
+    assert "with the cut thread in the prompt (R2)" in page
+    assert "fits in the prompt of R2" not in page and "fits entirely in the context of R2" not in page
+    assert analysis.CUT_THREAT[1] in page
+    assert "The test results of `data/gpca-xl` were those of" in page
+    assert analysis.TEST_RESULTS_NOTE not in page
+
+
+def test_the_page_of_the_default_case_study_is_unchanged():
+    assert analysis.threats({"runs": []}) == analysis.THREATS
+    assert analysis.test_results_note({"case_study": "data/gpca"}) == analysis.TEST_RESULTS_NOTE
+    assert analysis.test_results_note({}) == analysis.TEST_RESULTS_NOTE
+
+
+def test_the_link_to_the_protocol_works_from_a_page_in_a_subfolder():
+    page = "The method is the one of the [evaluation protocol](evaluation-protocol.md)."
+    docs = ROOT / "docs"
+    assert "](../evaluation-protocol.md)" in analysis.relink(page, docs / "evaluation" / "v2-scale-results.md")
+    assert analysis.relink(page, docs / "05-evaluation.md") == page
+    assert analysis.relink(page, ROOT / "out.md") == page
