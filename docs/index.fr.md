@@ -26,4 +26,4 @@ Voir l'[énoncé du problème](00-planteamiento.md) complet.
 Ferdinand Lacroix, Elio Bonnenfant, Séléné Colle Conte. Cours : Digitalización de Ingeniería de Sistemas Complejos, UC3M (2026-2027).
 
 !!! note "Langues"
-    Seules les pages stables sont traduites. Les autres pages s'affichent en anglais, qui est la version de référence.
+    Toutes les pages écrites à la main sont traduites. Les pages générées, l'état de l'art et l'usage de l'IA s'affichent en anglais, qui est la version de référence ([ADR-0019](adr/0019-translations-every-hand-written-page.md)).
