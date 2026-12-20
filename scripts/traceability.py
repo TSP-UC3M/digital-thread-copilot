@@ -55,6 +55,8 @@ def adr_citations(adr_dir: Path) -> dict[str, list[tuple[str, str]]]:
     """Requirement identifier -> decision records citing it, as (ADR-nnnn, file name)."""
     cited: dict[str, list[tuple[str, str]]] = {}
     for path in sorted(adr_dir.glob("[0-9][0-9][0-9][0-9]-*.md")):
+        if path.name.endswith((".fr.md", ".es.md")):
+            continue  # translations of a record (ADR-0019) cite the same identifiers
         for rid in identifiers(path.read_text(encoding="utf-8")):
             cited.setdefault(rid, []).append((f"ADR-{path.name[:4]}", path.name))
     return cited

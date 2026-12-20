@@ -96,3 +96,9 @@ def test_without_evidence_test_results_are_not_invented(baseline):
     assert row(page, "FR-ING-01").endswith(f"| {traceability.NOT_RUN} |")
     assert "| OE1 | - | VAL-04 |" in page
     assert "[ADR-0010](adr/0010-llm-access-and-replay-mode.md)" in row(page, "NFR-OPS-02")
+
+
+def test_translations_of_a_record_are_not_cited():
+    cited = traceability.adr_citations(ROOT / "docs" / "adr")
+    files = {file for records in cited.values() for _, file in records}
+    assert files and not [file for file in files if file.endswith((".fr.md", ".es.md"))]
