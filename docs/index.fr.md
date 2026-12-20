@@ -9,7 +9,7 @@ Copilote d'ingénierie fondé sur l'IA générative qui interroge le fil numéri
     - une section du menu en bleu-vert ne contient que des pages de la version 2 ;
     - sur une page plus ancienne, un paragraphe, un titre ou une cellule en bleu-vert a été ajouté pour la version 2.
 
-    Tout le reste est le contenu livré pour la soutenance. Ce que change la version 2 est listé dans [Améliorations après la soutenance](process/v2-after-defense.md) (en anglais), et ses mesures sont dans [Résultats de la version 2](evaluation/v2-results.md).
+    Tout le reste est le contenu livré pour la soutenance. Ce que change la version 2 est listé dans [Améliorations après la soutenance](process/v2-after-defense.md), et ses mesures sont dans [Résultats de la version 2](evaluation/v2-results.md).
 
 ## Hypothèse
 

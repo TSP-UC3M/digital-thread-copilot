@@ -42,7 +42,7 @@ registrados»): `data/gpca/tests/test-cases.yaml` contiene los 12 casos de prueb
 `data/gpca/tests/results/results-2026-11-29.xml` (JUnit XML) registra cada uno como omitido, con la
 razón, el miembro que lo registró y la fecha. No se inventa ningún resultado, así que el caso de estudio no tiene ninguna prueba
 superada o fallida; la herramienta de ejecución de pruebas del copiloto lee resultados registrados y no los calcula.
-Un modelo de referencia ejecutable figura entre las mejoras después de la defensa.
+Un modelo de referencia ejecutable figura entre las mejoras tras la defensa.
 
 ### Actualización del 2026-12-06: modelo de referencia escrito (decisión T7-A)
 

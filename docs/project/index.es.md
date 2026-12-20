@@ -10,6 +10,6 @@ Cómo organiza el equipo el proyecto, y su historial.
 | [Backlog del producto](../process/backlog.md) | Incidencias, hitos y sprints exportados de GitHub |
 | [Contribuciones](../process/contributions.md) | Pull requests, revisiones, incidencias y horas de cada miembro |
 | [Ensayo en una máquina limpia](../process/rehearsal-clean-machine.md) | Registro del recorrido del evaluador ejecutado desde un archivo de versión |
-| [Mejoras después de la defensa](../process/v2-after-defense.md) | Trabajo dejado para una versión 2 del proyecto |
+| [Mejoras tras la defensa](../process/v2-after-defense.md) | Trabajo dejado para una versión 2 del proyecto |
 | [Plan de la defensa](../defense/slide-plan.md) | Partes, tiempo y ponente de la defensa final, con el [guion de la demostración](../defense/demo-script.md), las [preguntas esperadas](../defense/question-sheet.md) y las [respuestas a las preguntas del curso](../defense/course-questions.md) |
 | [Uso de la IA](../ai-usage.md) | Cada uso de la IA generativa en el proyecto y cómo lo revisó el grupo |

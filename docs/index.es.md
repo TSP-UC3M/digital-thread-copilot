@@ -9,7 +9,7 @@ Copiloto de ingeniería basado en IA generativa que consulta y actúa sobre el h
     - una sección del menú en verde azulado contiene solo páginas de la versión 2;
     - en una página anterior, un párrafo, un título o una celda en verde azulado se añadió para la versión 2.
 
-    Todo lo demás es el contenido entregado para la defensa. Lo que cambia la versión 2 se enumera en [Mejoras tras la defensa](process/v2-after-defense.md) (en inglés), y sus medidas están en [Resultados de la versión 2](evaluation/v2-results.md).
+    Todo lo demás es el contenido entregado para la defensa. Lo que cambia la versión 2 se enumera en [Mejoras tras la defensa](process/v2-after-defense.md), y sus medidas están en [Resultados de la versión 2](evaluation/v2-results.md).
 
 ## Hipótesis
 
