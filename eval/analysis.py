@@ -37,6 +37,7 @@ Usage:
 import argparse
 import itertools
 import json
+import os
 import random
 import re
 import statistics
@@ -143,12 +144,39 @@ THREATS = (
 )
 """Threats to validity, after Wohlin et al. (protocol, section 8)."""
 
+CUT_THREAT = (
+    "External",
+    "One case study grown by the team, larger than the context of R2, which receives only part of its text.",
+    "No claim beyond this case; what R2 received is recorded in `r2_text` of the run file and reported in the "
+    "scaling section.",
+)
+"""Replaces the row of the small case study when the harness cut the text given to R2 (plan B1)."""
+
+
+def threats(document: dict) -> tuple[tuple[str, str, str], ...]:
+    """Threats to validity of a run file: the row of the size of the case study follows ``r2_text``."""
+    if not (document.get("r2_text") or {}).get("cut"):
+        return THREATS
+    return tuple(CUT_THREAT if "fits entirely in the context of R2" in row[1] else row for row in THREATS)
+
+
 TEST_RESULTS_NOTE = (
     "The test results of the case study were recorded as not run when these runs were made (commit of the code "
     "above); since decision T7-A, the tool `test_results` computes them on an executable reference model of the "
     "pump. No reference question bears on a test status, so the scores do not depend on it."
 )
 """Note on the test results of the case study, which changed after the measured runs (decision T7-A)."""
+
+
+def test_results_note(document: dict) -> str:
+    """The note of decision T7-A holds for `data/gpca` only; another case study ships its computed results."""
+    case_study = document.get("case_study") or "data/gpca"
+    if case_study == "data/gpca":
+        return TEST_RESULTS_NOTE
+    return (
+        f"The test results of `{case_study}` were those of `tests/results/results-computed.xml` of the case study "
+        "when these runs were made (commit of the code above)."
+    )
 
 
 class AnalysisError(ValueError):
@@ -739,8 +767,13 @@ def discussion_section(
     witness: dict[str, float] | None,
     exploratory: dict[str, tuple[float, float]],
     context: object,
+    cut: dict | None = None,
 ) -> list[str]:
-    """Reading of the results, generated from the numbers of this page (plan step I4)."""
+    """Reading of the results, generated from the numbers of this page (plan step I4).
+
+    ``cut`` is ``r2_text`` of the run file: when the harness cut the text given to R2 (plan B1), the thread did
+    not fit in the context, whatever share of the context the cut text takes.
+    """
     c, r2 = summaries["C"], summaries["R2"]
     failed = [t for t in results if not t.met]
     lines = ["## Discussion", ""]
@@ -766,10 +799,11 @@ def discussion_section(
 
     silent = sum(1 for run in mine("R1") if run["cited_raw"] == 0)
     _, adjusted_r1 = exploratory["Hallucination rate, raw, C - R1"]
+    thread = "the cut thread" if cut and cut.get("cut") else "the whole thread"
     lines.append(
         f"- Grounding: identifiers that do not exist are {hallucinated('C')} of what the copilot cites, against "
         f"{hallucinated('R1')} for the same model given the question alone (R1), where {silent} of "
-        f"{len(mine('R1'))} answers cite no identifier, and {hallucinated('R2')} with the whole thread in the "
+        f"{len(mine('R1'))} answers cite no identifier, and {hallucinated('R2')} with {thread} in the "
         f"prompt (R2). The per question comparison of C with R1 has a Holm-adjusted p of {format_p(adjusted_r1)} "
         "(exploratory)."
     )
@@ -792,7 +826,14 @@ def discussion_section(
     sizes = prompt_sizes(runs)
     if sizes is not None and "R2" in sizes and _is_number(context) and context > 0:
         share = sizes["R2"].median_largest_call / context
-        if share < 1:
+        if cut and cut.get("cut"):
+            kept = cut["message_chars"] / cut["whole_chars"]
+            lines.append(
+                f"- The thread of `{cut['case_study']}` does not fit in the context of the model: R2 received "
+                f"{percent(kept)} of its text, cut by the harness ({percent(share)} of the context with the cut "
+                "text), so R2 is limited by the context here; C reaches the whole graph through its tools."
+            )
+        elif share < 1:
             lines.append(
                 f"- On a case study of this size the whole thread fits in the prompt of R2 ({percent(share)} of the "
                 "context of the model), so R2 is not limited by the context; the size of the prompts above gives "
@@ -865,7 +906,7 @@ def render(document: dict, questions: list[dict], source: str, replication: tupl
         f"| Runs | {len(runs)} |",
         f"| Participants of the manual baseline | {secondary.get('participants', 0)} |",
         "",
-        TEST_RESULTS_NOTE,
+        test_results_note(document),
         "",
         "## Primary criterion",
         "",
@@ -989,7 +1030,9 @@ def render(document: dict, questions: list[dict], source: str, replication: tupl
             "measured (protocol, section 7). The verdict does not depend on it."
         )
     lines.append("")
-    lines += discussion_section(results, summaries, runs, witness, exploratory, document.get("context_length"))
+    lines += discussion_section(
+        results, summaries, runs, witness, exploratory, document.get("context_length"), document.get("r2_text")
+    )
     lines += [
         "## Threats to validity",
         "",
@@ -998,7 +1041,7 @@ def render(document: dict, questions: list[dict], source: str, replication: tupl
         "| Type | Threat | Handling |",
         "| --- | --- | --- |",
     ]
-    lines += [f"| {kind} | {threat} | {handling} |" for kind, threat, handling in THREATS]
+    lines += [f"| {kind} | {threat} | {handling} |" for kind, threat, handling in threats(document)]
     return "\n".join(lines) + "\n"
 
 
@@ -1031,7 +1074,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {error}", file=sys.stderr)
         return 2
     source = _source(args.runs)
-    page = render(document, questions, source, replication)
+    page = relink(render(document, questions, source, replication), args.out)
     if args.v2_title:
         page = v2_page(page, args.v2_title)
     if args.check:
@@ -1054,6 +1097,16 @@ def v2_page(page: str, title: str) -> str:
     if not first.startswith("# "):
         raise ValueError("the generated page does not start with a title")
     return f"---\nstatus: v2\n---\n\n# {title}\n{rest}"
+
+
+def relink(page: str, out: Path) -> str:
+    """Links of the generated page made relative to the folder of the page written under docs/ (plan B7)."""
+    docs = ROOT / "docs"
+    folder = out.resolve().parent
+    if folder == docs or not folder.is_relative_to(docs):
+        return page
+    target = Path(os.path.relpath(docs / "evaluation-protocol.md", folder)).as_posix()
+    return page.replace("](evaluation-protocol.md)", f"]({target})")
 
 
 def _source(path: Path) -> str:
