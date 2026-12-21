@@ -1,0 +1,23 @@
+# Review of the reference questions written by an AI assistant after the defense (version 2).
+# The question files are frozen by their SHA-256 (eval/run.py) and the measured runs record that hash, so the
+# review is recorded here instead of in their field "reviewer" (decision of Ferdinand Lacroix, 2026-12-20).
+# The field "reviewer" of those files keeps "pending FL": it shows the state at the freeze.
+# tests/unit/test_eval_question_reviews.py checks that each entry names the frozen hash of its file and every
+# question of it. Every text value is quoted (ADR-0005).
+schema_version: 1
+reviews:
+  - file: "eval/questions-heldout.yaml"
+    sha256: "049382ceb169cc610b5cf2e41fa254b739fb3849e1923750e4bea7c309168a3c"
+    questions: ["H01", "H02", "H03", "H04", "H05", "H06", "H07", "H08", "H09", "H10"]
+    reviewer: "FL"
+    date: "2026-12-20"
+    after_runs: true
+    outcome: "No change: questions and reference answers kept as frozen"
+  - file: "eval/questions-xl.yaml"
+    sha256: "cbfbad7d11fd9fcbb02df8769ff3ae2c693ac783bb6ec4586906f5da5a4e8445"
+    questions: ["X01", "X02", "X03", "X04", "X05", "X06", "X07", "X08", "X09", "X10",
+                "X11", "X12", "X13", "X14", "X15", "X16", "X17", "X18", "X19", "X20"]
+    reviewer: "FL"
+    date: "2026-12-20"
+    after_runs: true
+    outcome: "No change: questions and reference answers kept as frozen"
