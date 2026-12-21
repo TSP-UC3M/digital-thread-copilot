@@ -68,7 +68,11 @@ plugins:
             Demonstration script: Script de démonstration
             Expected questions: Questions attendues
             Answers to the course questions: Réponses aux questions du cours
+            Version 1: Version 1
+            Version 2: Version 2
+            Presentation of version 1: Présentation de la version 1
             Presentation of version 2: Présentation de la version 2
+            Expected questions of version 2: Questions attendues de la version 2
             Rehearsal on a clean machine: Répétition sur une machine vierge
             Product backlog: Backlog du produit
             Improvements after the defense: Améliorations après la soutenance
@@ -117,7 +121,11 @@ plugins:
             Demonstration script: Guion de la demostración
             Expected questions: Preguntas esperadas
             Answers to the course questions: Respuestas a las preguntas del curso
+            Version 1: Versión 1
+            Version 2: Versión 2
+            Presentation of version 1: Presentación de la versión 1
             Presentation of version 2: Presentación de la versión 2
+            Expected questions of version 2: Preguntas esperadas de la versión 2
             Rehearsal on a clean machine: Ensayo en una máquina limpia
             Product backlog: Backlog del producto
             Improvements after the defense: Mejoras tras la defensa
@@ -251,10 +259,14 @@ nav:
           - Improvements after the defense: process/v2-after-defense.md
           - "Spike: forcing a tool call": process/v2-tool-choice-spike.md
       - Defense:
-          - Defense plan: defense/slide-plan.md
-          - Talk script: defense/talk-script.md
-          - Demonstration script: defense/demo-script.md
-          - Expected questions: defense/question-sheet.md
-          - Answers to the course questions: defense/course-questions.md
-          - Presentation of version 2: defense/v2-presentation.md
+          - Version 1:
+              - Presentation of version 1: defense/v1-presentation.md
+              - Defense plan: defense/slide-plan.md
+              - Talk script: defense/talk-script.md
+              - Demonstration script: defense/demo-script.md
+              - Expected questions: defense/question-sheet.md
+              - Answers to the course questions: defense/course-questions.md
+          - Version 2:
+              - Presentation of version 2: defense/v2-presentation.md
+              - Expected questions of version 2: defense/v2-question-sheet.md
       - AI usage: ai-usage.md

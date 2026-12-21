@@ -49,10 +49,13 @@ Twenty seconds hold about 50 spoken words: each slide carries one sentence of ti
 - A live demonstration after the 6 minutes 40 seconds is added only if the professor allows extra time.
 - The slides, the clips and the question sheet are stored in this folder: [Slides with the clips](defense.pptx), [Backup video](backup-video.mp4), [Demonstration script](demo-script.md), [Expected questions](question-sheet.md).
 
-## Still to produce
+## State after the defense { .v2 }
 
-| Item | Step of the plan | Due |
+The table "Still to produce" of 2026-12-05 is replaced by the state of each item after the defense of 2026-12-10.
+{ .v2 }
+
+| Item | Step of the plan | State |
 | --- | --- | --- |
-| Final version of the slides (`defense.pptx`), after the rehearsal | K3 | 2026-12-09 |
-| Speakers, decided by the team | K3 | 2026-12-08 |
-| One timed rehearsal, recorded | K3 | 2026-12-09 |
+| <span class="v2">Final version of the slides (`defense.pptx`)</span> | <span class="v2">K3</span> | <span class="v2">Done: the deck of the defense replaced the earlier file on 2026-12-16 (#169), with the clips unchanged; see [Presentation of version 1](v1-presentation.md)</span> |
+| <span class="v2">Speakers, decided by the team</span> | <span class="v2">K3</span> | <span class="v2">Done: the speaker of each slide is in the [talk script](talk-script.md)</span> |
+| <span class="v2">One timed rehearsal, recorded</span> | <span class="v2">K3</span> | <span class="v2">No record of it in the repository</span> |
