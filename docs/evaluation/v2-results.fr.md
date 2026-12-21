@@ -10,6 +10,10 @@ de référence gelées, plus 10 questions held-out écrites et gelées avant tou
 cette page vient de l'un des fichiers d'exécution ci-dessous ; les valeurs ont été calculées une fois avec les fonctions de
 `eval/analysis.py` et écrites ici à la main. Les exécutions sont gelées, donc les valeurs ne changent pas.
 
+La version 2 a été mesurée en deux tours. Le tour 1 (commit `4bf8858`) est décrit d'abord ; le tour 2 (commit `98c3c16`)
+ajoute deux outils de lecture et un seul agent qui choisit ses outils, et il est décrit dans la section
+[Tour 2](#tour-2-un-seul-agent-qui-choisit-ses-outils).
+
 ## Ce qui a changé dans l'agent
 
 | Changement | Où |
@@ -61,7 +65,8 @@ Critère principal du protocole (section 5), version 2, configuration C :
 | 3 | Taux d'hallucination cumulé de C, réponse brute, d'au plus 5 % | 0.0 %, atteint | 0.0 %, atteint |
 | 4 | Rappel de C plus élevé que R2, Wilcoxon p < 0.05 | +0.089, p = 0.7109, non atteint | +0.108, p = 0.4082, non atteint |
 
-La décision sur l'hypothèse reste **rejetée** dans la version 2 : le seuil 3 est atteint, les seuils 1, 2 et 4 ne le sont pas.
+La décision sur l'hypothèse reste **rejetée** au tour 1 de la version 2 : le seuil 3 est atteint, les seuils 1, 2 et 4 ne le sont pas.
+Au tour 2, elle est acceptée (section [Tour 2](#tour-2-un-seul-agent-qui-choisit-ses-outils)).
 
 Par type de question, configuration C :
 
@@ -126,8 +131,109 @@ p exacte de Wilcoxon = 0.5781, non significatif.
 - **Temps.** Le temps moyen de C est passé de 30.1 s à 51.5 s par question sur les questions gelées (médiane de 26.3 s à
   33.3 s), à cause du message système plus long et des appels supplémentaires.
 
+## Tour 2 : un seul agent qui choisit ses outils { .v2 }
+
+Deuxième mesure de la version 2, sur les mêmes 20 questions gelées et 10 questions held-out, avec le même protocole, le
+même modèle et les mêmes réglages. Les sections ci-dessus sont le tour 1. Le cas d'étude agrandi (scénario B) est mesuré à
+part : [résultats sur le cas d'étude agrandi](v2-scale-results.md).
+
+### Ce qui a changé depuis le tour 1
+
+| Changement | Où |
+| --- | --- |
+| Deux nouveaux outils de lecture : `list_artifacts` (les artefacts d'un type, filtrés) et `query_graph` (requête en lecture seule sur le graphe) | `core/tools/list_artifacts.py`, `core/tools/query_graph.py`, étapes X2 et X3 du plan |
+| Un seul agent avec un seul message système : le texte du tour 1, puis les nouveaux outils, puis quand répondre, rédiger un cas de test ou proposer une architecture | `copilot/agent.py`, étape X7 du plan, pull request #207 |
+| L'agent de l'évaluation a 9 outils : les 8 outils de lecture et `traceability_report`. L'agent du chat web reçoit aussi `draft_test_case` et `propose_architecture` (11 outils) ; il n'est pas mesuré | `core/tools/__init__.py` (`agent_tools`) |
+
+### Dispositif
+
+| Élément | Tour 2 |
+| --- | --- |
+| Fichiers d'exécution | `eval/runs/v2r2-measurement.json` (20 questions gelées), `eval/runs/v2r2-heldout.json` (10 questions held-out) |
+| Commit du code | `98c3c16` (fusionné sous `9a94eea`, pull request #207) |
+| Modèle et fournisseur | qwen3-8b-ctx24k, raisonnement `none`, Ollama 0.40.21 : comme au tour 1 |
+| Exécutions | du 2026-12-18 au 2026-12-19, 180 exécutions sur les questions gelées et 90 sur les questions held-out |
+| Texte de R2 | le cas d'étude entier (27 390 caractères), non coupé |
+
+Aucune exécution n'a été exclue. Un écart est noté : l'exécution 3 de H03 en configuration C a été relancée après un délai
+dépassé de 1 200 s.
+
+### 20 questions de référence gelées
+
+| Configuration | Rappel `v1.0.0` | Rappel tour 1 | Rappel tour 2 | Précision, brute, tour 1 | Précision, brute, tour 2 | Hallucination, brute, tour 2 | Temps moyen tour 2 (s) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| C | 0.900 | 0.896 | 1.000 | 0.898 | 0.976 | 0.0 % | 47.7 |
+| R1 | 0.156 | 0.164 | 0.139 | 0.089 | 0.053 | 83.0 % | 26.5 |
+| R2 | 0.811 | 0.787 | 0.837 | 0.588 | 0.581 | 0.0 % | 102.5 |
+
+Après le garde-fou, la précision de C est de 0.976 au tour 2, la même que celle de la réponse brute.
+
+Critère principal du protocole (section 5), configuration C :
+
+| # | Seuil | `v1.0.0` | Tour 1 | Tour 2 |
+| --- | --- | --- | --- | --- |
+| 1 | Rappel moyen de C d'au moins 0.90 | 0.900, atteint | 0.896, non atteint | 1.000, atteint |
+| 2 | Précision moyenne de C, réponse brute, d'au moins 0.90 | 0.768, non atteint | 0.898, non atteint | 0.976, atteint |
+| 3 | Taux d'hallucination cumulé de C, réponse brute, d'au plus 5 % | 0.0 %, atteint | 0.0 %, atteint | 0.0 %, atteint |
+| 4 | Rappel de C plus élevé que R2, Wilcoxon p < 0.05 | +0.089, p = 0.7109, non atteint | +0.108, p = 0.4082, non atteint | +0.163, p = 0.0156, atteint |
+
+Sur les 20 questions gelées, la décision sur l'hypothèse est **acceptée** au tour 2 : les quatre seuils sont atteints.
+
+Par type de question, configuration C, tour 2 : la traçabilité (7 questions) et l'impact (7) ont un rappel et une
+précision de 1.000 ; la couverture (6) a un rappel de 1.000 et une précision de 0.921.
+
+Questions dont le rappel moyen ou la précision moyenne de C a changé depuis le tour 1 :
+
+| Question | Type | Rappel tour 1 | Rappel tour 2 | Précision tour 1 | Précision tour 2 |
+| --- | --- | --- | --- | --- | --- |
+| Q16 | couverture | 0.000 | 1.000 | 0.000 | 1.000 |
+| Q19 | couverture | 0.667 | 1.000 | 0.288 | 0.524 |
+| Q20 | couverture | 0.250 | 1.000 | 0.667 | 1.000 |
+
+Comparaison appariée de C, tour 2 contre tour 1, question par question (exploratoire, pas un critère du protocole) : le
+rappel diffère sur 3 des 20 questions (différence moyenne +0.104, Wilcoxon exact p = 0.2500) ; la précision brute diffère
+sur 3 (différence moyenne +0.078, p exact = 0.2500). Avec 3 questions qui diffèrent, le test ne peut pas descendre sous
+p < 0.05.
+
+### 10 questions held-out
+
+| Configuration | Rappel tour 1 | Rappel tour 2 | Précision, brute, tour 1 | Précision, brute, tour 2 | Hallucination, brute, tour 2 | Temps moyen tour 2 (s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| C | 0.633 | 0.833 | 0.682 | 0.906 | 0.0 % | 66.5 |
+| R1 | 0.111 | 0.122 | 0.032 | 0.050 | 79.0 % | 12.4 |
+| R2 | 0.576 | 0.516 | 0.749 | 0.721 | 0.0 % | 84.3 |
+
+Rappel de C par type, tour 2 : traçabilité 0.917 (4 questions), impact 1.000 (3), couverture 0.556 (3).
+
+Sur les questions held-out, les quatre seuils ne sont pas tous atteints : rappel 0.833 (seuil 1 non atteint), précision
+0.906 (atteint), hallucination 0.0 % (atteint), rappel de C contre R2 +0.318 avec Wilcoxon exact p = 0.0742 (seuil 4 non
+atteint). Le protocole prend sa décision sur les 20 questions gelées ; les questions held-out montrent jusqu'où le gain
+tient sur des questions jamais utilisées pour régler l'agent.
+
+| Question | Type | Rappel tour 1 | Rappel tour 2 | Précision tour 1 | Précision tour 2 |
+| --- | --- | --- | --- | --- | --- |
+| H03 | traçabilité | 0.333 | 1.000 | 0.333 | 1.000 |
+| H04 | traçabilité | 0.000 | 0.667 | 0.000 | 0.667 |
+| H08 | couverture | 0.000 | 0.833 | 0.000 | 1.000 |
+| H09 | couverture | 0.000 | 0.000 | 0.556 | 0.685 |
+| H10 | couverture | 1.000 | 0.833 | 0.933 | 0.711 |
+
+### Ce que montrent les fichiers d'exécution du tour 2
+
+- **Moins d'appels, le bon outil.** 10 des 60 exécutions de C sur les questions gelées ont fait plus d'un appel d'outil
+  (jusqu'à 3), contre 13 au tour 1 (jusqu'à 12). `coverage_matrix` a été appelé 15 fois, dont 6 refusées par la
+  vérification des entrées de l'outil, et `list_artifacts` 12 fois (3 refusées).
+- **H09 est l'échec qui reste.** « How many test cases verify the requirements satisfied by GPCA-ME05? List them. » Dans
+  ses 3 exécutions, l'agent a d'abord appelé `trace` sur GPCA-ME05 et nommé les bonnes exigences (GPCA-R06, R07, R08, R09
+  et R12), puis il a appelé `coverage_matrix` sur GPCA-R01 et GPCA-R02 (et GPCA-R03 une fois), pas sur ces exigences, et
+  il a répondu qu'aucun résultat de test n'était disponible. Son rappel reste à 0.000 ; à elle seule, elle retire 0.100 au
+  rappel moyen de C sur les questions held-out.
+- **Temps.** Le temps moyen de C est de 47.7 s par question sur les questions gelées (médiane 33.0 s), contre 51.5 s au
+  tour 1.
+
 ## Non mesuré
 
+- L'agent du chat web (11 outils, tour 2) : non mesuré ; l'évaluation mesure l'agent à 9 outils.
 - L'agent avec le raisonnement activé, et avec GitHub Copilot `auto` : aucune exécution mesurée dans la version 2.
 - Le critère secondaire (référence manuelle) : non mesuré, comme à `v1.0.0`.
 - Si le passage d'Ollama 0.40.18 à 0.40.21 change les résultats : non mesuré ; R1 et R2, qui ne
