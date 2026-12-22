@@ -50,6 +50,13 @@ Invoke = Callable[[str, Mapping[str, Any]], Mapping[str, Any]]
 """Runs a tool by name: returns its result, or `{"error": message}` when the call is refused."""
 
 
+def signal_step(invoke: Invoke) -> None:
+    """Tell the agent that the model starts another step, with the results of the previous one (`copilot.turn`)."""
+    new_step = getattr(invoke, "new_step", None)
+    if new_step is not None:
+        new_step()
+
+
 class Model(Protocol):
     """A language model that answers one question, calling the tools it is given through `invoke`."""
 

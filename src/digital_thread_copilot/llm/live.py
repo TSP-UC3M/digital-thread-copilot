@@ -19,7 +19,7 @@ from copilot import CopilotClient, Tool, ToolResult
 from copilot.generated.rpc import PermissionDecisionReject
 from copilot.generated.session_events import SessionEventType
 
-from digital_thread_copilot.copilot.ports import Invoke, ToolSpec
+from digital_thread_copilot.copilot.ports import Invoke, ToolSpec, signal_step
 
 DEFAULT_TIMEOUT = 600.0
 """The SDK waits 60 s by default (spike H0), too short for a local model on a CPU."""
@@ -100,9 +100,25 @@ class LiveModel:
 
         async with self._client_factory() as client, await client.create_session(**options) as session:
             session.on(keep_served_model)
+            session.on(step_listener(invoke))
             event = await session.send_and_wait(question, timeout=self.timeout)
         self.served_models = tuple(dict.fromkeys(served))
         return "" if event is None else str(getattr(event.data, "content", "") or "")
+
+
+def step_listener(invoke: Invoke) -> Callable[[Any], None]:
+    """Listener of the session events that signals each model call to the agent.
+
+    The SDK sends `assistant.turn_start` before each call of the model, so before the tools that this call asks
+    for, and after the results of the previous tools.
+    """
+
+    def listen(event: Any) -> None:
+        kind = getattr(event, "type", None)
+        if getattr(kind, "value", kind) == SessionEventType.ASSISTANT_TURN_START.value:
+            signal_step(invoke)
+
+    return listen
 
 
 def _sdk_tool(spec: ToolSpec, invoke: Invoke) -> Tool:
