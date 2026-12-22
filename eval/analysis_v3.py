@@ -1,21 +1,24 @@
-"""Statistics of version 3 of the evaluation (plan step V3-1): two case studies, two models, one verdict each.
+"""Statistics of version 3 of the evaluation (plan step V3-1): small and large digital threads, one verdict per model.
 
 Reads run files of the format `dtc-eval-runs/1` (eval/run.py) and reuses the metrics and the exact Wilcoxon test
 of eval/analysis.py, whose pages of versions 1 and 2 are not changed. The unit of analysis is the question: the
 repetitions of a question are averaged first, because they are not independent observations.
 
-For each model:
+Five thresholds, the same for every model (decision of Ferdinand Lacroix, 2026-12-22):
 
-- thresholds 1 to 3 (recall, precision, hallucination) are read on each case study apart, and must hold on each;
-- threshold 4 (recall of C higher than R2) is one Wilcoxon signed-rank test over the questions of all the case
-  studies; the p-values of the models are adjusted together by Holm;
-- reported next to the verdict, never in it: intervals, effect size, the non-inferiority of C to R2 with the
-  input tokens of both, and the generalisation from the first case study to the second.
+- 1 to 3, recall, precision and hallucination of C: on each small case study apart, and on every one of them;
+- 4, on the large thread: recall of C higher than R2, Wilcoxon signed-rank test, the p-values of the models
+  adjusted together by Holm;
+- 5, on the small case studies together: C not worse than R2 (margin 0.10 of recall), with fewer input tokens.
 
-    python eval/analysis_v3.py --repetitions C=3,R1=3,R2=3 \\
-        RUNS_A.json:QUESTIONS_A.yaml RUNS_B.json:QUESTIONS_B.yaml [--out PAGE.md]
+Reported next to the verdict, never in it: intervals, effect size, the generalisation from the first small case
+study to the others, and every size of thread side by side.
 
-The first case study named on the command line is the reference of the generalisation test.
+    python eval/analysis_v3.py --repetitions C=3,R1=3,R2=3 --large RUNS_L.json:QUESTIONS_L.yaml \\
+        RUNS_A.json:QUESTIONS_A.yaml RUNS_B.json:QUESTIONS_B.yaml \\
+        [--middle RUNS_M.json:QUESTIONS_M.yaml] [--out PAGE.md]
+
+The first small case study named on the command line is the reference of the generalisation test.
 """
 
 import argparse
@@ -134,15 +137,15 @@ class CaseRuns:
     def recall_differences(self) -> list[float]:
         return analysis.paired(self.summaries["C"].recall, self.summaries["R2"].recall)
 
-    def input_tokens(self, configuration: str) -> list[float] | None:
-        """Mean input tokens per run of each question; None when a run does not store them."""
+    def input_tokens(self, configuration: str) -> list[float]:
+        """Mean input tokens per run of each question; raise AnalysisError when a run does not store them."""
         by_question: dict[str, list[int]] = {}
         for run in self.runs:
             if run["configuration"] != configuration:
                 continue
             tokens = [call.get("input_tokens") for call in (run.get("usage") or {}).get("calls") or []]
             if not tokens or None in tokens:
-                return None
+                raise AnalysisError(f"{self.model} on {self.case_study}: input tokens missing for {run['question']}")
             by_question.setdefault(run["question"], []).append(sum(tokens))
         return [statistics.fmean(values) for _, values in sorted(by_question.items())]
 
@@ -185,13 +188,55 @@ def group_by_model(cases: Sequence[CaseRuns]) -> dict[str, list[CaseRuns]]:
 
 
 @dataclass(frozen=True)
+class ModelRuns:
+    """Runs of one model: the small case studies, the large thread, and the sizes in between."""
+
+    name: str
+    small: tuple[CaseRuns, ...]
+    large: CaseRuns
+    middle: tuple[CaseRuns, ...] = ()
+
+    @property
+    def cases(self) -> tuple[CaseRuns, ...]:
+        """Every case study, the large thread last."""
+        return (*self.small, *self.middle, self.large)
+
+
+def assemble(small: Sequence[CaseRuns], large: Sequence[CaseRuns], middle: Sequence[CaseRuns] = ()) -> list[ModelRuns]:
+    """The runs of each model; every model needs one large thread and the same questions as the others."""
+    names = {role: group_by_model(cases) for role, cases in (("small", small), ("large", large), ("middle", middle))}
+    models = list(names["small"])
+    for role in ("large", "middle"):
+        if (large if role == "large" else middle) and sorted(names[role]) != sorted(models):
+            raise AnalysisError(f"the models of the {role} thread are not those of the small case studies")
+    if not models or not large:
+        raise AnalysisError("the verdict needs small case studies and the large thread")
+    if any(len(cases) != 1 for cases in names["large"].values()):
+        raise AnalysisError("the verdict reads one large thread")
+    return [
+        ModelRuns(name, tuple(names["small"][name]), names["large"][name][0], tuple(names["middle"].get(name, ())))
+        for name in models
+    ]
+
+
+@dataclass(frozen=True)
 class CaseThresholds:
-    """Thresholds 1 to 3 of one case study."""
+    """Thresholds 1 to 3 of one small case study."""
 
     case_study: str
     recall: float
     precision: float
     hallucination: float
+
+    @classmethod
+    def of(cls, case: CaseRuns) -> "CaseThresholds":
+        summary = case.summaries["C"]
+        return cls(
+            case.case_study,
+            Summary.mean(summary.recall),
+            Summary.mean(summary.precision_raw),
+            summary.pooled_hallucination_raw,
+        )
 
     @property
     def met(self) -> tuple[bool, bool, bool]:
@@ -200,72 +245,6 @@ class CaseThresholds:
             self.precision >= analysis.PRECISION_THRESHOLD,
             self.hallucination <= analysis.HALLUCINATION_THRESHOLD,
         )
-
-
-@dataclass(frozen=True)
-class ModelVerdict:
-    """The four thresholds of one model."""
-
-    model: str
-    cases: tuple[CaseThresholds, ...]
-    difference: float
-    test: analysis.Wilcoxon
-    adjusted_p: float
-
-    @property
-    def superior(self) -> bool:
-        """Threshold 4."""
-        return self.difference > 0 and self.adjusted_p < analysis.LEVEL
-
-    @property
-    def decision(self) -> str:
-        """Rule of section 5 of the protocol, where thresholds 1 to 3 hold only if they hold on every case."""
-        recall, precision, hallucination = (all(case.met[i] for case in self.cases) for i in range(3))
-        if not recall or not self.superior:
-            return "rejected"
-        return "accepted" if precision and hallucination else "partially supported"
-
-
-def verdicts(models: Mapping[str, Sequence[CaseRuns]]) -> list[ModelVerdict]:
-    """One verdict per model; Holm over the models on the p-value of threshold 4."""
-    pooled = {name: [d for case in cases for d in case.recall_differences()] for name, cases in models.items()}
-    tests = {name: analysis.wilcoxon(differences) for name, differences in pooled.items()}
-    adjusted = dict(zip(tests, analysis.holm([test.p_value for test in tests.values()]), strict=True))
-    return [
-        ModelVerdict(
-            name,
-            tuple(
-                CaseThresholds(
-                    case.case_study,
-                    Summary.mean(case.summaries["C"].recall),
-                    Summary.mean(case.summaries["C"].precision_raw),
-                    case.summaries["C"].pooled_hallucination_raw,
-                )
-                for case in cases
-            ),
-            statistics.fmean(pooled[name]),
-            tests[name],
-            adjusted[name],
-        )
-        for name, cases in models.items()
-    ]
-
-
-def conclusion(results: Sequence[ModelVerdict]) -> str:
-    """The sentence fixed before the runs: accepted for every model, for some (named), or rejected."""
-    accepted = [result.model for result in results if result.decision == "accepted"]
-    if len(accepted) == len(results):
-        return "accepted for both models" if len(results) == 2 else "accepted for every model"
-    if accepted:
-        return (
-            f"accepted for one model only ({accepted[0]})"
-            if len(accepted) == 1
-            else (f"accepted for some models ({', '.join(accepted)})")
-        )
-    return "rejected"
-
-
-# Reported next to the verdict
 
 
 @dataclass(frozen=True)
@@ -278,7 +257,74 @@ class NonInferiority:
 
     @property
     def shown(self) -> bool:
-        return self.low > -MARGIN
+        return self.low > -MARGIN + analysis.EPSILON  # a bound equal to the margin does not show it
+
+
+@dataclass(frozen=True)
+class ModelVerdict:
+    """The five thresholds of one model."""
+
+    model: str
+    cases: tuple[CaseThresholds, ...]
+    difference: float
+    test: analysis.Wilcoxon
+    adjusted_p: float
+    small: NonInferiority
+    tokens: tuple[float, float]
+    """Mean input tokens per question on the small case studies, C then R2."""
+
+    @property
+    def met(self) -> tuple[bool, ...]:
+        """Thresholds 1 to 5; 1 to 3 hold only if they hold on every small case study."""
+        quality = tuple(all(case.met[i] for case in self.cases) for i in range(3))
+        superior = self.difference > 0 and self.adjusted_p < analysis.LEVEL
+        return (*quality, superior, self.small.shown and self.tokens[0] < self.tokens[1])
+
+    @property
+    def decision(self) -> str:
+        """Rule of section 5 of the protocol: rejected when threshold 1 or 4 fails, accepted when all hold."""
+        if all(self.met):
+            return "accepted"
+        return "partially supported" if self.met[0] and self.met[3] else "rejected"
+
+
+def verdicts(models: Sequence[ModelRuns]) -> list[ModelVerdict]:
+    """One verdict per model; Holm over the models on the p-value of threshold 4."""
+    differences = [model.large.recall_differences() for model in models]
+    tests = [analysis.wilcoxon(values) for values in differences]
+    adjusted = analysis.holm([test.p_value for test in tests])
+    return [
+        ModelVerdict(
+            model.name,
+            tuple(CaseThresholds.of(case) for case in model.small),
+            statistics.fmean(values),
+            test,
+            p_value,
+            not_worse_than_text(model.small),
+            (mean_tokens(model.small, "C"), mean_tokens(model.small, "R2")),
+        )
+        for model, values, test, p_value in zip(models, differences, tests, adjusted, strict=True)
+    ]
+
+
+def conclusion(results: Sequence[ModelVerdict]) -> str:
+    """The sentence fixed before the runs: accepted for every model, for some (named), or rejected."""
+    accepted = [result.model for result in results if result.decision == "accepted"]
+    if not accepted:
+        return "rejected"
+    if len(accepted) < len(results):
+        return f"accepted for {', '.join(accepted)} only"
+    return "accepted for both models" if len(results) == 2 else "accepted"
+
+
+def not_worse_than_text(cases: Sequence[CaseRuns]) -> NonInferiority:
+    """Recall of C against R2 on the same questions, all the case studies together."""
+    differences = [d for case in cases for d in case.recall_differences()]
+    return NonInferiority(statistics.fmean(differences), *bootstrap_mean_interval(differences))
+
+
+def mean_tokens(cases: Sequence[CaseRuns], configuration: str) -> float:
+    return statistics.fmean(tokens for case in cases for tokens in case.input_tokens(configuration))
 
 
 def generalisation(new: CaseRuns, reference: CaseRuns) -> tuple[NonInferiority, float]:
@@ -286,12 +332,6 @@ def generalisation(new: CaseRuns, reference: CaseRuns) -> tuple[NonInferiority, 
     a, b = (list(case.summaries["C"].recall.values()) for case in (new, reference))
     result = NonInferiority(statistics.fmean(a) - statistics.fmean(b), *bootstrap_difference_interval(a, b))
     return result, mann_whitney(a, b)
-
-
-def not_worse_than_text(cases: Sequence[CaseRuns]) -> NonInferiority:
-    """Recall of C against R2 on the same questions, all case studies together."""
-    differences = [d for case in cases for d in case.recall_differences()]
-    return NonInferiority(statistics.fmean(differences), *bootstrap_mean_interval(differences))
 
 
 # Page
@@ -305,22 +345,30 @@ def _yes(value: bool) -> str:
     return "yes" if value else "no"
 
 
-def render(models: Mapping[str, Sequence[CaseRuns]]) -> str:
+def render(models: Sequence[ModelRuns]) -> str:
     """Tables of the results, in Markdown."""
-    results = verdicts(models)
     percent, format_p = analysis.percent, analysis.format_p
+    results = verdicts(models)
     lines = [
         "## Verdict",
         "",
         f"**Hypothesis: {conclusion(results)}.**",
         "",
-        "| Model | Thresholds 1 to 3 on every case study | Recall, C - R2 | p | Holm-adjusted p | Threshold 4 | "
-        "Decision |",
+        "| Model | 1 recall | 2 precision | 3 hallucination | 4 better on the large thread | "
+        "5 as good on the small ones, less text | Decision |",
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
+    lines += [f"| {r.model} | {' | '.join(_yes(value) for value in r.met)} | {r.decision} |" for r in results]
     lines += [
-        f"| {r.model} | {_yes(all(all(case.met) for case in r.cases))} | {r.difference:+.3f} | "
-        f"{format_p(r.test.p_value)} | {format_p(r.adjusted_p)} | {_yes(r.superior)} | {r.decision} |"
+        "",
+        "| Model | Threshold 4: recall, C - R2 | p | Holm-adjusted p | Threshold 5: recall, C - R2, 95 % interval | "
+        "Input tokens per question, C and R2 |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    lines += [
+        f"| {r.model} | {r.difference:+.3f} | {format_p(r.test.p_value)} | {format_p(r.adjusted_p)} | "
+        f"{r.small.difference:+.3f} {_interval(r.small.low, r.small.high, '+')} | "
+        f"{r.tokens[0]:,.0f} and {r.tokens[1]:,.0f} |"
         for r in results
     ]
     lines += [
@@ -330,20 +378,22 @@ def render(models: Mapping[str, Sequence[CaseRuns]]) -> str:
         "Means over the questions with their bootstrap 95 % interval; hallucination pooled, with its Wilson 95 % "
         "interval. The thresholds are read on the values, not on the bounds.",
         "",
-        "| Model | Case study | Configuration | Questions | Recall | Precision, raw | Hallucination, raw |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| Model | Case study | Configuration | Questions | Recall | Precision, raw | Hallucination, raw | "
+        "Input tokens per question | Time per question (s) |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
-    for name, cases in models.items():
-        for case in cases:
+    for model in models:
+        for case in model.cases:
             for configuration, summary in case.summaries.items():
                 recall, precision = list(summary.recall.values()), list(summary.precision_raw.values())
                 wrong, cited = case.hallucinated(configuration)
                 low, high = wilson_interval(wrong, cited)
                 rate = f"{percent(wrong / cited)} [{percent(low)}, {percent(high)}]" if cited else "no identifier cited"
                 lines.append(
-                    f"| {name} | `{case.case_study}` | {configuration} | {len(recall)} | "
+                    f"| {model.name} | `{case.case_study}` | {configuration} | {len(recall)} | "
                     f"{statistics.fmean(recall):.3f} {_interval(*bootstrap_mean_interval(recall))} | "
-                    f"{statistics.fmean(precision):.3f} {_interval(*bootstrap_mean_interval(precision))} | {rate} |"
+                    f"{statistics.fmean(precision):.3f} {_interval(*bootstrap_mean_interval(precision))} | {rate} | "
+                    f"{mean_tokens([case], configuration):,.0f} | {summary.mean_seconds:.1f} |"
                 )
     lines += [
         "",
@@ -353,50 +403,31 @@ def render(models: Mapping[str, Sequence[CaseRuns]]) -> str:
         "p, not adjusted |",
         "| --- | --- | --- | --- | --- | --- |",
     ]
-    for name, cases in models.items():
-        for case in cases:
+    for model in models:
+        for case in model.cases:
             differences = case.recall_differences()
             test = analysis.wilcoxon(differences)
             lines.append(
-                f"| {name} | `{case.case_study}` | {statistics.fmean(differences):+.3f} "
+                f"| {model.name} | `{case.case_study}` | {statistics.fmean(differences):+.3f} "
                 f"{_interval(*bootstrap_mean_interval(differences), '+')} | {test.rank_biserial:+.3f} | "
                 f"{test.zeros} of {len(differences)} | {format_p(test.p_value)} |"
             )
-    lines += [
-        "",
-        "## Is C at least as good as R2, with less text? (outside the verdict)",
-        "",
-        f"Non-inferior when the lower bound of the interval is above -{MARGIN:.2f}.",
-        "",
-        "| Model | Recall, C - R2, 95 % interval | Non-inferior | Input tokens per question, C | R2 |",
-        "| --- | --- | --- | --- | --- |",
-    ]
-    for name, cases in models.items():
-        result = not_worse_than_text(cases)
-        cells = []
-        for configuration in ("C", "R2"):
-            tokens = [case.input_tokens(configuration) for case in cases]
-            known = None not in tokens
-            cells.append(f"{statistics.fmean(t for group in tokens for t in group):,.0f}" if known else "not stored")
-        lines.append(
-            f"| {name} | {result.difference:+.3f} {_interval(result.low, result.high, '+')} | "
-            f"{_yes(result.shown)} | {cells[0]} | {cells[1]} |"
-        )
-    if any(len(cases) > 1 for cases in models.values()):
+    if len(models[0].small) > 1:
         lines += [
             "",
-            "## Generalisation to another case study (outside the verdict)",
+            "## Generalisation to another small case study (outside the verdict)",
             "",
             f"Recall of C, new case study minus reference; shown when the lower bound is above -{MARGIN:.2f}.",
             "",
             "| Model | New | Reference | Difference, 95 % interval | Generalisation shown | Mann-Whitney p |",
             "| --- | --- | --- | --- | --- | --- |",
         ]
-        for name, (reference, *others) in models.items():
+        for model in models:
+            reference, *others = model.small
             for case in others:
                 result, p_value = generalisation(case, reference)
                 lines.append(
-                    f"| {name} | `{case.case_study}` | `{reference.case_study}` | {result.difference:+.3f} "
+                    f"| {model.name} | `{case.case_study}` | `{reference.case_study}` | {result.difference:+.3f} "
                     f"{_interval(result.low, result.high, '+')} | {_yes(result.shown)} | {format_p(p_value)} |"
                 )
     return "\n".join(lines) + "\n"
@@ -423,7 +454,12 @@ def parse_input(text: str) -> tuple[Path, Path]:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("inputs", nargs="+", type=parse_input, metavar="RUNS.json:QUESTIONS.yaml")
+    pair = {"type": parse_input, "metavar": "RUNS.json:QUESTIONS.yaml"}
+    parser.add_argument("small", nargs="+", help="small case studies, thresholds 1 to 3 and 5", **pair)
+    parser.add_argument(
+        "--large", nargs="+", required=True, help="large thread, one file per model, threshold 4", **pair
+    )
+    parser.add_argument("--middle", nargs="+", default=[], help="sizes in between, outside the verdict", **pair)
     parser.add_argument(
         "--repetitions",
         action="append",
@@ -441,14 +477,18 @@ def main(argv: Sequence[str] | None = None) -> int:
                 per_model[model] = parse_repetitions(numbers)
             else:
                 default = parse_repetitions(numbers)
-        cases = []
-        for runs, questions in args.inputs:
-            model = _model_of(runs)
-            repetitions = per_model.get(model, default)
-            if repetitions is None:
-                raise AnalysisError(f"no --repetitions for the model {model}")
-            cases.append(load_case(runs, questions, repetitions))
-        page = render(group_by_model(cases))
+
+        def load(inputs: Sequence[tuple[Path, Path]]) -> list[CaseRuns]:
+            cases = []
+            for runs, questions in inputs:
+                model = _model_of(runs)
+                repetitions = per_model.get(model, default)
+                if repetitions is None:
+                    raise AnalysisError(f"no --repetitions for the model {model}")
+                cases.append(load_case(runs, questions, repetitions))
+            return cases
+
+        page = render(assemble(load(args.small), load(args.large), load(args.middle)))
     except (AnalysisError, argparse.ArgumentTypeError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

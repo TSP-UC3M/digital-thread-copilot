@@ -26,7 +26,16 @@ XL = (RUNS / "v2-scale.json", ROOT / "eval" / "questions-xl.yaml")
 THREE = {"C": 3, "R1": 3, "R2": 3}
 
 
-def make_case(model="m", case_study="data/a", recall=(1.0,) * 40, r2=(0.5,) * 40, precision=1.0, wrong=0, prefix="A"):
+def make_case(
+    model="m",
+    case_study="data/a",
+    recall=(1.0,) * 40,
+    r2=(0.5,) * 40,
+    precision=1.0,
+    wrong=0,
+    prefix="A",
+    r2_tokens=400,
+):
     """Invented runs: one repetition, 2 identifiers cited per answer, `wrong` hallucinated in all."""
     runs = []
     for index, (mine, text) in enumerate(zip(recall, r2, strict=True)):
@@ -46,15 +55,22 @@ def make_case(model="m", case_study="data/a", recall=(1.0,) * 40, r2=(0.5,) * 40
                     "cited_guarded": 2 if guarded else None,
                     "hallucinated_guarded": 0 if guarded else None,
                     "seconds": 1.0,
-                    "usage": {"calls": [{"input_tokens": 100 if guarded else 400}]},
+                    "usage": {"calls": [{"input_tokens": 100 if guarded else r2_tokens}]},
                 }
             )
     summaries = {name: v3.analysis.summarize(runs, name) for name in v3.analysis.CONFIGURATIONS}
     return v3.CaseRuns(model, case_study, runs, summaries)
 
 
-def decide(*cases):
-    return {result.model: result for result in v3.verdicts(v3.group_by_model(cases))}
+def make_model(name="m", small=None, large=None, middle=()):
+    """A model whose thresholds all hold, unless another case is given."""
+    small = small or [make_case(name, r2=(1.0,) * 40), make_case(name, "data/b", r2=(1.0,) * 40, prefix="B")]
+    return small, [large or make_case(name, "data/l", prefix="L")], list(middle)
+
+
+def decide(*models):
+    small, large, middle = ([case for model in models for case in model[role]] for role in range(3))
+    return {result.model: result for result in v3.verdicts(v3.assemble(small, large, middle))}
 
 
 # Statistics
@@ -101,52 +117,65 @@ def test_mann_whitney_on_hand_computed_values():
 
 
 def test_both_models_accepted():
-    results = decide(
-        *(make_case(m, c, prefix=c[-1]) for m in ("qwen", "copilot") for c in ("data/a", "data/b")),
-    )
+    results = decide(make_model("qwen"), make_model("copilot"))
     assert [r.decision for r in results.values()] == ["accepted", "accepted"]
-    assert results["qwen"].test.n == 80
+    assert results["qwen"].test.n == 40
+    assert results["qwen"].met == (True,) * 5
     assert v3.conclusion(list(results.values())) == "accepted for both models"
+    assert v3.conclusion([results["qwen"]]) == "accepted"
 
 
-def test_a_model_as_good_with_the_text_is_rejected_by_threshold_4():
-    results = decide(make_case("qwen"), make_case("copilot", r2=(1.0,) * 40))
+def test_a_model_as_good_with_the_text_of_the_large_thread_is_rejected_by_threshold_4():
+    tie = make_case("copilot", "data/l", r2=(1.0,) * 40, prefix="L")
+    results = decide(make_model("qwen"), make_model("copilot", large=tie))
     assert results["copilot"].adjusted_p == 1.0
+    assert results["copilot"].met == (True, True, True, False, True)
     assert results["copilot"].decision == "rejected"
-    assert v3.conclusion(list(results.values())) == "accepted for one model only (qwen)"
+    assert v3.conclusion(list(results.values())) == "accepted for qwen only"
 
 
 def test_a_good_case_study_does_not_hide_a_bad_one():
     low = make_case(case_study="data/b", recall=(1.0,) * 32 + (0.0,) * 8, r2=(0.0,) * 40, prefix="B")
-    result = decide(make_case(), low)["m"]
+    result = decide(make_model(small=[make_case(), low]))["m"]
     assert statistics.fmean(case.recall for case in result.cases) == pytest.approx(0.9)
-    assert result.superior
+    assert result.met == (False, True, True, True, True)
     assert result.decision == "rejected"
 
 
-@pytest.mark.parametrize("change", [{"precision": 0.89}, {"wrong": 5}])
-def test_precision_or_hallucination_alone_gives_partial_support(change):
-    # 5 of 80 identifiers is 6.25 %, above 5 %.
-    result = decide(make_case(**change))["m"]
+@pytest.mark.parametrize(
+    ("change", "failed"),
+    [
+        ({"precision": 0.89}, 2),
+        ({"wrong": 5}, 3),  # 5 of 80 identifiers is 6.25 %, above 5 %
+        ({"recall": (0.9,) * 40, "r2": (1.0,) * 40}, 5),  # 0.10 lower: the margin is reached
+        ({"r2_tokens": 100}, 5),  # as many tokens as C
+    ],
+)
+def test_threshold_2_3_or_5_alone_gives_partial_support(change, failed):
+    result = decide(make_model(small=[make_case(**change)]))["m"]
+    assert [number for number, met in enumerate(result.met, start=1) if not met] == [failed]
     assert result.decision == "partially supported"
     assert v3.conclusion([result]) == "rejected"
 
 
 def test_holm_is_applied_over_the_models():
     # 6 positive differences: p = 2 / 64 = 0.03125, significant alone, 0.0625 once adjusted for two models.
-    r2 = (0.9,) * 6 + (1.0,) * 34
-    alone = decide(make_case("a", r2=r2))["a"]
+    def model(name):
+        return make_model(name, large=make_case(name, "data/l", r2=(0.9,) * 6 + (1.0,) * 34, prefix="L"))
+
+    alone = decide(model("a"))["a"]
     assert alone.adjusted_p == pytest.approx(0.03125)
-    assert alone.superior
-    together = decide(make_case("a", r2=r2), make_case("b", r2=r2))
+    assert alone.met[3]
+    together = decide(model("a"), model("b"))
     assert together["a"].adjusted_p == pytest.approx(0.0625)
-    assert not together["a"].superior
+    assert not together["a"].met[3]
 
 
 def test_a_significant_difference_in_favour_of_the_text_does_not_meet_threshold_4():
-    result = decide(make_case(recall=(0.9,) * 40, r2=(1.0,) * 40))["m"]
+    worse = make_case(case_study="data/l", recall=(0.9,) * 40, r2=(1.0,) * 40, prefix="L")
+    result = decide(make_model(large=worse))["m"]
     assert result.adjusted_p < 0.05
-    assert not result.superior
+    assert not result.met[3]
 
 
 # Next to the verdict
@@ -165,10 +194,14 @@ def test_generalisation_compares_the_new_case_study_with_the_reference():
     assert not worse.shown
 
 
-def test_page_reports_the_side_test_and_the_tokens():
-    page = v3.render(v3.group_by_model([make_case("copilot", r2=(1.0,) * 40)]))
-    assert "| copilot | +0.000 [+0.000, +0.000] | yes | 100 | 400 |" in page
-    assert "Generalisation" not in page
+def test_page_shows_every_size_and_the_tokens():
+    page = v3.render(v3.assemble(*make_model(middle=[make_case(case_study="data/mid", prefix="M")])))
+    assert "| m | yes | yes | yes | yes | yes | accepted |" in page
+    assert "+0.000 [+0.000, +0.000] | 100 and 400 |" in page
+    for case_study in ("data/a", "data/b", "data/mid", "data/l"):
+        assert f"| m | `{case_study}` | C | 40 | 1.000 [1.000, 1.000]" in page
+    alone = v3.render(v3.assemble(*make_model(small=[make_case()])))
+    assert "Generalisation" not in alone
 
 
 # Grouping and files
@@ -183,9 +216,28 @@ def test_models_must_answer_the_same_questions_on_the_same_case_studies():
         v3.group_by_model([make_case("a"), make_case("b", prefix="Z")])
 
 
+def test_the_verdict_needs_the_same_models_at_every_size():
+    small, large, _ = make_model("a")
+    with pytest.raises(v3.AnalysisError, match="needs small case studies and the large thread"):
+        v3.assemble(small, [])
+    with pytest.raises(v3.AnalysisError, match="models of the large thread"):
+        v3.assemble(small, [make_case("b", "data/l", prefix="L")])
+    with pytest.raises(v3.AnalysisError, match="models of the middle thread"):
+        v3.assemble(small, large, [make_case("b", "data/mid", prefix="M")])
+    with pytest.raises(v3.AnalysisError, match="one large thread"):
+        v3.assemble(small, [*large, make_case("a", "data/l2", prefix="N")])
+
+
+def test_missing_tokens_are_an_error():
+    case = make_case()
+    del case.runs[0]["usage"]
+    with pytest.raises(v3.AnalysisError, match="input tokens missing for A00"):
+        case.input_tokens("C")
+
+
 def test_stored_runs_give_the_numbers_of_version_2(capsys):
-    inputs = [f"{runs}:{questions}" for runs, questions in (XL, HELDOUT)]
-    assert v3.main([*inputs, "--repetitions", "C=3,R1=3,R2=3"]) == 0
+    small, large = (f"{runs}:{questions}" for runs, questions in (HELDOUT, XL))
+    assert v3.main([small, "--large", large, "--repetitions", "C=3,R1=3,R2=3"]) == 0
     page = capsys.readouterr().out
     for (path, questions), case_study in ((XL, "data/gpca-xl"), (HELDOUT, "data/gpca")):
         items = yaml.safe_load(questions.read_text(encoding="utf-8"))["questions"]
@@ -193,7 +245,6 @@ def test_stored_runs_give_the_numbers_of_version_2(capsys):
         row = next(line for line in page.splitlines() if f"`{case_study}` | C |" in line)
         assert f"| {statistics.fmean(summary.recall.values()):.3f} [" in row
         assert f"| {statistics.fmean(summary.precision_raw.values()):.3f} [" in row
-    assert "Generalisation to another case study" in page
 
 
 def test_repetitions_may_differ_between_configurations(tmp_path):
@@ -222,13 +273,14 @@ def test_only_real_measurements_of_a_named_case_study_are_read(tmp_path, field, 
 
 def test_command_line(tmp_path, capsys):
     source = f"{HELDOUT[0]}:{HELDOUT[1]}"
+    arguments = [source, "--large", f"{XL[0]}:{XL[1]}", "--repetitions"]
     out = tmp_path / "page.md"
-    assert v3.main([source, "--repetitions", "qwen3-8b-ctx24k:C=3,R1=3,R2=3", "--out", str(out)]) == 0
+    assert v3.main([*arguments, "qwen3-8b-ctx24k:C=3,R1=3,R2=3", "--out", str(out)]) == 0
     assert out.read_text(encoding="utf-8").startswith("## Verdict")
-    assert v3.main([source, "--repetitions", "other:C=3,R1=3,R2=3"]) == 1
+    assert v3.main([*arguments, "other:C=3,R1=3,R2=3"]) == 1
     assert "no --repetitions for the model qwen3-8b-ctx24k" in capsys.readouterr().err
-    assert v3.main([source, "--repetitions", "C=3,R1=3"]) == 1
-    assert v3.main([source, "--repetitions", "C=5,R1=3,R2=5"]) == 1
-    assert v3.parse_input(r"C:\a\runs.json:C:\a\q.yaml")[0] == Path(r"C:\a\runs.json")
+    assert v3.main([*arguments, "C=3,R1=3"]) == 1
+    assert v3.main([*arguments, "C=5,R1=3,R2=5"]) == 1
+    assert v3.parse_input(r"C:\a\runs.json:C:\a\q.yaml") == (Path(r"C:\a\runs.json"), Path(r"C:\a\q.yaml"))
     with pytest.raises(SystemExit):
-        v3.main(["runs.txt", "--repetitions", "C=3,R1=3,R2=3"])
+        v3.main(["runs.txt", "--large", source, "--repetitions", "C=3,R1=3,R2=3"])
