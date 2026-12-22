@@ -2,14 +2,17 @@
 
 Copiloto de ingeniería basado en IA generativa que consulta y actúa sobre el hilo digital de un sistema (requisitos, modelo SysML v2 y pruebas) representado como grafo de conocimiento.
 
-!!! v2-legend "Versión 2 en construcción"
-    El proyecto se entregó y defendió como versión 1.0.0. Ahora se está construyendo una versión 2 a partir de ella. Para que el contenido entregado siga siendo reconocible, todo lo añadido para la versión 2 se muestra en <span class="v2">verde azulado (teal)</span>:
+!!! v2-legend "Versión 2"
+    El proyecto se entregó y defendió como versión 1.0.0. Después se construyó una versión 2 a partir de ella, publicada como 2.0.0. Para que el contenido entregado siga siendo reconocible, todo lo añadido para la versión 2 se muestra en <span class="v2">verde azulado (teal)</span>:
 
     - una página añadida para la versión 2 tiene su título, su barra de cabecera y su entrada del menú en verde azulado, con la marca <span class="md-status md-status--v2" title="Añadido tras la defensa (versión 2)"></span> al lado;
     - una sección del menú en verde azulado contiene solo páginas de la versión 2;
     - en una página anterior, un párrafo, un título o una celda en verde azulado se añadió para la versión 2.
 
     Todo lo demás es el contenido entregado para la defensa. Lo que cambia la versión 2 se enumera en [Mejoras tras la defensa](process/v2-after-defense.md), y sus medidas están en [Resultados de la versión 2](evaluation/v2-results.md).
+
+!!! v3-legend "Versión 3 en construcción"
+    La versión 3 sigue la misma convención en <span class="v3">burdeos</span>: una página nueva está entera en burdeos, con su entrada del menú, y un texto añadido a una página anterior está en burdeos. Las tres versiones se resumen en el [Resumen](summary/index.md), donde cada página tiene el color de la versión que describe.
 
 ## Hipótesis
 

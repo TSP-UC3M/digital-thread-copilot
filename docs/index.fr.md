@@ -2,14 +2,17 @@
 
 Copilote d'ingénierie fondé sur l'IA générative qui interroge le fil numérique d'un système (exigences, modèle SysML v2 et tests), représenté comme graphe de connaissances, et agit dessus.
 
-!!! v2-legend "Version 2 en construction"
-    Le projet a été livré et soutenu en version 1.0.0. Une version 2 est en cours de construction à partir de celle-ci. Pour que le contenu livré reste reconnaissable, tout ce qui est ajouté pour la version 2 est affiché en <span class="v2">bleu-vert (teal)</span> :
+!!! v2-legend "Version 2"
+    Le projet a été livré et soutenu en version 1.0.0. Une version 2 a ensuite été construite à partir de celle-ci et publiée en 2.0.0. Pour que le contenu livré reste reconnaissable, tout ce qui est ajouté pour la version 2 est affiché en <span class="v2">bleu-vert (teal)</span> :
 
     - une page ajoutée pour la version 2 a son titre, sa barre d'en-tête et son entrée du menu en bleu-vert, avec la marque <span class="md-status md-status--v2" title="Ajouté après la soutenance (version 2)"></span> à côté ;
     - une section du menu en bleu-vert ne contient que des pages de la version 2 ;
     - sur une page plus ancienne, un paragraphe, un titre ou une cellule en bleu-vert a été ajouté pour la version 2.
 
     Tout le reste est le contenu livré pour la soutenance. Ce que change la version 2 est listé dans [Améliorations après la soutenance](process/v2-after-defense.md), et ses mesures sont dans [Résultats de la version 2](evaluation/v2-results.md).
+
+!!! v3-legend "Version 3 en construction"
+    La version 3 suit la même convention en <span class="v3">bordeaux</span> : une page nouvelle est entièrement en bordeaux, avec son entrée du menu, et un texte ajouté à une page plus ancienne est en bordeaux. Les trois versions sont résumées dans le [Résumé](summary/index.md), où chaque page a la couleur de la version qu'elle décrit.
 
 ## Hypothèse
 
