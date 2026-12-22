@@ -1,0 +1,46 @@
+# Parameters of the executable reference model of the car (decision T7-A, ADR-0006).
+# A value comes from the ABZ 2020 specification (source S1, data/car/PROVENANCE.md) when S1 gives one, with the
+# requirement that gives it; the others are assumptions of the team, never presented as values of S1.
+# Times in milliseconds, speeds in km/h, distances in metres, voltages in volts, brightness in lux, angles in
+# degrees, lamp levels in percent.
+schema_version: 1
+constants:
+  tip_blinking_hold: {value: "500", source: "S1, ELS-2 and ELS-4"}
+  tip_blinking_cycles: {value: "3", source: "S1, ELS-2"}
+  flashing_cycle: {value: "1000", source: "S1, ELS-10"}
+  bright_part_key_in_lock: {value: "1/2", source: "S1, ELS-1 and ELS-8 (ratio 1:1)"}
+  bright_part_no_key: {value: "1/3", source: "S1, ELS-8 (ratio 1:2)"}
+  daytime_light_dimming: {value: "50", source: "S1, ELS-6"}
+  half_power: {value: "50", source: "S1, ELS-15"}
+  brightness_on: {value: "200", source: "S1, ELS-18 and ELS-19"}
+  brightness_off: {value: "250", source: "S1, ELS-18"}
+  automatic_light_minimum: {value: "3000", source: "S1, ELS-18"}
+  ambient_light_duration: {value: "30000", source: "S1, ELS-19"}
+  cornering_speed: {value: "10", source: "S1, ELS-24"}
+  cornering_steering_angle: {value: "10", source: "S1, ELS-26"}
+  cornering_delay: {value: "5000", source: "S1, ELS-24"}
+  cornering_fade: {value: "1000", source: "S1, ELS-24"}
+  parking_light_level: {value: "10", source: "S1, ELS-28"}
+  fixed_distance: {value: "220", source: "S1, ELS-31, ELS-48 and ELS-49"}
+  adaptive_speed: {value: "30", source: "S1, ELS-33"}
+  high_beam_rise: {value: "2000", source: "S1, ELS-33 and ELS-35"}
+  high_beam_drop: {value: "500", source: "S1, ELS-34"}
+  reduced_distance: {value: "65", source: "S1, ELS-34"}
+  reduced_strength: {value: "30", source: "S1, ELS-34"}
+  brake_lamps_on: {value: "3", source: "S1, ELS-39"}
+  brake_lamps_off: {value: "1", source: "S1, ELS-39"}
+  full_braking: {value: "40", source: "S1, ELS-40"}
+  brake_flashes_per_second: {value: "6", source: "S1, ELS-40"}
+  subvoltage: {value: "17/2", source: "S1, ELS-42 (8.5 V)"}
+  overvoltage: {value: "29/2", source: "S1, ELS-47 (14.5 V)"}
+  overvoltage_reduction: {value: "20", source: "S1, ELS-47 (percent for each volt)"}
+  safety_time: {value: "5/2", source: "S1, SCS-24, the middle one of its three levels (seconds)"}
+  maximum_braking: {value: "3", source: "S1, SCS-20 (m/s2)"}
+# Points (speed, value) joined by straight lines; constant after the last one.
+curves:
+  distance:
+    points: [[30, 100], [60, 115], [90, 140], [120, 190], [150, 255], [170, 300]]
+    source: "read by eye from figure 7 of S1, which gives no numbers; 100 m and 300 m are given by ELS-36"
+  strength:
+    points: [[30, 30], [120, 100]]
+    source: "read by eye from figure 8 of S1, which gives no numbers; agrees with the values 30 at 30.1 km/h and 84 at 100 km/h of S2, light sequence 9"

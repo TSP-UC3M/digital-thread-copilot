@@ -1,0 +1,402 @@
+# Car lights case study requirements (version 3, step V3-3; schema: requirements.schema.json).
+# Each text is our own wording (EARS pattern) of one requirement of the ABZ 2020 specification (source S1 of
+# data/car/PROVENANCE.md), which is linked, never copied; `identifiers` gives the number of that requirement in
+# S1 and `page` the page number printed in S1. Drafted by an AI assistant; `checked_by` reads "to verify by FL"
+# until Ferdinand Lacroix has compared the text with S1. Every text value is quoted (ADR-0005).
+schema_version: 1
+case_study: "car"
+requirements:
+  - id: "CAR-R01"
+    name: "DirectionBlinkingLeft"
+    text: "When the driver engages the pitman arm in the turn-left position while the ignition is on, the car shall flash all left direction indicators together, with equal bright and dark times, at 60 flashes per minute with a deviation of at most 6."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-1"], page: 9}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R02"
+    name: "TipBlinkingLeft"
+    text: "When the driver holds the pitman arm in the tip-left position for less than 0.5 seconds, the car shall flash all left direction indicators for three flashing cycles."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-2"], page: 9}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R03"
+    name: "NewRequestStopsTipBlinking"
+    text: "When the driver asks for the other direction or switches the hazard warning light on during the three cycles of a tip-blinking, the car shall stop the tip-blinking and start the flashing asked for."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-3"], page: 9}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R04"
+    name: "HeldTipBlinkingLeft"
+    text: "While the driver holds the pitman arm in the tip-left position for longer than 0.5 seconds, the car shall go on flashing all left direction indicators until the arm leaves that position."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-4"], page: 9}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R05"
+    name: "BlinkingRight"
+    text: "When the driver moves the pitman arm to the turn-right or tip-right position, the car shall flash the right direction indicators under the same rules as those of the left side."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-5"], page: 9}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R06"
+    name: "DaytimeLightDimmedWhileBlinking"
+    text: "While a car sold in the USA or Canada flashes a direction with the daytime running light on, the car shall dim the daytime running light of the flashing side by 50 %."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-6"], page: 9}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R07"
+    name: "RepeatedTipBlinkingRequest"
+    text: "When the driver asks for the same direction again during the three cycles of a tip-blinking, the car shall complete the current flashing cycle and then carry out the new request."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-7"], page: 9}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R08"
+    name: "HazardWarningFlashing"
+    text: "While the hazard warning light switch is on, the car shall flash all direction indicators together, with a bright to dark ratio of 1:1 when the ignition key is in the lock and of 1:2 when it is not."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-8"], page: 9}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R09"
+    name: "HazardRatioAdaptation"
+    text: "When the ignition key is inserted or removed while the hazard warning light flashes, the car shall apply the new bright to dark ratio after at most two complete flashing cycles."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-9"], page: 9}
+    tested: false
+    checked_by: "to verify by FL"
+  - id: "CAR-R10"
+    name: "FlashingCycleDuration"
+    text: "While any direction indicator flashes, the car shall make each flashing cycle last 1 second."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-10"], page: 10}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R11"
+    name: "FlashingCycleCompleted"
+    text: "When another flashing is asked for during a flashing cycle, the car shall complete the bright and dark parts of that cycle before it starts a new one."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-11"], page: 10}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R12"
+    name: "DirectionBlinkingAfterHazard"
+    text: "When the hazard warning light is switched off while the ignition is on and the pitman arm is engaged for a direction, the car shall start the direction blinking of that side."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-12"], page: 10}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R13"
+    name: "HazardOverridesTipBlinking"
+    text: "While the hazard warning light is on, the car shall ignore any request for tip-blinking and stop a tip-blinking that was in progress."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-13"], page: 10}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R14"
+    name: "LowBeamSwitchedOn"
+    text: "While the ignition is on and the light rotary switch is in position On, the car shall light the low beam headlights."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-14"], page: 10}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R15"
+    name: "LowBeamHalfPowerWithoutIgnition"
+    text: "When the driver turns the light rotary switch to On while the key is inserted with the ignition off, the car shall light the low beam headlights at 50 %, unless the ambient light is active."
+    type: "functional"
+    source:
+      document: "S1"
+      section: "4.4"
+      identifiers: ["ELS-15"]
+      page: 10
+      note: "The priorities of ELS-15 are kept short: ambient light first, then ELS-15, then daytime running light (ELS-17)."
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R16"
+    name: "LowBeamOffInAutoWithoutIgnition"
+    text: "When the driver turns the light rotary switch to Auto while the ignition is off, the car shall switch the low beam headlights off or keep them off, even with the daytime running light, as soon as no ambient light is active."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-16"], page: 10}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R17"
+    name: "DaytimeRunningLight"
+    text: "While the daytime running light is selected, the car shall keep the low beam headlights on from the start of the engine until the ignition key is removed, unless the ambient light takes over."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-17"], page: 10}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R18"
+    name: "AutomaticLowBeam"
+    text: "While the ignition is on and the light rotary switch is in position Auto, the car shall light the low beam headlights below 200 lx, switch them off above 250 lx and keep them on for at least 3 seconds."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-18"], page: 11}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R19"
+    name: "AmbientLight"
+    text: "When the ignition is switched off with the low beam headlights on, the ambient light selected and less than 200 lx outside, the car shall keep the low beam headlights at 100 % for 30 seconds, counted again each time a door is opened or closed or the key is inserted or removed."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-19"], page: 11}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R20"
+    name: "NoAmbientLightInDarknessMode"
+    text: "While the darkness switch of an armored car is on, the car shall not light the low beam headlights as ambient light."
+    type: "safety"
+    source:
+      document: "S1"
+      section: "4.4"
+      identifiers: ["ELS-21"]
+      page: 11
+      note: "ELS-20 is deleted in the source, so there is no requirement for it here."
+    tested: false
+    checked_by: "to verify by FL"
+  - id: "CAR-R21"
+    name: "TailLampsWithHeadlights"
+    text: "While the low beam or the high beam headlights are on, the car shall light the tail lamps too."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-22"], page: 11}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R22"
+    name: "TailLampsAsIndicators"
+    text: "While a car sold in the USA or Canada flashes its direction indicators, the car shall flash the tail lamps of the same side as rear direction indicators, in place of their normal light."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-23"], page: 11}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R23"
+    name: "CorneringLight"
+    text: "When direction blinking is asked for while the low beam headlights are on and the car drives slower than 10 km/h, the car shall light the cornering light of that side and, 5 seconds after the end of the blinking, fade it out in 1 second."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-24"], page: 11}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R24"
+    name: "NoCorneringLightInDarknessMode"
+    text: "While the darkness switch of an armored car is on, the car shall keep the cornering lights off."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-25"], page: 11}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R25"
+    name: "CorneringLightFromSteering"
+    text: "While the steering wheel is turned by more than 10 degrees without direction blinking, with the low beam headlights on and a speed below 10 km/h, the car shall light the cornering light of the side of the turn."
+    type: "functional"
+    source:
+      document: "S1"
+      section: "4.4"
+      identifiers: ["ELS-26"]
+      page: 11
+      note: "ELS-26 does not name the side; the side of the turn is our reading of it."
+    tested: false
+    checked_by: "to verify by FL"
+  - id: "CAR-R26"
+    name: "CorneringLightsInReverse"
+    text: "While the reverse gear is engaged, the car shall light both cornering lights."
+    type: "functional"
+    source:
+      document: "S1"
+      section: "4.4"
+      identifiers: ["ELS-27"]
+      page: 12
+      note: "The version history of the source (1.9) confirms that both cornering lights are meant."
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R27"
+    name: "ParkingLight"
+    text: "While the key is not inserted, the light rotary switch is in position On and the pitman arm is engaged for a side, the car shall light the low beam headlight and the tail lamp of that side at 10 %, once no ambient light is active."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-28"], page: 12}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R28"
+    name: "NormalLampBrightness"
+    text: "While no other requirement asks for a lower value, the car shall light the low beam lamps, brake lamps, direction indicators, tail lamps, cornering lights and reverse lamps at 100 %."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-29"], page: 12}
+    tested: false
+    checked_by: "to verify by FL"
+  - id: "CAR-R29"
+    name: "HeadlampFlasher"
+    text: "While the driver pulls the pitman arm, the car shall light the high beam headlights."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-30"], page: 12}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R30"
+    name: "ManualHighBeam"
+    text: "When the driver pushes the pitman arm while the light rotary switch is in position On, the car shall light the high beam headlights with a fixed illumination distance of 220 m and a luminous strength of 100 %."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-31"], page: 12}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R31"
+    name: "AdaptiveHighBeamActivation"
+    text: "When the driver pushes the pitman arm while the light rotary switch is in position Auto, the car shall activate the adaptive high beam."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-32"], page: 12}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R32"
+    name: "AdaptiveHighBeamCurves"
+    text: "While the adaptive high beam is active, the speed is above 30 km/h and the camera sees no oncoming vehicle, the car shall set, within 2 seconds, the illumination distance and the luminous strength given for the speed by the characteristic curves."
+    type: "functional"
+    source:
+      document: "S1"
+      section: "4.4"
+      identifiers: ["ELS-33"]
+      page: 12
+      note: "The curves are figures 7 and 8 of the source; they are not reproduced."
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R33"
+    name: "HighBeamReducedForOncomingVehicle"
+    text: "When the camera detects an oncoming vehicle while the high beam headlights are on, the car shall reduce, within 0.5 seconds, the illumination distance to 65 m and the luminous strength to 30 %."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-34"], page: 13}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R34"
+    name: "HighBeamRestored"
+    text: "When the camera no longer detects an oncoming vehicle, the car shall restore the high beam illumination after 2 seconds."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-35"], page: 13}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R35"
+    name: "IlluminationDistanceRange"
+    text: "While the adaptive high beam lights the road, the car shall keep the illumination distance between 100 m and 300 m, as a function of the speed."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-36"], page: 13}
+    tested: false
+    checked_by: "to verify by FL"
+  - id: "CAR-R36"
+    name: "IlluminationFromTargetSpeed"
+    text: "While an adaptive cruise control sets a target speed, the car shall take that target speed, not the actual speed, to compute the illumination distance."
+    type: "functional"
+    source:
+      document: "S1"
+      section: "4.4"
+      identifiers: ["ELS-37"]
+      page: 13
+      note: "ELS-37 speaks of a car that has an adaptive cruise control; the text adds that it must give a target speed (SCS-12)."
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R37"
+    name: "AdaptiveHighBeamDeactivation"
+    text: "When the driver moves the pitman arm back to its horizontal neutral position, the car shall switch the adaptive high beam off at once, without fading, and go back to the low beam headlights."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-38"], page: 13}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R38"
+    name: "BrakeLamps"
+    text: "When the brake pedal is pressed by more than 3 degrees, the car shall light all brake lamps until the pedal is back below 1 degree."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-39"], page: 13}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R39"
+    name: "EmergencyBrakeLight"
+    text: "When the brake pedal is pressed by more than 40 degrees, the car shall flash all brake lamps with equal bright and dark times, 6 times per second with a deviation of at most 1, until the pedal is fully released."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-40"], page: 14}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R40"
+    name: "ReverseLight"
+    text: "While the reverse gear is engaged, the car shall light the reverse lamps."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-41"], page: 14}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R41"
+    name: "NoAdaptiveHighBeamAtSubvoltage"
+    text: "While the supply voltage is below 8.5 V, the car shall not offer the adaptive high beam."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-42"], page: 14}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R42"
+    name: "FlasherAtSubvoltage"
+    text: "When the driver pulls the pitman arm while the light rotary switch is in position Auto, the car shall light the high beam headlights even if the supply voltage is below 8.5 V."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-43"], page: 14}
+    tested: false
+    checked_by: "to verify by FL"
+  - id: "CAR-R43"
+    name: "NoAmbientLightAtSubvoltage"
+    text: "While the supply voltage is below 8.5 V, the car shall not offer the ambient light."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-44"], page: 14}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R44"
+    name: "NoCorneringLightAtSubvoltage"
+    text: "While the supply voltage is below 8.5 V, the car shall keep the cornering lights off."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-45"], page: 14}
+    tested: false
+    checked_by: "to verify by FL"
+  - id: "CAR-R45"
+    name: "ParkingLightOffAtSubvoltage"
+    text: "When the supply voltage falls below 8.5 V, the car shall switch an active parking light off."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-46"], page: 14}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R46"
+    name: "LightLimitedAtOvervoltage"
+    text: "While the supply voltage is above 14.5 V, the car shall limit every light that is on to 100 % minus 20 % for each volt above 14.5 V."
+    type: "safety"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-47"], page: 14}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R47"
+    name: "FixedDistanceAtOvervoltage"
+    text: "While the supply voltage is above 14.5 V, the car shall set the illumination distance of the high beam headlights to a fixed 220 m."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-48"], page: 14}
+    tested: false
+    checked_by: "to verify by FL"
+  - id: "CAR-R48"
+    name: "ManualHighBeamWithoutCamera"
+    text: "When the driver pushes the pitman arm with the light rotary switch in position Auto while the camera is not ready, the car shall light the high beam headlights as in manual use, at 220 m and 100 %."
+    type: "functional"
+    source: {document: "S1", section: "4.4", identifiers: ["ELS-49"], page: 14}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R49"
+    name: "CruiseControlDesiredSpeed"
+    text: "When the driver pulls the cruise control lever, the car shall take as desired speed the previous desired speed or, if there is none, the current speed."
+    type: "functional"
+    source: {document: "S1", section: "5.4", identifiers: ["SCS-2"], page: 17}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R50"
+    name: "CruiseControlDeactivation"
+    text: "When the driver pushes the cruise control lever away, the car shall deactivate the cruise control and hold no target speed."
+    type: "functional"
+    source: {document: "S1", section: "5.4", identifiers: ["SCS-12"], page: 19}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R51"
+    name: "SafetyDistanceBraking"
+    text: "When the distance to the vehicle ahead falls below the safety distance for the current speed, the car shall brake by itself with a deceleration of at most 3 m/s2."
+    type: "safety"
+    source: {document: "S1", section: "5.4", identifiers: ["SCS-20"], page: 20}
+    tested: true
+    checked_by: "to verify by FL"
+  - id: "CAR-R52"
+    name: "BrakeLampsWhenSystemBrakes"
+    text: "When the speed control brakes the car, the car shall light the brake lamps as if the driver had pressed the brake pedal."
+    type: "safety"
+    source: {document: "S1", section: "5.4", identifiers: ["SCS-43"], page: 23}
+    tested: false
+    checked_by: "to verify by FL"
