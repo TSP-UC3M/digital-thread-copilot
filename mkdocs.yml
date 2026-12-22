@@ -229,6 +229,7 @@ nav:
           - "ADR-0017 Architectural style and patterns": adr/0017-architectural-style-and-design-patterns.md
           - "ADR-0018 Ontology vocabulary": adr/0018-ontology-vocabulary-oslc-mapping.md
           - "ADR-0019 Translations of every page": adr/0019-translations-every-hand-written-page.md
+          - "ADR-0020 Verdict of version 3": adr/0020-verdict-two-models-two-sizes.md
       - Ontology: 04-ontology.md
       - Case study artifacts: case-study.md
   - Guides:
