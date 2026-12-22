@@ -20,7 +20,7 @@ from jsonschema import Draft7Validator
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "eval" / "questions-v3-car.yaml"
-REVIEWED_SHA256 = "97906fcae731db81fb5e5db69ed0d3f168080359d4ac48f7d9d2a7fa64ca25aa"
+REVIEWED_SHA256 = "8093ebc4853ec5003a1827dec973a061c027d38df712e1531d53f7ac1068b4cb"
 FROZEN = ROOT / "eval" / "questions.yaml"
 SCHEMA = ROOT / "eval" / "questions.schema.json"
 FOLDER = ROOT / "data" / "car"

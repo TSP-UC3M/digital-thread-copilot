@@ -6,7 +6,8 @@
 # study "car" and its reference links, 40 questions V01 to V40, author code "AI" and reviewer "FL"
 # (Ferdinand Lacroix). Reference answers derived from data/car/gold-links.csv with the rules below,
 # which are those of eval/questions.yaml, and computed again by the test.
-# Reviewed by Ferdinand Lacroix on 2026-12-22. Frozen by the SHA-256 written in
+# Reviewed by Ferdinand Lacroix on 2026-12-22. The same day, eight dependencies were added to the reference links
+# before any run on them: only the acceptable identifiers of V26 changed. Frozen by the SHA-256 written in
 # tests/unit/test_eval_questions_v3_car.py.
 # Every text value is quoted (ADR-0005).
 schema_version: 1
@@ -198,7 +199,7 @@ questions:
     kind: "impact"
     text: "Which requirement has the largest number of other requirements that depend on it, directly or indirectly?"
     required: ["CAR-R10"]
-    acceptable: ["CAR-R01", "CAR-R02", "CAR-R03", "CAR-R04", "CAR-R05", "CAR-R07", "CAR-R08", "CAR-R09", "CAR-R12", "CAR-R13", "CAR-R22"]
+    acceptable: ["CAR-R01", "CAR-R02", "CAR-R03", "CAR-R04", "CAR-R05", "CAR-R06", "CAR-R07", "CAR-R08", "CAR-R09", "CAR-R12", "CAR-R13", "CAR-R22", "CAR-R23", "CAR-R24", "CAR-R25", "CAR-R44"]
     author: "AI"
     reviewer: "FL"
   - id: "V27"

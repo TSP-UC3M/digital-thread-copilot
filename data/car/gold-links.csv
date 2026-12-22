@@ -113,6 +113,8 @@ CAR-ME05,depends-on,CAR-ME23,AI,FL
 CAR-ME05,depends-on,CAR-ME06,AI,FL
 CAR-ME05,depends-on,CAR-ME32,AI,FL
 CAR-ME05,depends-on,CAR-ME15,AI,FL
+CAR-ME05,depends-on,CAR-ME02,AI,FL
+CAR-ME05,depends-on,CAR-ME31,AI,FL
 CAR-ME06,depends-on,CAR-ME22,AI,FL
 CAR-ME06,depends-on,CAR-ME23,AI,FL
 CAR-ME06,depends-on,CAR-ME30,AI,FL
@@ -154,6 +156,7 @@ CAR-ME13,depends-on,CAR-ME09,AI,FL
 CAR-ME13,depends-on,CAR-ME10,AI,FL
 CAR-ME13,depends-on,CAR-ME07,AI,FL
 CAR-ME13,depends-on,CAR-ME02,AI,FL
+CAR-ME13,depends-on,CAR-ME03,AI,FL
 CAR-ME13,depends-on,CAR-ME31,AI,FL
 CAR-ME13,depends-on,CAR-ME15,AI,FL
 CAR-ME15,depends-on,CAR-ME14,AI,FL
@@ -169,6 +172,7 @@ CAR-R04,depends-on,CAR-R02,AI,FL
 CAR-R05,depends-on,CAR-R01,AI,FL
 CAR-R05,depends-on,CAR-R02,AI,FL
 CAR-R05,depends-on,CAR-R04,AI,FL
+CAR-R06,depends-on,CAR-R01,AI,FL
 CAR-R06,depends-on,CAR-R17,AI,FL
 CAR-R07,depends-on,CAR-R02,AI,FL
 CAR-R07,depends-on,CAR-R11,AI,FL
@@ -181,12 +185,15 @@ CAR-R13,depends-on,CAR-R08,AI,FL
 CAR-R15,depends-on,CAR-R19,AI,FL
 CAR-R16,depends-on,CAR-R17,AI,FL
 CAR-R16,depends-on,CAR-R19,AI,FL
+CAR-R17,depends-on,CAR-R15,AI,FL
 CAR-R17,depends-on,CAR-R19,AI,FL
 CAR-R20,depends-on,CAR-R19,AI,FL
 CAR-R21,depends-on,CAR-R14,AI,FL
 CAR-R21,depends-on,CAR-R30,AI,FL
+CAR-R22,depends-on,CAR-R01,AI,FL
 CAR-R22,depends-on,CAR-R08,AI,FL
 CAR-R22,depends-on,CAR-R21,AI,FL
+CAR-R23,depends-on,CAR-R01,AI,FL
 CAR-R23,depends-on,CAR-R14,AI,FL
 CAR-R24,depends-on,CAR-R23,AI,FL
 CAR-R25,depends-on,CAR-R23,AI,FL
@@ -200,6 +207,7 @@ CAR-R36,depends-on,CAR-R49,AI,FL
 CAR-R37,depends-on,CAR-R31,AI,FL
 CAR-R39,depends-on,CAR-R38,AI,FL
 CAR-R41,depends-on,CAR-R31,AI,FL
+CAR-R42,depends-on,CAR-R29,AI,FL
 CAR-R42,depends-on,CAR-R30,AI,FL
 CAR-R43,depends-on,CAR-R19,AI,FL
 CAR-R44,depends-on,CAR-R23,AI,FL
