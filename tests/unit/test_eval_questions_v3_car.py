@@ -2,12 +2,13 @@
 
 The file eval/questions-v3-car.yaml follows eval/questions.schema.json with documented changes: the case study
 "car" and its reference links data/car/gold-links.csv, 40 questions with the identifiers V01 to V40, the author
-code "AI", and the reviewer "pending FL" until the review. Every reference answer is computed again here from the
+code "AI", and the reviewer "FL". Every reference answer is computed again here from the
 text of the question and data/car/gold-links.csv, with the rules of eval/questions.yaml.
 """
 
 import collections
 import csv
+import hashlib
 import importlib.util
 import json
 import re
@@ -19,6 +20,7 @@ from jsonschema import Draft7Validator
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "eval" / "questions-v3-car.yaml"
+REVIEWED_SHA256 = "97906fcae731db81fb5e5db69ed0d3f168080359d4ac48f7d9d2a7fa64ca25aa"
 FROZEN = ROOT / "eval" / "questions.yaml"
 SCHEMA = ROOT / "eval" / "questions.schema.json"
 FOLDER = ROOT / "data" / "car"
@@ -233,7 +235,7 @@ def test_questions_validate_against_the_schema(document):
     schema["properties"]["reference_links"]["const"] = "data/car/gold-links.csv"
     item["id"]["pattern"] = "^V[0-9]{2}$"
     item["author"]["pattern"] = "^AI$"
-    item["reviewer"]["pattern"] = "^(pending )?[A-Z]{2}$"
+    item["reviewer"]["pattern"] = "^FL$"
     for field in ("required", "acceptable"):
         item[field]["items"]["pattern"] = f"^{IDENTIFIER}$"
     assert [f"{list(e.path)}: {e.message}" for e in Draft7Validator(schema).iter_errors(document)] == []
@@ -272,3 +274,8 @@ def test_every_question_is_different(questions):
 
 def test_reference_links_are_checked():
     assert check_gold_links.main(["--folder", "data/car"]) == 0
+
+
+def test_the_reviewed_questions_do_not_change():
+    """Frozen after the review of 2026-12-22; line ends are read as LF, as on every machine."""
+    assert hashlib.sha256(SOURCE.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == REVIEWED_SHA256
