@@ -36,6 +36,7 @@ plugins:
           build: true
           nav_translations:
             Home: Accueil
+            Summary: Résumé
             Problem statement: Énoncé du problème
             State of the art: État de l'art
             Index of identifiers: Index des identifiants
@@ -70,6 +71,7 @@ plugins:
             Answers to the course questions: Réponses aux questions du cours
             Version 1: Version 1
             Version 2: Version 2
+            Version 3: Version 3
             Presentation of version 1: Présentation de la version 1
             Presentation of version 2: Présentation de la version 2
             Expected questions of version 2: Questions attendues de la version 2
@@ -89,6 +91,7 @@ plugins:
           build: true
           nav_translations:
             Home: Inicio
+            Summary: Resumen
             Problem statement: Planteamiento
             State of the art: Estado de la cuestión
             Index of identifiers: Índice de identificadores
@@ -123,6 +126,7 @@ plugins:
             Answers to the course questions: Respuestas a las preguntas del curso
             Version 1: Versión 1
             Version 2: Versión 2
+            Version 3: Versión 3
             Presentation of version 1: Presentación de la versión 1
             Presentation of version 2: Presentación de la versión 2
             Expected questions of version 2: Preguntas esperadas de la versión 2
@@ -164,6 +168,10 @@ extra:
     proposed: Proposed decision, not yet accepted
     # Pages added for version 2 (front matter "status: v2", decision V2-TEAL), shown in teal.
     v2: Added after the defense (version 2)
+    # Pages added for version 3 (front matter "status: v3", decision V3-BORDEAUX), shown in bordeaux.
+    v3: Added for version 3
+    # Overview of the summary (docs/summary/index.md): usual colours, with a pin of its own.
+    summary: The three versions in short
 hooks:
   - scripts/sota_links_hook.py
   - scripts/v2_pages_hook.py
@@ -181,6 +189,11 @@ markdown_extensions:
           format: !!python/name:pymdownx.superfences.fence_code_format
 nav:
   - Home: index.md
+  - Summary:
+      - summary/index.md
+      - Version 1: summary/v1.md
+      - Version 2: summary/v2.md
+      - Version 3: summary/v3.md
   - Problem statement: 00-planteamiento.md
   - State of the art:
       - 01-state-of-the-art/index.md

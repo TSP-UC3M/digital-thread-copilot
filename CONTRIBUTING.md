@@ -102,6 +102,10 @@ Since 2026-12-16 (decision V2-TEAL), what is added to the site after `v1.0.0` is
 
 The French and Spanish versions of a page carry the same marks.
 
+## Version 3 content
+
+Since 2026-12-22 (decision V3-BORDEAUX), what is added to the site for version 3, after `v2.0.0`, follows the same convention in bordeaux: write `v3` instead of `v2` in the marks above (`status: v3`, `{ .v3 }`, `<span class="v3">...</span>`). A section of the menu is bordeaux only when all its pages are version 3 pages. Content already marked `v2` keeps its teal. Exception: in the Summary (`docs/summary/`), each page has the colour of the version it describes, so the page of version 1 has no mark and the page of version 2 has `status: v2`; the overview has `status: summary`, which gives it the usual colours and a pin in the menu.
+
 ## Commit messages
 
 Format, following [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/):

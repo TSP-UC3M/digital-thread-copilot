@@ -129,3 +129,77 @@ body:has(.md-content div.v2) .md-tabs {
   -webkit-mask-image: var(--md-admonition-icon--info);
   mask-image: var(--md-admonition-icon--info);
 }
+
+/* Version 3 (decision V3-BORDEAUX, 2026-12-22): same convention as version 2, in bordeaux. A page with
+   the front matter "status: v3" is wrapped in div.v3; text added to an older page carries the class v3.
+   --v3-color is used for text and is lighter in dark mode, where bordeaux itself is not readable. */
+:root {
+  --v3-header: #a23b56;
+  --v3-color: #a23b56;
+  --v3-text: #4a2430;
+}
+
+[data-md-color-scheme="slate"] {
+  --v3-color: #e8a0b0;
+  --v3-text: #f5e3e8;
+}
+
+.md-status--v3::after {
+  -webkit-mask-image: var(--md-status--new);
+  mask-image: var(--md-status--new);
+  background-color: var(--v3-color);
+}
+
+.md-typeset div.v3 {
+  color: var(--v3-text);
+}
+
+/* The second line covers the text added for version 3 on a version 2 page. */
+.md-typeset div.v3 :is(h1, h2, h3, h4, h5, h6),
+.md-typeset div.v2 .v3:not(div),
+.md-typeset .v3:not(div) {
+  color: var(--v3-color);
+}
+
+body:has(.md-content div.v3) .md-nav--secondary .md-nav__link {
+  color: var(--v3-color);
+}
+
+.md-nav__link:has(.md-status--v3),
+.md-nav__item--v3 > .md-nav__link,
+.md-nav__item--v3 > .md-nav__container > .md-nav__link {
+  color: var(--v3-color);
+}
+
+body:has(.md-content div.v3) .md-header,
+body:has(.md-content div.v3) .md-tabs {
+  background-color: var(--v3-header);
+}
+
+.md-typeset .admonition.v3-legend,
+.md-typeset details.v3-legend {
+  border-color: var(--v3-color);
+}
+
+.md-typeset .v3-legend > .admonition-title,
+.md-typeset .v3-legend > summary {
+  background-color: color-mix(in srgb, var(--v3-color) 10%, transparent);
+}
+
+.md-typeset .v3-legend > .admonition-title::before,
+.md-typeset .v3-legend > summary::before {
+  background-color: var(--v3-color);
+  -webkit-mask-image: var(--md-admonition-icon--info);
+  mask-image: var(--md-admonition-icon--info);
+}
+
+/* Summary (docs/summary/index.md, front matter "status: summary"): the only entry of the menu with a
+   pin, in the usual colours (icon "pin" of Material Design Icons). */
+:root {
+  --md-status--summary: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2z"/></svg>');
+}
+
+.md-status--summary::after {
+  -webkit-mask-image: var(--md-status--summary);
+  mask-image: var(--md-status--summary);
+}
