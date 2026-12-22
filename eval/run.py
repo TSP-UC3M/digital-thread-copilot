@@ -69,6 +69,9 @@ is cut, recorded in the run file; without it the text is not cut:
 
     python eval/run.py --question-set dev-plant --purpose check --r2-context 128000 --out dev.json
 
+The measured questions of version 3 are the sets `v3-gpca`, `v3-car`, `v3-plant-240` and `v3-plant`, each frozen by
+the SHA-256 of its file (`V3_SHA256`) and run on its own case study (docs/evaluation/v3-protocol.md).
+
 On another case study than the pump, the example identifiers of the messages of R1 and R2 take its prefix.
 """
 
@@ -132,9 +135,23 @@ QUESTION_SETS = {"frozen": QUESTIONS, "heldout": HELDOUT, "xl": XL, "dev-plant":
 questions of the grown case study of scenario B, or the development questions on the large thread (version 3)."""
 DEVELOPMENT_SETS = ("dev-plant",)
 """Question sets that are not frozen: accepted with the purpose `check` only."""
-SHA256_SETS = ("heldout", "xl")
+V3_SHA256 = {
+    "v3-gpca": "7bb55f596cbc8b6281b1dabf1465da65709c2030ca6f2880c71128d8fb43c987",
+    "v3-car": "8093ebc4853ec5003a1827dec973a061c027d38df712e1531d53f7ac1068b4cb",
+    "v3-plant-240": "14b10ba55dc4ba0437fd6e016ba0ef0e4e5ef2132a57a863490f35e87ebf2a9e",
+    "v3-plant": "35ceb6f902683c2cad8d22c2022546bc9169fa2988b73b0f6dae3f2ae04f5e03",
+}
+"""SHA-256 of the question files of version 3 (LF line ends), frozen before any measured run of version 3."""
+QUESTION_SETS |= {name: ROOT / "eval" / f"questions-{name}.yaml" for name in V3_SHA256}
+SHA256_SETS = ("heldout", "xl", *V3_SHA256)
 """Question sets frozen by the SHA-256 of their file instead of a git tag."""
 CASE_STUDIES = {"frozen": "data/gpca", "heldout": "data/gpca", "xl": "data/gpca-xl", "dev-plant": "data/plant-1008"}
+CASE_STUDIES |= {
+    "v3-gpca": "data/gpca-xl",
+    "v3-car": "data/car",
+    "v3-plant-240": "data/plant-240",
+    "v3-plant": "data/plant-1008",
+}
 """Case study of each question set, when `--case-study` is not given."""
 EXPECTED_CONTEXT = 24576
 TIMEOUT = 1200.0
@@ -463,6 +480,8 @@ def sha256_lf(path: Path) -> str:
 
 def _sha256_freeze(question_set: str) -> tuple[Path, str]:
     """File and frozen SHA-256 of a question set frozen by its hash (read at each call)."""
+    if question_set in V3_SHA256:
+        return QUESTION_SETS[question_set], V3_SHA256[question_set]
     return (HELDOUT, HELDOUT_SHA256) if question_set == "heldout" else (XL, XL_SHA256)
 
 
@@ -748,7 +767,8 @@ def main(
         default="frozen",
         help="frozen: the 20 questions of eval/questions.yaml; heldout: eval/questions-heldout.yaml (version 2); "
         "xl: eval/questions-xl.yaml (grown case study, scenario B); "
-        "dev-plant: eval/questions-dev-plant.yaml (large thread, development, --purpose check only)",
+        "dev-plant: eval/questions-dev-plant.yaml (large thread, development, --purpose check only); "
+        "v3-gpca, v3-car, v3-plant-240, v3-plant: eval/questions-<name>.yaml (version 3)",
     )
     parser.add_argument(
         "--case-study",

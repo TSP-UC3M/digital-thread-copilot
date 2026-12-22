@@ -12,7 +12,9 @@ Five thresholds, the same for every model (decision of Ferdinand Lacroix, 2026-1
 - 5, on the small case studies together: C not worse than R2 (margin 0.10 of recall), with fewer input tokens.
 
 Reported next to the verdict, never in it: intervals, effect size, the generalisation from the first small case
-study to the others, and every size of thread side by side.
+study to the others, every size of thread side by side, and, where the text of R2 was cut, the recall on the questions
+whose required identifiers are all in the text kept; the recall per kind of question; the generated threads with and
+without the questions that filter the whole thread.
 
     python eval/analysis_v3.py --repetitions C=3,R1=3,R2=3 --large RUNS_L.json:QUESTIONS_L.yaml \\
         RUNS_A.json:QUESTIONS_A.yaml RUNS_B.json:QUESTIONS_B.yaml \\
@@ -29,10 +31,11 @@ import importlib.util
 import json
 import math
 import random
+import re
 import statistics
 import sys
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Collection, Mapping, Sequence
+from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
 
@@ -55,8 +58,11 @@ analysis = _load_analysis()
 AnalysisError = analysis.AnalysisError
 Summary = analysis.Summary
 
+ROOT = Path(__file__).resolve().parents[1]
 MARGIN = 0.10
 """Non-inferiority margin on recall (decision of Ferdinand Lacroix, 2026-12-19)."""
+WHOLE_THREAD_PATTERNS = frozenset({"08", "09", "10", "26", "33", "34", "38", "39"})
+"""Numbers of the questions on the generated threads that filter the whole thread (docs/evaluation/v3-protocol.md)."""
 RESAMPLES = 10_000
 SEED = 20261222
 Z95 = statistics.NormalDist().inv_cdf(0.975)
@@ -131,6 +137,14 @@ class CaseRuns:
     case_study: str
     runs: list[dict]
     summaries: dict[str, Summary]
+    in_kept_text: frozenset[str] | None = None
+    """Questions whose required identifiers are all in the text given to R2; None when that text was not cut."""
+    kinds: Mapping[str, str] = field(default_factory=dict)
+    """Kind of each question."""
+
+    def mean_recall(self, configuration: str, questions: Collection[str]) -> float:
+        recall = self.summaries[configuration].recall
+        return statistics.fmean(recall[question] for question in questions)
 
     def hallucinated(self, configuration: str = "C") -> tuple[int, int]:
         """Hallucinated and cited identifiers of the raw answers."""
@@ -153,6 +167,23 @@ class CaseRuns:
         return [statistics.fmean(values) for _, values in sorted(by_question.items())]
 
 
+def answered_by_kept_text(record: Mapping, items: Sequence[Mapping], root: Path = ROOT) -> frozenset[str] | None:
+    """Questions whose required identifiers are all in the part of the files given to R2 (`r2_text` of a run file).
+
+    The presence of the identifiers is checked, not that of the links between them.
+    """
+    if not record.get("cut"):
+        return None
+    kept = []
+    for file in record["files"]:
+        text = (root / file["path"]).read_text(encoding="utf-8").replace("\r\n", "\n").rstrip("\n")
+        if len(text) != file["chars"]:
+            raise AnalysisError(f"{file['path']} is not the file of the runs: {len(text)} characters")
+        kept.append(text[: file["kept_chars"]])
+    words = set(re.findall(r"[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+", "\n".join(kept)))
+    return frozenset(item["id"] for item in items if set(item["required"]) <= words)
+
+
 def load_case(path: Path, questions: Path, repetitions: Mapping[str, int]) -> CaseRuns:
     """Read one run file; raise AnalysisError when it is incomplete, or not a measurement."""
     items = yaml.safe_load(questions.read_text(encoding="utf-8"))["questions"]
@@ -165,7 +196,9 @@ def load_case(path: Path, questions: Path, repetitions: Mapping[str, int]) -> Ca
         raise AnalysisError(f"{path}: case_study missing")
     runs = document["runs"]
     summaries = {name: analysis.summarize(runs, name) for name in analysis.CONFIGURATIONS}
-    return CaseRuns(document["model"], document["case_study"], runs, summaries)
+    in_kept_text = answered_by_kept_text(document.get("r2_text") or {}, items)
+    kinds = {item["id"]: item["kind"] for item in items if "kind" in item}
+    return CaseRuns(document["model"], document["case_study"], runs, summaries, in_kept_text, kinds)
 
 
 def group_by_model(cases: Sequence[CaseRuns]) -> dict[str, list[CaseRuns]]:
@@ -348,6 +381,47 @@ def _yes(value: bool) -> str:
     return "yes" if value else "no"
 
 
+def _kinds(models: Sequence[ModelRuns]) -> list[str]:
+    rows = []
+    for model in models:
+        for case in model.cases:
+            for kind in dict.fromkeys(case.kinds.values()):
+                mine = [question for question, other in case.kinds.items() if other == kind]
+                means = " | ".join(f"{case.mean_recall(name, mine):.3f}" for name in analysis.CONFIGURATIONS)
+                rows.append(f"| {model.name} | `{case.case_study}` | {kind} | {len(mine)} | {means} |")
+    if not rows:
+        return []
+    head = "| Model | Case study | Kind | Questions | Recall of C | Recall of R1 | Recall of R2 |"
+    rule = "| --- | --- | --- | --- | --- | --- | --- |"
+    return ["", "## Recall per kind of question (descriptive)", "", head, rule, *rows]
+
+
+def _sizes(models: Sequence[ModelRuns]) -> list[str]:
+    """The generated threads side by side: question n of each has the same pattern."""
+    if not models[0].middle:
+        return []
+    lines = [
+        "",
+        "## Same patterns on the generated threads (descriptive)",
+        "",
+        "The answer to a question that filters the whole thread can grow with the thread, so the means are also given "
+        "without these questions.",
+        "",
+        "| Model | Case study | Recall of C, all | Recall of R2, all | Questions left | Recall of C | Recall of R2 |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for model in models:
+        for case in (*model.middle, model.large):
+            every = list(case.summaries["C"].recall)
+            named = [question for question in every if question[-2:] not in WHOLE_THREAD_PATTERNS]
+            values = [f"{case.mean_recall(name, some):.3f}" for some in (every, named) for name in ("C", "R2")]
+            lines.append(
+                f"| {model.name} | `{case.case_study}` | {values[0]} | {values[1]} | {len(named)} | "
+                f"{values[2]} | {values[3]} |"
+            )
+    return lines
+
+
 def render(models: Sequence[ModelRuns]) -> str:
     """Tables of the results, in Markdown."""
     percent, format_p = analysis.percent, analysis.format_p
@@ -415,6 +489,26 @@ def render(models: Sequence[ModelRuns]) -> str:
                 f"{_interval(*bootstrap_mean_interval(differences), '+')} | {test.rank_biserial:+.3f} | "
                 f"{test.zeros} of {len(differences)} | {format_p(test.p_value)} |"
             )
+    lines += _kinds(models) + _sizes(models)
+    cut = [(model, case) for model in models for case in model.cases if case.in_kept_text is not None]
+    if cut:
+        lines += [
+            "",
+            "## Questions whose answer is in the text given to R2 (outside the verdict)",
+            "",
+            "Where the text was cut to fit: only the questions whose required identifiers are all in the part kept.",
+            "",
+            "| Model | Case study | Questions | Recall of C | Recall of R2 |",
+            "| --- | --- | --- | --- | --- |",
+        ]
+        for model, case in cut:
+            values = [
+                [value for question, value in case.summaries[name].recall.items() if question in case.in_kept_text]
+                for name in ("C", "R2")
+            ]
+            means = " | ".join(f"{statistics.fmean(mine):.3f}" if mine else "none" for mine in values)
+            total = len(case.summaries["C"].recall)
+            lines.append(f"| {model.name} | `{case.case_study}` | {len(values[0])} of {total} | {means} |")
     if len(models[0].small) > 1:
         lines += [
             "",

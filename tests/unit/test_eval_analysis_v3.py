@@ -4,6 +4,7 @@ The statistics are checked on published or hand-computed values; the verdict on 
 measurements; the reading of files on the stored runs of version 2, against the numbers of eval/analysis.py.
 """
 
+import dataclasses
 import importlib.util
 import json
 import random
@@ -305,3 +306,41 @@ def test_the_repetitions_are_read_from_the_run_file(tmp_path, capsys, recorded, 
     path.write_text(json.dumps(document), encoding="utf-8")
     assert v3.main([f"{path}:{HELDOUT[1]}", "--large", f"{XL[0]}:{XL[1]}"]) == code
     assert message in capsys.readouterr().err
+
+
+# Text of R2 cut to fit
+
+
+def test_only_the_questions_answered_by_the_kept_text_are_kept(tmp_path):
+    (tmp_path / "a.yaml").write_text("- A-R01\n- A-R010\n- A-R02\n", encoding="utf-8")
+    items = [{"id": "Q1", "required": ["A-R01"]}, {"id": "Q2", "required": ["A-R01", "A-R02"]}]
+    files = [{"path": "a.yaml", "chars": 24, "kept_chars": 17}]
+    assert v3.answered_by_kept_text({"cut": True, "files": files}, items, tmp_path) == {"Q1"}
+    files[0]["kept_chars"] = 0
+    assert v3.answered_by_kept_text({"cut": True, "files": files}, items, tmp_path) == frozenset()
+    assert v3.answered_by_kept_text({"cut": False}, items, tmp_path) is None
+    files[0]["chars"] = 12
+    with pytest.raises(v3.AnalysisError, match="not the file of the runs"):
+        v3.answered_by_kept_text({"cut": True, "files": files}, items, tmp_path)
+
+
+def test_the_page_gives_the_recall_on_the_questions_of_the_kept_text():
+    large = make_case("m", "data/l", r2=(1.0,) * 10 + (0.0,) * 30, prefix="L")
+    kept = dataclasses.replace(large, in_kept_text=frozenset(f"L{n:02d}" for n in range(20)))
+    small, _, _ = make_model()
+    page = v3.render(v3.assemble(small, [kept]))
+    assert "| m | `data/l` | 20 of 40 | 1.000 | 0.500 |" in page
+    assert "text given to R2" not in v3.render(v3.assemble(small, [large]))
+
+
+def test_the_page_gives_the_recall_per_kind_and_the_sizes_without_the_whole_thread_questions():
+    # Question 08 and the seven other whole-thread patterns fail with C on the large thread, and only them.
+    recall = tuple(float(f"{n:02d}" not in v3.WHOLE_THREAD_PATTERNS) for n in range(40))
+    kinds = {f"L{n:02d}": "impact" if n < 10 else "coverage" for n in range(40)}
+    large = dataclasses.replace(make_case("m", "data/l", recall=recall, prefix="L"), kinds=kinds)
+    small, _, _ = make_model()
+    page = v3.render(v3.assemble(small, [large], [make_case("m", "data/m", prefix="M")]))
+    assert "| m | `data/l` | impact | 10 | 0.800 | 0.000 | 0.500 |" in page
+    assert "| m | `data/l` | 0.800 | 0.500 | 32 | 1.000 | 0.500 |" in page
+    assert "| m | `data/m` | 1.000 | 0.500 | 32 | 1.000 | 0.500 |" in page
+    assert "generated threads" not in v3.render(v3.assemble(small, [large]))
