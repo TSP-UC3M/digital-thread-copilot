@@ -18,6 +18,9 @@ Another profile (the review of `copilot.review`) gives other tools and its own s
 
 Since plan step X17 the identifiers cited in an answer may belong to any case study of `CASE_STUDY_PREFIXES`
 (GPCA, and SVM for the Simple Vehicle Model); the tools and the system message do not depend on the case study.
+
+Since version 3 (plan step V3-AGENT) a call that names an identifier the model has not read yet is refused
+(`copilot.turn`).
 """
 
 import os
@@ -28,8 +31,9 @@ from typing import Any
 
 from digital_thread_copilot.copilot.commands import Command
 from digital_thread_copilot.copilot.ports import Answer, Model, ToolCall, ToolSpec
+from digital_thread_copilot.copilot.turn import TurnTools
 from digital_thread_copilot.core.graph import GraphRepository
-from digital_thread_copilot.core.tools import Tool, ToolError, agent_tools, call
+from digital_thread_copilot.core.tools import Tool, agent_tools, call
 
 NO_SUPPORTING_ARTIFACT = "No supporting artifact found."
 EMPTY_ANSWER = "The model returned an empty answer."
@@ -211,19 +215,14 @@ class Agent:
 
     async def answer(self, question: str) -> Answer:
         """Run one turn and return the answer with the tool calls of the turn."""
-        calls: list[ToolCall] = []
 
-        def invoke(name: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
-            try:
-                result = call(self._repository, name, arguments, self._tools)
-            except ToolError as error:
-                calls.append(ToolCall(name, _plain(arguments), error=str(error)))
-                return {"error": str(error)}
-            calls.append(ToolCall(name, _plain(arguments), result=result))
-            return result
+        def run(name: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
+            return call(self._repository, name, arguments, self._tools)
 
+        invoke = TurnTools(question, run, cited_identifiers)
         text = (await self._model.run(question, self.system_message, self.tools, invoke)).strip()
         text = text or EMPTY_ANSWER  # cites nothing: the guardrail rejects it like any answer without evidence
+        calls = invoke.calls
         proposals = self._proposals(calls)
         if self.profile is not None:  # proposals made of several calls of the turn (plan step X13)
             proposals += tuple(self.profile.assemble(tuple(calls)))
@@ -241,7 +240,3 @@ class Agent:
                 proposals.pop(key, None)
                 proposals[key] = proposal
         return tuple(proposals.values())
-
-
-def _plain(arguments: Any) -> Any:
-    return dict(arguments) if isinstance(arguments, Mapping) else arguments

@@ -94,7 +94,7 @@ from digital_thread_copilot.ingest.pipeline import Source, ingest
 from digital_thread_copilot.ingest.requirements import RequirementsAdapter
 from digital_thread_copilot.ingest.test_cases import JUnitResultsAdapter, TestCasesAdapter
 from digital_thread_copilot.llm import model_from_environment
-from digital_thread_copilot.llm.live import LiveModel
+from digital_thread_copilot.llm.live import LiveModel, step_listener
 
 ROOT = Path(__file__).resolve().parents[1]
 GPCA = ROOT / "data" / "gpca"
@@ -332,10 +332,12 @@ class MeteredModel:
         options = self._live.session_options(system, tools, invoke)
         async with self._client_factory() as client, await client.create_session(**options) as session:
             unsubscribe = session.on(self.observe)
+            stop_signal = session.on(step_listener(invoke))
             try:
                 event = await session.send_and_wait(question, timeout=self._live.timeout)
             finally:
                 unsubscribe()
+                stop_signal()
         return "" if event is None else str(getattr(event.data, "content", "") or "")
 
 
