@@ -2,13 +2,14 @@
 
 The file eval/questions-v3-gpca.yaml follows eval/questions.schema.json with documented changes: the case study
 "gpca-xl" and its reference links data/gpca-xl/gold-links.csv, 40 questions with the identifiers G01 to G40, the
-author code "AI", and the reviewer "pending FL" until the review. Every reference answer is computed again here
+author code "AI", and the reviewer "FL". Every reference answer is computed again here
 from data/gpca-xl/gold-links.csv with the rules of eval/questions.yaml.
 """
 
 import collections
 import copy
 import csv
+import hashlib
 import importlib.util
 import json
 import pathlib
@@ -20,6 +21,7 @@ from jsonschema import Draft7Validator
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "eval" / "questions-v3-gpca.yaml"
+REVIEWED_SHA256 = "7bb55f596cbc8b6281b1dabf1465da65709c2030ca6f2880c71128d8fb43c987"
 FROZEN = ROOT / "eval" / "questions.yaml"
 EARLIER = [FROZEN, ROOT / "eval" / "questions-heldout.yaml", ROOT / "eval" / "questions-xl.yaml"]
 SCHEMA = ROOT / "eval" / "questions.schema.json"
@@ -269,7 +271,7 @@ def validator():
     schema["properties"]["reference_links"]["const"] = "data/gpca-xl/gold-links.csv"
     item["properties"]["id"]["pattern"] = "^G[0-9]{2}$"
     item["properties"]["author"]["pattern"] = "^AI$"
-    item["properties"]["reviewer"]["pattern"] = "^(pending )?[A-Z]{2}$"
+    item["properties"]["reviewer"]["pattern"] = "^FL$"
     Draft7Validator.check_schema(schema)
     return Draft7Validator(schema)
 
@@ -313,7 +315,7 @@ def test_subject_of_a_question_is_not_listed(questions):
 
 
 def test_reviewer_is_not_the_author(questions):
-    assert [q["id"] for q in questions if q["reviewer"].removeprefix("pending ") == q["author"]] == []
+    assert [q["id"] for q in questions if q["reviewer"] == q["author"]] == []
 
 
 @pytest.mark.parametrize("qid", IDS)
@@ -338,3 +340,8 @@ def test_schema_refuses_an_earlier_identifier(document, validator):
     broken = copy.deepcopy(document)
     broken["questions"][0]["id"] = "X01"
     assert not validator.is_valid(broken)
+
+
+def test_the_reviewed_questions_do_not_change():
+    """Frozen after the review of 2026-12-22; line ends are read as LF, as on every machine."""
+    assert hashlib.sha256(SOURCE.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == REVIEWED_SHA256
