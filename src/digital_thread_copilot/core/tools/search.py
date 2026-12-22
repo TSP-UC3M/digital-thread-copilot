@@ -84,7 +84,7 @@ def matches(term: str, word: str) -> bool:
 
 def run(repository: GraphRepository, query: str, kind: str = "requirement", limit: int = 10) -> dict:
     kinds = tuple(sorted(set(KINDS.values()) - {"test_result"})) if kind == _ANY else (kind,)
-    known = {str(identifier) for (identifier,) in repository.query(_ALL)}
+    known = {str(identifier) for (identifier,) in repository.select(_ALL)}
     named = {match.upper() for match in _IDENTIFIER_IN_TEXT.findall(query) if match.upper() in known}
     rest = _IDENTIFIER_IN_TEXT.sub(lambda match: " " if match.group().upper() in named else match.group(), query)
     terms = sorted({word for word in words(rest) if len(word) > 1 and word not in STOP_WORDS})

@@ -16,8 +16,12 @@ affected model elements does not cite the requirements and test cases as well; w
 returned as in v1.0.0.
 """
 
+from collections.abc import Iterable, Mapping
+
+from rdflib.term import Node
+
 from digital_thread_copilot.core.graph import GraphRepository
-from digital_thread_copilot.core.tools.artifacts import IDENTIFIER, find, ids_of
+from digital_thread_copilot.core.tools.artifacts import IDENTIFIER, find, identifiers
 
 NAME = "impact"
 DESCRIPTION = (
@@ -66,28 +70,66 @@ OUTPUT_SCHEMA = {
     "required": ["changed"],
     "additionalProperties": False,
 }
-# A changed model element ?x (rules 1, 2, 3).
-_ELEMENT_ELEMENTS = "SELECT ?e WHERE { ?e dtc:dependsOn+ ?x ; a dtc:PartDefinition }"
-_ELEMENT_REQUIREMENTS = """SELECT ?r WHERE {
-    ?e dtc:dependsOn* ?x . ?e dtc:satisfies ?s . ?r dtc:dependsOn* ?s . ?r a dtc:Requirement }"""
-_ELEMENT_TESTS = """SELECT ?t WHERE {
-    ?e dtc:dependsOn* ?x . ?e dtc:satisfies ?s . ?r dtc:dependsOn* ?s . ?t dtc:verifies ?r ; a dtc:TestCase }"""
-# A changed requirement ?x (rules 1, 3, 4).
-_REQUIREMENT_ELEMENTS = "SELECT ?e WHERE { ?r dtc:dependsOn* ?x . ?e dtc:satisfies ?r ; a dtc:PartDefinition }"
-_REQUIREMENT_REQUIREMENTS = "SELECT ?r WHERE { ?r dtc:dependsOn+ ?x ; a dtc:Requirement }"
-_REQUIREMENT_TESTS = "SELECT ?t WHERE { ?r dtc:dependsOn* ?x . ?t dtc:verifies ?r ; a dtc:TestCase }"
-_QUERIES = {
-    "model_element": (_ELEMENT_ELEMENTS, _ELEMENT_REQUIREMENTS, _ELEMENT_TESTS),
-    "requirement": (_REQUIREMENT_ELEMENTS, _REQUIREMENT_REQUIREMENTS, _REQUIREMENT_TESTS),
+_LINKS = {
+    "dependents": "SELECT ?b ?a WHERE { ?a dtc:dependsOn ?b }",
+    "satisfied": "SELECT ?e ?r WHERE { ?e dtc:satisfies ?r }",
+    "satisfying": "SELECT ?r ?e WHERE { ?e dtc:satisfies ?r }",
+    "tests": "SELECT ?r ?t WHERE { ?t dtc:verifies ?r }",
 }
+"""Links followed by the rules: for each name, a query of pairs (from, to)."""
+_OF_KIND = {
+    "model_element": "SELECT ?n WHERE { ?n a dtc:PartDefinition }",
+    "requirement": "SELECT ?n WHERE { ?n a dtc:Requirement }",
+    "test_case": "SELECT ?n WHERE { ?n a dtc:TestCase }",
+}
+
+
+def _links(repository: GraphRepository) -> dict[str, dict[Node, set[Node]]]:
+    """The links of `_LINKS`, read once for all the calls: a transitive SPARQL query per call is slow on a large
+    graph (plan step V3-2)."""
+    links: dict[str, dict[Node, set[Node]]] = {name: {} for name in _LINKS}
+    for name, sparql in _LINKS.items():
+        for start, end in repository.select(sparql):
+            links[name].setdefault(start, set()).add(end)
+    return links
+
+
+def _nodes(repository: GraphRepository) -> dict[str, set[Node]]:
+    return {kind: {node for (node,) in repository.select(sparql)} for kind, sparql in _OF_KIND.items()}
+
+
+def _step(nodes: Iterable[Node], links: Mapping[Node, set[Node]]) -> set[Node]:
+    """Nodes reached from `nodes` by one link."""
+    return {end for node in nodes for end in links.get(node, ())}
+
+
+def _closure(nodes: Iterable[Node], links: Mapping[Node, set[Node]]) -> set[Node]:
+    """`nodes` and every node reached from them by any number of links."""
+    reached = set(nodes)
+    new = reached
+    while new:
+        new = _step(new, links) - reached
+        reached |= new
+    return reached
 
 
 def run(repository: GraphRepository, id: str, kinds: list[str] | None = None) -> dict:
     changed = find(repository, id, ("model_element", "requirement"))
-    bindings = {"x": changed.node}
+    links = repository.view(_links)
+    dependents = _closure({changed.node}, links["dependents"])  # rule 1
+    affected = {}
+    if changed.kind == "model_element":
+        affected["model_element"] = dependents
+        affected["requirement"] = _closure(_step(dependents, links["satisfied"]), links["dependents"])  # rule 2
+    else:
+        affected["model_element"] = _step(dependents, links["satisfying"])  # rule 4
+        affected["requirement"] = dependents
+    affected["test_case"] = _step(affected["requirement"], links["tests"])  # rule 3
+    of_kind, names = repository.view(_nodes), identifiers(repository)
     wanted = set(AFFECTED) if kinds is None else set(kinds)
     result: dict = {"changed": {"id": changed.id, "kind": changed.kind}}
-    for kind, sparql in zip(AFFECTED, _QUERIES[changed.kind], strict=True):
+    for kind, name in AFFECTED.items():
         if kind in wanted:
-            result[AFFECTED[kind]] = [found for found in ids_of(repository, sparql, bindings) if found != changed.id]
+            found = {names[node] for node in affected[kind] & of_kind[kind] if node in names}
+            result[name] = sorted(found - {changed.id})
     return result

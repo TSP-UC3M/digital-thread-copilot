@@ -106,7 +106,7 @@ def run(repository: GraphRepository, ids: list[str] | None = None) -> dict:
         for test_case_id in ids_of(repository, _VERIFIED_BY, {"r": requirement.node}):
             if test_case_id not in seen:
                 test_case = find(repository, test_case_id, ("test_case",))
-                rows = sorted(repository.query(_RESULT, {"t": test_case.node}), key=lambda row: names.get(row[0], ""))
+                rows = sorted(repository.select(_RESULT, {"t": test_case.node}), key=lambda row: names.get(row[0], ""))
                 result, status = rows[0] if rows else (None, "no-result")
                 seen[test_case_id] = {
                     "test_case": test_case_id,

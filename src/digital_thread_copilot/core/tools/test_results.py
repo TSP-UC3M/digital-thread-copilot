@@ -100,7 +100,7 @@ def run(repository: GraphRepository, id: str) -> dict:
     results = []
     for test_case_id in linked:
         test_case = find(repository, test_case_id, ("test_case",))
-        rows = repository.query(_RESULT, {"t": test_case.node})
+        rows = repository.select(_RESULT, {"t": test_case.node})
         rows = sorted(rows, key=lambda row: (names.get(row[0], ""), str(row[1]), str(row[2] or "")))
         result, status, reason = rows[0] if rows else (None, "no-result", None)
         if executor is not None:

@@ -110,7 +110,7 @@ def run(repository: GraphRepository, requirements: Sequence[str]) -> dict:
             results = sorted(
                 (
                     (names.get(result, ""), str(status))
-                    for result, status in repository.query(_RESULT, {"t": test_case.node})
+                    for result, status in repository.select(_RESULT, {"t": test_case.node})
                 ),
             )
             result, status = results[0] if results else (None, NO_RESULT)
