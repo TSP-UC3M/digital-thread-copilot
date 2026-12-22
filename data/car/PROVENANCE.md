@@ -5,8 +5,8 @@ as `data/gpca-xl`: requirements (YAML and its JSON Schema), a SysML v2 model, te
 Schema), computed results (JUnit XML), an executable reference model and reference links (`gold-links.csv`).
 
 - Sources read on 2026-12-22 by an AI assistant, which drafted every file of this folder.
-- Human check: pending. Ferdinand Lacroix compares each requirement text with S1 (`checked_by` reads "to verify
-  by FL" until then) and reviews the reference links, whose author is `AI` and reviewer `FL`.
+- Human check: the 52 requirement texts were checked by Ferdinand Lacroix on 2026-12-22, without correction
+  (`checked_by`). The reference links have the author `AI` and the reviewer `FL`; their review is still to be done.
 
 ## Sources
 
