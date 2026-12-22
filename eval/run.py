@@ -61,6 +61,15 @@ Repetitions (version 3, plan step V3-2): `--repetitions` takes one number for ev
 number for each, recorded in `selection` of the run file:
 
     python eval/run.py --repetitions C=5,R1=3,R2=5 --out eval/runs/replication.json
+
+Large thread (version 3, plan step V3-L): `--question-set dev-plant` runs the development questions of
+eval/questions-dev-plant.yaml on `data/plant-1008`, with the purpose `check` only: they are not frozen and never enter
+a result. A hosted model does not report its context: `--r2-context` gives the number of tokens to which the text of R2
+is cut, recorded in the run file; without it the text is not cut:
+
+    python eval/run.py --question-set dev-plant --purpose check --r2-context 128000 --out dev.json
+
+On another case study than the pump, the example identifiers of the messages of R1 and R2 take its prefix.
 """
 
 import argparse
@@ -70,6 +79,7 @@ import importlib.util
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import time
@@ -116,12 +126,15 @@ HELDOUT_SHA256 = "049382ceb169cc610b5cf2e41fa254b739fb3849e1923750e4bea7c309168a
 XL = ROOT / "eval" / "questions-xl.yaml"
 XL_SHA256 = "cbfbad7d11fd9fcbb02df8769ff3ae2c693ac783bb6ec4586906f5da5a4e8445"
 """SHA-256 of eval/questions-xl.yaml (LF line ends) frozen by plan step B5 before any run on data/gpca-xl."""
-QUESTION_SETS = {"frozen": QUESTIONS, "heldout": HELDOUT, "xl": XL}
-"""Question files the harness can run: the 20 frozen questions (default), the held-out questions of version 2, or
-the questions of the grown case study of scenario B."""
+DEV_PLANT = ROOT / "eval" / "questions-dev-plant.yaml"
+QUESTION_SETS = {"frozen": QUESTIONS, "heldout": HELDOUT, "xl": XL, "dev-plant": DEV_PLANT}
+"""Question files the harness can run: the 20 frozen questions (default), the held-out questions of version 2, the
+questions of the grown case study of scenario B, or the development questions on the large thread (version 3)."""
+DEVELOPMENT_SETS = ("dev-plant",)
+"""Question sets that are not frozen: accepted with the purpose `check` only."""
 SHA256_SETS = ("heldout", "xl")
 """Question sets frozen by the SHA-256 of their file instead of a git tag."""
-CASE_STUDIES = {"frozen": "data/gpca", "heldout": "data/gpca", "xl": "data/gpca-xl"}
+CASE_STUDIES = {"frozen": "data/gpca", "heldout": "data/gpca", "xl": "data/gpca-xl", "dev-plant": "data/plant-1008"}
 """Case study of each question set, when `--case-study` is not given."""
 EXPECTED_CONTEXT = 24576
 TIMEOUT = 1200.0
@@ -226,6 +239,17 @@ def r2_budget(context: int | None, chars_per_token: float = R2_CHARS_PER_TOKEN) 
     return int((context - R2_ANSWER_ROOM - R2_QUESTION_ROOM) * chars_per_token)
 
 
+def with_prefix(message: str, prefix: str) -> str:
+    """A system message whose example identifiers carry the prefix of the case study instead of GPCA."""
+    return message.replace("GPCA-", f"{prefix}-")
+
+
+def requirement_prefix(text: str) -> str:
+    """Prefix of the identifiers of a requirement file (GPCA when it has none that can be read)."""
+    match = re.search(r'\bid: *"?([A-Z][A-Z0-9]*)-R\d', text)
+    return match[1] if match else "GPCA"
+
+
 def _cut_line(kept: int, total: int) -> str:
     return (
         f"[cut by the harness: {total - kept} of the {total} characters of this file are left out to fit the context]"
@@ -241,8 +265,10 @@ def r2_text(root: Path = ROOT, case_study: str = "data/gpca", budget: int | None
     paths = artifact_paths(case_study, root)
     texts = [(root / path).read_text(encoding="utf-8").replace("\r\n", "\n").rstrip("\n") for path in paths]
 
+    instructions = with_prefix(R2_SYSTEM_MESSAGE, requirement_prefix(texts[0]))
+
     def message(bodies: Sequence[str]) -> str:
-        parts = [R2_SYSTEM_MESSAGE, "", "Artifacts of the digital thread:"]
+        parts = [instructions, "", "Artifacts of the digital thread:"]
         for path, body in zip(paths, bodies, strict=True):
             parts += ["", f"File {path}:", "```", body, "```"]
         return "\n".join(parts)
@@ -442,11 +468,18 @@ def _sha256_freeze(question_set: str) -> tuple[Path, str]:
 
 def freeze_of(question_set: str) -> str:
     """How a question set is frozen: the git tag of the 20 questions, the SHA-256 of the other files."""
+    if question_set in DEVELOPMENT_SETS:
+        return "none (development questions)"
     return FREEZE_TAG if question_set == "frozen" else f"sha256:{_sha256_freeze(question_set)[1]}"
 
 
 def frozen_questions(question_set: str = "frozen") -> bool:
-    """True when the question file is the frozen one: same text as the freeze tag, or same SHA-256 (other sets)."""
+    """True when the question file is the frozen one: same text as the freeze tag, or same SHA-256 (other sets).
+
+    A development set has no freeze: `main` accepts it for a check only.
+    """
+    if question_set in DEVELOPMENT_SETS:
+        return True
     if question_set in SHA256_SETS:
         path, frozen = _sha256_freeze(question_set)
         return path.exists() and sha256_lf(path) == frozen
@@ -586,6 +619,7 @@ async def run_one(
     model: Model,
     graph: frozenset[str],
     r2_message: str,
+    r1_message: str = LLM_ONLY_SYSTEM_MESSAGE,
 ) -> dict[str, Any]:
     """One run in a new session: the answer, its metrics and what the audit needs."""
     if isinstance(model, MeteredModel):
@@ -597,7 +631,7 @@ async def run_one(
         guarded_text, guarded_cited = result.text, result.cited
         rejections = [rejection.reason for rejection in result.rejections]
     else:
-        system = r2_message if configuration == "R2" else LLM_ONLY_SYSTEM_MESSAGE
+        system = r2_message if configuration == "R2" else r1_message
         raw = await Agent(repository, model, system_message=system, configuration=LLM_ONLY).answer(question["text"])
         turns, guarded_text, guarded_cited, rejections = (raw,), None, None, []
     seconds = time.perf_counter() - start
@@ -713,17 +747,23 @@ def main(
         choices=tuple(QUESTION_SETS),
         default="frozen",
         help="frozen: the 20 questions of eval/questions.yaml; heldout: eval/questions-heldout.yaml (version 2); "
-        "xl: eval/questions-xl.yaml (grown case study, scenario B)",
+        "xl: eval/questions-xl.yaml (grown case study, scenario B); "
+        "dev-plant: eval/questions-dev-plant.yaml (large thread, development, --purpose check only)",
     )
     parser.add_argument(
         "--case-study",
-        help="folder of the case study, relative to the repository (default: data/gpca, or data/gpca-xl for xl)",
+        help="folder of the case study, relative to the repository (default: the one of the question set)",
     )
     parser.add_argument(
         "--r2-chars-per-token",
         type=float,
         default=R2_CHARS_PER_TOKEN,
         help=f"characters per token used to cut the text of R2 to the context (default {R2_CHARS_PER_TOKEN})",
+    )
+    parser.add_argument(
+        "--r2-context",
+        type=int,
+        help="tokens to which the text of R2 is cut, for a model that does not report its context (default: no cut)",
     )
     parser.add_argument("--questions", nargs="+", help="question identifiers (default: all of the set)")
     parser.add_argument("--configurations", nargs="+", choices=CONFIGURATIONS, default=list(CONFIGURATIONS))
@@ -750,6 +790,10 @@ def main(
             raise HarnessError(f"no case study folder {case_study}")
         if args.r2_chars_per_token <= 0:
             raise HarnessError("--r2-chars-per-token must be positive")
+        if args.r2_context is not None and args.r2_context <= R2_ANSWER_ROOM + R2_QUESTION_ROOM:
+            raise HarnessError(f"--r2-context must be more than {R2_ANSWER_ROOM + R2_QUESTION_ROOM} tokens")
+        if args.question_set in DEVELOPMENT_SETS and args.purpose != "check":
+            raise HarnessError(f"{args.question_set} holds development questions: use --purpose check")
         repetitions = selected_repetitions(args.repetitions, args.configurations)
         questions = _load_questions(args.questions, args.question_set)
         if model is None:
@@ -767,8 +811,14 @@ def main(
             "repetitions": repetitions,
         }
         header["case_study"] = case_study
-        budget = r2_budget(header.get("context_length"), args.r2_chars_per_token)
+        if args.r2_context is not None and header.get("context_length"):
+            raise HarnessError("--r2-context is for a model that does not report its context")
+        budget = r2_budget(args.r2_context or header.get("context_length"), args.r2_chars_per_token)
         r2_message, r2_record = r2_text(ROOT, case_study, budget)
+        r1_message = with_prefix(
+            LLM_ONLY_SYSTEM_MESSAGE,
+            requirement_prefix((ROOT / case_study / "requirements.yaml").read_text(encoding="utf-8")),
+        )
         header["r2_text"] = {
             **r2_record,
             "answer_room_tokens": R2_ANSWER_ROOM,
@@ -803,6 +853,7 @@ def main(
                         model=model,
                         graph=graph,
                         r2_message=r2_message,
+                        r1_message=r1_message,
                     )
                 )
                 break

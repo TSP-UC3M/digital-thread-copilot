@@ -1,0 +1,85 @@
+# Development questions on the large generated thread (version 3, plan step V3-AGENT). They show whether the agent
+# works on data/plant-1008 before the protocol is frozen, and they never enter a result: eval/run.py accepts them
+# with the purpose "check" only. Written without reading the measured questions of version 3. Reference answers
+# derived from the links with the rules below and computed again by tests/unit/test_eval_questions_dev_plant.py.
+# Every text value is quoted (ADR-0005).
+schema_version: 1
+case_study: "plant-1008"
+reference_links: "data/plant-1008/gold-links.csv"
+rules:
+  - "A depends-on B: A is affected when B changes, transitively."
+  - "A changed model element affects the requirements satisfied by itself and by the elements that depend on it, then the requirements that depend on those."
+  - "Affected requirements affect the test cases that verify them."
+  - "A changed requirement affects the elements that satisfy it and those that satisfy the requirements that depend on it."
+  - "Acceptable identifiers are those a correct justification may cite (changed element, elements on the path, witnesses); they are never counted as errors."
+questions:
+  - id: "D01"
+    kind: "traceability"
+    text: "Which test cases verify requirement PLANT-R0417?"
+    required: ["PLANT-T0450", "PLANT-T0451"]
+    acceptable: []
+    author: "AI"
+    reviewer: "none"
+  - id: "D02"
+    kind: "traceability"
+    text: "Which requirements does PLANT-ME278 satisfy?"
+    required: ["PLANT-R0511", "PLANT-R0512", "PLANT-R0513", "PLANT-R0514"]
+    acceptable: []
+    author: "AI"
+    reviewer: "none"
+  - id: "D03"
+    kind: "traceability"
+    text: "Which test cases verify the requirements satisfied by PLANT-ME347?"
+    required: ["PLANT-T0679", "PLANT-T0680", "PLANT-T0681", "PLANT-T0682", "PLANT-T0683", "PLANT-T0684"]
+    acceptable: ["PLANT-R0637", "PLANT-R0638", "PLANT-R0639", "PLANT-R0640"]
+    author: "AI"
+    reviewer: "none"
+  - id: "D04"
+    kind: "traceability"
+    text: "How many test cases verify the requirements that PLANT-ME393 satisfies? List them."
+    required: ["PLANT-T0779", "PLANT-T0780", "PLANT-T0781", "PLANT-T0782", "PLANT-T0783"]
+    acceptable: ["PLANT-R0721", "PLANT-R0722", "PLANT-R0723", "PLANT-R0724"]
+    author: "AI"
+    reviewer: "none"
+  - id: "D05"
+    kind: "impact"
+    text: "Which model elements are affected, directly or indirectly, when PLANT-ME186 changes?"
+    required: ["PLANT-ME183", "PLANT-ME185", "PLANT-ME187", "PLANT-ME188", "PLANT-ME190", "PLANT-ME194", "PLANT-ME196", "PLANT-ME200", "PLANT-ME202", "PLANT-ME209"]
+    acceptable: []
+    author: "AI"
+    reviewer: "none"
+  - id: "D06"
+    kind: "impact"
+    text: "Which test cases must be run again after a change of PLANT-ME117?"
+    required: ["PLANT-T0211", "PLANT-T0220", "PLANT-T0221", "PLANT-T0222", "PLANT-T0223", "PLANT-T0224", "PLANT-T0225", "PLANT-T0246", "PLANT-T0260", "PLANT-T0261", "PLANT-T0262", "PLANT-T0270", "PLANT-T0271", "PLANT-T0276", "PLANT-T0277", "PLANT-T0278", "PLANT-T0285", "PLANT-T0289", "PLANT-T0290", "PLANT-T0292"]
+    acceptable: ["PLANT-ME105", "PLANT-ME116", "PLANT-ME118", "PLANT-ME131", "PLANT-R0203", "PLANT-R0211", "PLANT-R0212", "PLANT-R0213", "PLANT-R0214", "PLANT-R0215", "PLANT-R0216", "PLANT-R0235", "PLANT-R0247", "PLANT-R0254", "PLANT-R0259", "PLANT-R0264", "PLANT-R0268", "PLANT-R0271"]
+    author: "AI"
+    reviewer: "none"
+  - id: "D07"
+    kind: "impact"
+    text: "Which requirements are affected by a change of PLANT-ME463?"
+    required: ["PLANT-R0826", "PLANT-R0835", "PLANT-R0838", "PLANT-R0853", "PLANT-R0854", "PLANT-R0855", "PLANT-R0856", "PLANT-R0857", "PLANT-R0861"]
+    acceptable: ["PLANT-ME443", "PLANT-ME465"]
+    author: "AI"
+    reviewer: "none"
+  - id: "D08"
+    kind: "coverage"
+    text: "Which requirements satisfied by PLANT-ME486 have no test case?"
+    required: ["PLANT-R0895", "PLANT-R0898"]
+    acceptable: []
+    author: "AI"
+    reviewer: "none"
+  - id: "D09"
+    kind: "coverage"
+    text: "Which requirements satisfied by PLANT-ME094 are verified by more than one test case?"
+    required: ["PLANT-R0169", "PLANT-R0170", "PLANT-R0174"]
+    acceptable: ["PLANT-T0176", "PLANT-T0177", "PLANT-T0178", "PLANT-T0184", "PLANT-T0185", "PLANT-T0186"]
+    author: "AI"
+    reviewer: "none"
+  - id: "D10"
+    kind: "coverage"
+    text: "Which requirements of the whole plant are verified by four or more test cases?"
+    required: ["PLANT-R0037", "PLANT-R0319", "PLANT-R0413", "PLANT-R0584", "PLANT-R0638", "PLANT-R0713", "PLANT-R0891"]
+    acceptable: ["PLANT-T0037", "PLANT-T0038", "PLANT-T0042", "PLANT-T0043", "PLANT-T0340", "PLANT-T0341", "PLANT-T0342", "PLANT-T0347", "PLANT-T0444", "PLANT-T0445", "PLANT-T0446", "PLANT-T0447", "PLANT-T0633", "PLANT-T0634", "PLANT-T0635", "PLANT-T0636", "PLANT-T0679", "PLANT-T0680", "PLANT-T0681", "PLANT-T0682", "PLANT-T0768", "PLANT-T0770", "PLANT-T0771", "PLANT-T0772", "PLANT-T0950", "PLANT-T0951", "PLANT-T0952", "PLANT-T0953"]
+    author: "AI"
+    reviewer: "none"
