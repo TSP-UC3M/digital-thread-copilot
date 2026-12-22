@@ -286,3 +286,45 @@ def test_the_repetitions_name_the_configurations_that_run(tmp_path, capsys):
     assert _main_with_repetitions(tmp_path / "runs.json", "C=2,R1=1") == 2
     assert "the configurations run are C, R1, R2" in capsys.readouterr().err
     assert _main_with_repetitions(tmp_path / "c.json", "C=2", "--configurations", "C") == 0
+
+
+DEV = ["--question-set", "dev-plant", "--questions", "D01", "--repetitions", "1"]
+
+
+def test_development_questions_are_accepted_for_a_check_only(tmp_path, capsys):
+    out = tmp_path / "runs.json"
+    assert run.main([*DEV, "--out", str(out)], model=RecordingModel(), environ={}) == 2
+    assert "use --purpose check" in capsys.readouterr().err
+    assert run.freeze_of("dev-plant") == "none (development questions)"
+
+
+def test_the_text_of_r2_is_cut_to_the_context_given_and_the_examples_take_the_prefix(tmp_path):
+    out = tmp_path / "runs.json"
+    model = RecordingModel()
+    arguments = [*DEV, "--purpose", "check", "--configurations", "R1", "R2", "--r2-context", "10000"]
+    assert run.main([*arguments, "--out", str(out)], model=model, environ={}) == 0
+    text = json.loads(out.read_text("utf-8"))["r2_text"]
+    assert text["cut"] is True and text["message_chars"] <= text["budget_chars"] == run.r2_budget(10000)
+    r1, r2 = sorted(model.systems, key=len)
+    assert "GPCA-" not in r1 + r2
+    assert "for example PLANT-R01" in r1 and "for example PLANT-R01" in r2
+
+
+def test_a_context_too_small_or_already_known_is_refused(tmp_path, capsys, monkeypatch):
+    out = str(tmp_path / "runs.json")
+    assert run.main(["--out", out, "--r2-context", "2000"], model=RecordingModel(), environ={}) == 2
+    assert "--r2-context must be more than" in capsys.readouterr().err
+    monkeypatch.setattr(run, "setup", lambda *arguments: {"context_length": 24576})
+    assert run.main(["--out", out, "--r2-context", "9000"], model=RecordingModel(), environ={}) == 2
+    assert "does not report its context" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("text", "prefix"), [('  - id: "CAR-R01"', "CAR"), ("- {id: SVM-R01}", "SVM"), ("requirements: []", "GPCA")]
+)
+def test_the_prefix_is_read_from_the_requirement_file(text, prefix):
+    assert run.requirement_prefix(text) == prefix
+
+
+def test_the_messages_of_the_pump_are_unchanged():
+    assert run.with_prefix(run.R2_SYSTEM_MESSAGE, "GPCA") == run.R2_SYSTEM_MESSAGE
