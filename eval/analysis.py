@@ -65,7 +65,7 @@ EPSILON = 1e-12
 REQUIREMENTS = ROOT / "data" / "gpca" / "requirements.yaml"
 # Suffix of the identifier of a recorded test result (GPCA-T01 has the result GPCA-T01-RES).
 RESULT_SUFFIX = "-RES"
-TEST_CASE = re.compile(r"GPCA-T\d+")
+TEST_CASE = re.compile(r"[A-Z][A-Z0-9]*-T\d+")
 SETUP_FIELDS = (
     "model",
     "model_version",
@@ -357,11 +357,13 @@ def _check_run(run: dict) -> None:
         raise AnalysisError(f"{where}: seconds must be a non-negative number")
 
 
-def load_runs(path: Path, questions: list[dict]) -> dict:
+def load_runs(path: Path, questions: list[dict], repetitions: dict[str, int] | None = None) -> dict:
     """Read and check the run file against the frozen questions; raise AnalysisError.
 
+    `repetitions` gives the number expected per configuration (version 3); by default, `REPETITIONS` for all.
     Returns the document with the runs of the excluded questions removed.
     """
+    expected = dict.fromkeys(CONFIGURATIONS, REPETITIONS) if repetitions is None else repetitions
     document = json.loads(path.read_text(encoding="utf-8"))
     if document.get("format") != FORMAT:
         raise AnalysisError(f"{path}: format must be {FORMAT!r}")
@@ -395,7 +397,7 @@ def load_runs(path: Path, questions: list[dict]) -> dict:
         if run["repetition"] in seen[key]:
             raise AnalysisError(f"repetition {run['repetition']} of {key} given twice")
         seen[key].add(run["repetition"])
-    missing = [f"{q} {c}" for q in ids for c in CONFIGURATIONS if seen[(q, c)] != set(range(1, REPETITIONS + 1))]
+    missing = [f"{q} {c}" for q in ids for c in CONFIGURATIONS if seen[(q, c)] != set(range(1, expected[c] + 1))]
     if missing:
         raise AnalysisError(f"runs missing or extra for: {', '.join(missing)}")
     return {**document, "runs": kept}

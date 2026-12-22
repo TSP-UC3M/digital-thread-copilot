@@ -10,7 +10,7 @@ import pytest
 import rdflib
 from rdflib.namespace import DCTERMS, RDF
 
-from digital_thread_copilot.core.graph import DTC, GPCA, OSLC_QM, GraphRepository
+from digital_thread_copilot.core.graph import DTC, OSLC_QM, THREAD, GraphRepository
 from digital_thread_copilot.core.tools import TOOLS, ToolError, call, schemas
 
 ARTIFACTS = {
@@ -45,20 +45,20 @@ RESULTS = {"X-T1": "passed", "X-T2": "failed"}  # X-T3 has no recorded result
 def repository() -> GraphRepository:
     graph = rdflib.Graph()
     for identifier, (rdf_type, title, text) in ARTIFACTS.items():
-        node = GPCA[identifier]
+        node = THREAD[identifier]
         graph += [
             (node, RDF.type, rdf_type),
             (node, DCTERMS.identifier, rdflib.Literal(identifier)),
             (node, DCTERMS.title, rdflib.Literal(title)),
             (node, DCTERMS.description, rdflib.Literal(text)),
         ]
-    graph += [(GPCA[source], predicate, GPCA[target]) for source, predicate, target in LINKS]
+    graph += [(THREAD[source], predicate, THREAD[target]) for source, predicate, target in LINKS]
     for test_case, status in RESULTS.items():
-        node = GPCA[f"{test_case}-RES"]
+        node = THREAD[f"{test_case}-RES"]
         graph += [
             (node, RDF.type, DTC.TestResult),
             (node, DCTERMS.identifier, rdflib.Literal(f"{test_case}-RES")),
-            (node, DTC.reportsOn, GPCA[test_case]),
+            (node, DTC.reportsOn, THREAD[test_case]),
             (node, OSLC_QM.status, rdflib.Literal(status)),
         ]
     repository = GraphRepository()

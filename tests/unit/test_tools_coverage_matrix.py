@@ -14,7 +14,7 @@ import rdflib
 import yaml
 from rdflib.namespace import DCTERMS, RDF
 
-from digital_thread_copilot.core.graph import DTC, GPCA, OSLC_QM, GraphRepository
+from digital_thread_copilot.core.graph import DTC, OSLC_QM, THREAD, GraphRepository
 from digital_thread_copilot.core.tools import TOOLS, Tool, ToolError, call, coverage_matrix
 from digital_thread_copilot.ingest.model import ModelAdapter
 from digital_thread_copilot.ingest.pipeline import Source, ingest
@@ -62,24 +62,24 @@ def small() -> GraphRepository:
         "X-T3": DTC.TestCase,
     }
     for identifier, rdf_type in artifacts.items():
-        node = GPCA[identifier]
+        node = THREAD[identifier]
         graph += [
             (node, RDF.type, rdf_type),
             (node, DCTERMS.identifier, rdflib.Literal(identifier)),
             (node, DCTERMS.title, rdflib.Literal(f"Title of {identifier}")),
         ]
     graph += [
-        (GPCA["X-T1"], DTC.verifies, GPCA["X-R1"]),
-        (GPCA["X-T2"], DTC.verifies, GPCA["X-R2"]),
-        (GPCA["X-T3"], DTC.verifies, GPCA["X-R2"]),
-        (GPCA["X-T3"], DTC.verifies, GPCA["X-R1"]),
+        (THREAD["X-T1"], DTC.verifies, THREAD["X-R1"]),
+        (THREAD["X-T2"], DTC.verifies, THREAD["X-R2"]),
+        (THREAD["X-T3"], DTC.verifies, THREAD["X-R2"]),
+        (THREAD["X-T3"], DTC.verifies, THREAD["X-R1"]),
     ]
     for test_case, status in {"X-T1": "passed", "X-T2": "failed"}.items():  # X-T3 has no recorded result
-        node = GPCA[f"{test_case}-RES"]
+        node = THREAD[f"{test_case}-RES"]
         graph += [
             (node, RDF.type, DTC.TestResult),
             (node, DCTERMS.identifier, rdflib.Literal(f"{test_case}-RES")),
-            (node, DTC.reportsOn, GPCA[test_case]),
+            (node, DTC.reportsOn, THREAD[test_case]),
             (node, OSLC_QM.status, rdflib.Literal(status)),
         ]
     repository = GraphRepository()

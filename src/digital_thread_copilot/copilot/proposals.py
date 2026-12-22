@@ -36,8 +36,7 @@ SCHEMA_NAME = "test-cases.schema.json"
 """Name of the schema file, next to the test case file (ADR-0005)."""
 
 TEST_CASES_FILE = Path("tests") / "test-cases.yaml"
-MODEL_FILE = Path("model") / "gpca.sysml"
-"""Files of a case study folder (`data/gpca` or its working copy) that the proposals write to."""
+"""Test case file of a case study folder (`data/gpca` or its working copy) that the proposals write to."""
 
 COPILOT = "copilot"
 GENERATION = COPILOT
@@ -48,6 +47,14 @@ GENERATION_SYSTEM_MESSAGE = SYSTEM_MESSAGE
 case and when to propose an architecture; this name is kept for the code written against version 1."""
 
 STEP_FIELDS = ("title", "given", "when", "then")
+
+
+def model_path(case_study: Path) -> Path:
+    """The SysML v2 model of a case study folder: the only `.sysml` file of its folder `model`."""
+    models = sorted((case_study / "model").glob("*.sysml"))
+    if len(models) != 1:
+        raise ValueError(f"{case_study}: expected one .sysml file in model/, found {len(models)}")
+    return models[0]
 
 
 class ProposalError(ValueError):
@@ -188,7 +195,7 @@ def copilot_profile(case_study: Path) -> Profile:
     """
     case_study = Path(case_study)
     test_cases_file = case_study / TEST_CASES_FILE
-    model_file = case_study / MODEL_FILE
+    model_file = model_path(case_study)
     schema = json.loads((test_cases_file.parent / SCHEMA_NAME).read_text(encoding="utf-8"))
     model = model_file.read_text(encoding="utf-8")
     tools = agent_tools(schema, model)

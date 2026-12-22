@@ -66,5 +66,6 @@ The speed sequences were not replayed: they need a moving car, which the model d
 
 ```
 python scripts/gpca_run_tests.py --folder data/car --check
+python scripts/check_gold_links.py --folder data/car
 python -m pytest tests/unit/test_car_case_study.py tests/unit/test_car_reference_model.py
 ```

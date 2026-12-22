@@ -125,11 +125,19 @@ def test_every_test_case_has_a_computed_result_that_passes(repository):
     assert statuses == ["passed"] * len(SUITE["test_cases"])
 
 
+def load_script(name: str):
+    spec = importlib.util.spec_from_file_location(f"{name}_for_car", ROOT / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_reference_links_have_no_problem(capsys):
+    assert load_script("check_gold_links").main(["--folder", "data/car"]) == 0, capsys.readouterr().out
+
+
 def test_computed_results_are_those_of_a_new_run(capsys):
-    spec = importlib.util.spec_from_file_location("run_tests_for_car", ROOT / "scripts" / "gpca_run_tests.py")
-    script = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(script)
-    assert script.main(["--folder", "data/car", "--check"]) == 0, capsys.readouterr().out
+    assert load_script("gpca_run_tests").main(["--folder", "data/car", "--check"]) == 0, capsys.readouterr().out
 
 
 def test_the_provenance_links_the_sources_and_the_source_files_are_not_copied():

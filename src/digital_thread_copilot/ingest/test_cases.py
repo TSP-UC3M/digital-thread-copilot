@@ -18,7 +18,7 @@ import rdflib
 import yaml
 from rdflib.namespace import DCTERMS, RDF
 
-from digital_thread_copilot.core.graph import DTC, GPCA, OSLC_QM
+from digital_thread_copilot.core.graph import DTC, OSLC_QM, THREAD
 
 SKIPPED_PREFIX = "Skipped in JUnit XML: "
 
@@ -43,14 +43,14 @@ class TestCasesAdapter:
             raise ValueError(f"schema violation at {list(error.absolute_path)}: {error.message}") from error
         graph = rdflib.Graph()
         for item in document["test_cases"]:
-            node = GPCA[item["id"]]
+            node = THREAD[item["id"]]
             graph.add((node, RDF.type, DTC.TestCase))
             graph.add((node, DCTERMS.identifier, rdflib.Literal(item["id"])))
             graph.add((node, DCTERMS.title, rdflib.Literal(item["title"])))
             steps = f"Given: {item['given']} When: {item['when']} Then: {item['then']}"
             graph.add((node, DCTERMS.description, rdflib.Literal(steps)))
             for requirement in item["verifies"]:
-                graph.add((node, DTC.verifies, GPCA[requirement]))
+                graph.add((node, DTC.verifies, THREAD[requirement]))
         return graph
 
 
@@ -70,10 +70,10 @@ class JUnitResultsAdapter:
             if not test_case:
                 raise ValueError("a <testcase> has no name")
             status, reason = outcome(case)
-            node = GPCA[f"{test_case}-RES"]
+            node = THREAD[f"{test_case}-RES"]
             graph.add((node, RDF.type, DTC.TestResult))
             graph.add((node, DCTERMS.identifier, rdflib.Literal(f"{test_case}-RES")))
-            graph.add((node, DTC.reportsOn, GPCA[test_case]))
+            graph.add((node, DTC.reportsOn, THREAD[test_case]))
             graph.add((node, OSLC_QM.status, rdflib.Literal(status)))
             if reason is not None:
                 graph.add((node, DCTERMS.description, rdflib.Literal(reason)))

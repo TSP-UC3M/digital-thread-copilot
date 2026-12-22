@@ -6,7 +6,7 @@ import pytest
 import rdflib
 from rdflib.namespace import DCTERMS
 
-from digital_thread_copilot.core.graph import DTC, GPCA, GraphRepository
+from digital_thread_copilot.core.graph import DTC, THREAD, GraphRepository
 from digital_thread_copilot.ingest.pipeline import IngestError, Source, ingest
 
 PREFIXES = """
@@ -112,7 +112,7 @@ def test_query_with_bindings_returns_rows(tmp_path):
     repository = GraphRepository()
     ingest([write(tmp_path, "a.ttl", requirement(1) + requirement(2))], repository)
     sparql = "SELECT ?id WHERE { ?r dcterms:identifier ?id }"
-    rows = repository.query(sparql, {"r": GPCA["GPCA-R02"]})
+    rows = repository.query(sparql, {"r": THREAD["GPCA-R02"]})
     assert rows == [(rdflib.Literal("GPCA-R02"),)]
     assert len(repository.query("SELECT ?r WHERE { ?r a dtc:Requirement }")) == 2
 
@@ -121,5 +121,5 @@ def test_snapshot_is_a_copy(tmp_path):
     repository = GraphRepository()
     ingest([write(tmp_path, "a.ttl", requirement(1))], repository)
     copy = repository.snapshot()
-    copy.add((GPCA["GPCA-R09"], DCTERMS.identifier, rdflib.Literal("GPCA-R09")))
+    copy.add((THREAD["GPCA-R09"], DCTERMS.identifier, rdflib.Literal("GPCA-R09")))
     assert len(repository) == 2

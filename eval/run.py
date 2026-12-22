@@ -56,6 +56,11 @@ cut is the same at every run and is recorded in the run file (`r2_text`). It nev
 text fits:
 
     python eval/run.py --question-set xl --out eval/runs/v2-scale.json
+
+Repetitions (version 3, plan step V3-2): `--repetitions` takes one number for every configuration, as before, or one
+number for each, recorded in `selection` of the run file:
+
+    python eval/run.py --repetitions C=5,R1=3,R2=5 --out eval/runs/replication.json
 """
 
 import argparse
@@ -84,6 +89,7 @@ from digital_thread_copilot.copilot.agent import (
     NO_SUPPORTING_ARTIFACT,
     Agent,
     cited_identifiers,
+    repository_pattern,
 )
 from digital_thread_copilot.copilot.guardrail import Guardrail
 from digital_thread_copilot.copilot.ports import Answer, Invoke, Model, ToolSpec
@@ -514,9 +520,48 @@ def setup(
 # Runs
 
 
-def plan(question_ids: Sequence[str], configurations: Sequence[str], repetitions: int, seed: int) -> list[tuple]:
+Repetitions = int | dict[str, int]
+"""Repetitions of each question: one number for every configuration, or one number for each."""
+
+
+def parse_repetitions(text: str) -> Repetitions:
+    """`3`, or `C=5,R1=3,R2=5` with each configuration at most once; every number is at least 1."""
+    pairs = [part.split("=") for part in text.split(",")]
+    single = len(pairs) == 1 and len(pairs[0]) == 1
+    if single:
+        pairs = [[name, text] for name in CONFIGURATIONS]
+    names = [pair[0] for pair in pairs]
+    if (
+        any(len(pair) != 2 or not pair[1].isdecimal() or int(pair[1]) < 1 for pair in pairs)
+        or len(names) != len(set(names))
+        or not set(names) <= set(CONFIGURATIONS)
+    ):
+        raise argparse.ArgumentTypeError(f"{text!r}: expected a number, or one per configuration as C=5,R1=3,R2=5")
+    return int(text) if single else {name: int(number) for name, number in pairs}
+
+
+def selected_repetitions(repetitions: Repetitions, configurations: Sequence[str]) -> Repetitions:
+    """The repetitions as the run file records them: one number when all are equal, else one per configuration.
+
+    HarnessError when the configurations named are not exactly those that run.
+    """
+    if isinstance(repetitions, int):
+        return repetitions
+    if set(repetitions) != set(configurations):
+        raise HarnessError(
+            f"--repetitions names {', '.join(repetitions)}, but the configurations run are {', '.join(configurations)}"
+        )
+    if len(set(repetitions.values())) == 1:
+        return next(iter(repetitions.values()))
+    return {name: repetitions[name] for name in CONFIGURATIONS if name in repetitions}
+
+
+def plan(
+    question_ids: Sequence[str], configurations: Sequence[str], repetitions: Repetitions, seed: int
+) -> list[tuple]:
     """Every (question, configuration, repetition), in an order drawn with `seed` (protocol, section 3)."""
-    items = [(q, c, r) for q in question_ids for c in configurations for r in range(1, repetitions + 1)]
+    counts = dict.fromkeys(configurations, repetitions) if isinstance(repetitions, int) else repetitions
+    items = [(q, c, r) for q in question_ids for c in configurations for r in range(1, counts[c] + 1)]
     random.Random(seed).shuffle(items)
     return items
 
@@ -555,7 +600,7 @@ async def run_one(
         turns, guarded_text, guarded_cited, rejections = (raw,), None, None, []
     seconds = time.perf_counter() - start
     required, acceptable = question["required"], question.get("acceptable", [])
-    neutral = cited_identifiers(question["text"])
+    neutral = cited_identifiers(question["text"], repository_pattern(repository))
     raw_scores = metrics.score(raw.cited, required, acceptable, graph, neutral)
     guarded = None if guarded_cited is None else metrics.score(guarded_cited, required, acceptable, graph, neutral)
     record: dict[str, Any] = {
@@ -680,7 +725,13 @@ def main(
     )
     parser.add_argument("--questions", nargs="+", help="question identifiers (default: all of the set)")
     parser.add_argument("--configurations", nargs="+", choices=CONFIGURATIONS, default=list(CONFIGURATIONS))
-    parser.add_argument("--repetitions", type=int, default=REPETITIONS)
+    parser.add_argument(
+        "--repetitions",
+        type=parse_repetitions,
+        default=REPETITIONS,
+        metavar="N|C=N,R1=N,R2=N",
+        help=f"runs of each question, for every configuration or for each one (default {REPETITIONS})",
+    )
     parser.add_argument("--seed", type=int, help="seed of the order of the runs (default: drawn and recorded)")
     parser.add_argument(
         "--purpose",
@@ -697,6 +748,7 @@ def main(
             raise HarnessError(f"no case study folder {case_study}")
         if args.r2_chars_per_token <= 0:
             raise HarnessError("--r2-chars-per-token must be positive")
+        repetitions = selected_repetitions(args.repetitions, args.configurations)
         questions = _load_questions(args.questions, args.question_set)
         if model is None:
             model = model_from_environment(env)
@@ -710,7 +762,7 @@ def main(
             "questions_file": QUESTION_SETS[args.question_set].relative_to(ROOT).as_posix(),
             "questions": [q["id"] for q in questions],
             "configurations": list(args.configurations),
-            "repetitions": args.repetitions,
+            "repetitions": repetitions,
         }
         header["case_study"] = case_study
         budget = r2_budget(header.get("context_length"), args.r2_chars_per_token)
@@ -734,7 +786,7 @@ def main(
             file=sys.stderr,
         )
     done = {(r["question"], r["configuration"], r["repetition"]) for r in document["runs"]}
-    order = plan(list(by_id), args.configurations, args.repetitions, document["order_seed"])
+    order = plan(list(by_id), args.configurations, repetitions, document["order_seed"])
     new_runs = 0
     for index, (question_id, configuration, repetition) in enumerate(order, start=1):
         if (question_id, configuration, repetition) in done:

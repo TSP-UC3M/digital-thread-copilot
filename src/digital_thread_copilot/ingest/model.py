@@ -16,7 +16,7 @@ import rdflib
 import sysmlpy
 from rdflib.namespace import DCTERMS, RDF
 
-from digital_thread_copilot.core.graph import DTC, GPCA
+from digital_thread_copilot.core.graph import DTC, THREAD
 
 SHORT_NAME = re.compile(r"^<'([^']+)'>$")
 
@@ -56,7 +56,7 @@ def map_model(model) -> rdflib.Graph:
         (port_defs, port_ids, DTC.PortDefinition),
     ):
         for name, definition in definitions.items():
-            node = GPCA[ids[name]]
+            node = THREAD[ids[name]]
             graph.add((node, RDF.type, rdf_class))
             graph.add((node, DCTERMS.identifier, rdflib.Literal(ids[name])))
             graph.add((node, DCTERMS.title, rdflib.Literal(name)))
@@ -66,20 +66,20 @@ def map_model(model) -> rdflib.Graph:
     for name, part in part_defs.items():
         for port in (child for child in part.children if type(child).__name__ == "Port"):
             definition = lookup(port_defs, port._typed_by_name, "port definition")
-            graph.add((GPCA[part_ids[name]], DTC.hasPort, GPCA[port_ids[definition.name]]))
+            graph.add((THREAD[part_ids[name]], DTC.hasPort, THREAD[port_ids[definition.name]]))
 
     for usage in (r for r in requirements if not r._is_definition and r.name and not r.requirement):
         requirement = lookup(requirement_ids, usage._typed_by_name, "requirement definition")
-        node = GPCA[f"{requirement}/{usage.name}"]
+        node = THREAD[f"{requirement}/{usage.name}"]
         graph.add((node, RDF.type, DTC.RequirementUsage))
         graph.add((node, DCTERMS.title, rdflib.Literal(usage.name)))
-        graph.add((node, DTC.usageOf, GPCA[requirement]))
+        graph.add((node, DTC.usageOf, THREAD[requirement]))
 
     for satisfy in (r for r in requirements if r.requirement):
         requirement = lookup(usage_ids, satisfy.requirement, "requirement usage")
         for chain in satisfy.satisfying:
             part = satisfying_part(chain, part_defs, part_usages)
-            graph.add((GPCA[part_ids[part]], DTC.satisfies, GPCA[requirement]))
+            graph.add((THREAD[part_ids[part]], DTC.satisfies, THREAD[requirement]))
 
     names = {**part_ids, **usage_ids}
     for dependency in (c for c in children if type(c).__name__ == "Dependency"):
@@ -87,7 +87,7 @@ def map_model(model) -> rdflib.Graph:
             for supplier in dependency.suppliers:
                 source = lookup(names, client, "dependency client")
                 target = lookup(names, supplier, "dependency supplier")
-                graph.add((GPCA[source], DTC.dependsOn, GPCA[target]))
+                graph.add((THREAD[source], DTC.dependsOn, THREAD[target]))
     return graph
 
 

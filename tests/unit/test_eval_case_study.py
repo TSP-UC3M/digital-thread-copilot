@@ -240,3 +240,49 @@ def test_the_link_to_the_protocol_works_from_a_page_in_a_subfolder():
     assert "](../evaluation-protocol.md)" in analysis.relink(page, docs / "evaluation" / "v2-scale-results.md")
     assert analysis.relink(page, docs / "05-evaluation.md") == page
     assert analysis.relink(page, ROOT / "out.md") == page
+
+
+def _main_with_repetitions(out, repetitions, *more):
+    arguments = ["--out", str(out), "--questions", "Q01", "--seed", "1", "--repetitions", repetitions, *more]
+    return run.main(arguments, model=RecordingModel(), environ={})
+
+
+def test_each_configuration_has_its_number_of_repetitions(tmp_path):
+    out = tmp_path / "runs.json"
+    assert _main_with_repetitions(out, "R2=2,C=2,R1=1", "--limit", "2") == 0
+    assert _main_with_repetitions(out, "C=2,R1=1,R2=2") == 0  # the same command in another order resumes
+    document = json.loads(out.read_text("utf-8"))
+    assert document["selection"]["repetitions"] == {"C": 2, "R1": 1, "R2": 2}
+    keys = sorted((r["configuration"], r["repetition"]) for r in document["runs"])
+    assert keys == [("C", 1), ("C", 2), ("R1", 1), ("R2", 1), ("R2", 2)]
+
+
+def test_equal_repetitions_are_recorded_as_one_number_as_before(tmp_path):
+    out = tmp_path / "runs.json"
+    assert _main_with_repetitions(out, "1") == 0
+    assert json.loads(out.read_text("utf-8"))["selection"]["repetitions"] == 1
+    assert _main_with_repetitions(out, "C=1,R1=1,R2=1") == 0
+    assert _main_with_repetitions(out, "C=2,R1=1,R2=1") == 2
+
+
+def test_one_number_gives_the_order_of_runs_of_version_2():
+    equal = run.plan(["Q01", "Q02"], run.CONFIGURATIONS, dict.fromkeys(run.CONFIGURATIONS, 3), 7)
+    assert run.plan(["Q01", "Q02"], run.CONFIGURATIONS, 3, 7) == equal
+    document = json.loads((ROOT / "eval" / "runs" / "v2-scale.json").read_text(encoding="utf-8"))
+    selection = document["selection"]
+    order = run.plan(
+        selection["questions"], selection["configurations"], selection["repetitions"], document["order_seed"]
+    )
+    assert order == [(r["question"], r["configuration"], r["repetition"]) for r in document["runs"]]
+
+
+@pytest.mark.parametrize("text", ["0", "x", "", "C=0", "C=1,C=2", "C", "C=1,R1", "X=1", "C=1=2", "-1", "3,3"])
+def test_wrong_repetitions_are_refused(text):
+    with pytest.raises(run.argparse.ArgumentTypeError, match="expected a number"):
+        run.parse_repetitions(text)
+
+
+def test_the_repetitions_name_the_configurations_that_run(tmp_path, capsys):
+    assert _main_with_repetitions(tmp_path / "runs.json", "C=2,R1=1") == 2
+    assert "the configurations run are C, R1, R2" in capsys.readouterr().err
+    assert _main_with_repetitions(tmp_path / "c.json", "C=2", "--configurations", "C") == 0

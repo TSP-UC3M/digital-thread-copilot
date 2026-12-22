@@ -8,10 +8,10 @@ Ce que le projet voulait faire, ce qui a été fait et ce qui a été mesuré, a
 
 | | [Version 1](v1.md) | [Version 2](v2.md) | [Version 3](v3.md) |
 | --- | --- | --- | --- |
-| But | Montrer qu'un copilote limité à des outils sur un graphe répond mieux que le même modèle seul | Corriger les questions où la version 1 échouait, et tester un cas d'étude plus grand | Vérifier le résultat dans un autre domaine, avec assez de questions pour conclure |
+| But | Montrer qu'un copilote limité à des outils sur un graphe répond mieux que le même modèle seul | Corriger les questions où la version 1 échouait, et tester un cas d'étude plus grand | Vérifier le résultat dans un autre domaine, et trouver quand un graphe vaut la peine |
 | État | Livrée (`v1.0.0`) et soutenue le 2026-12-10 | Publiée (`v2.0.0`) le 2026-12-20 | Planifiée, rien n'est encore mesuré |
-| Cas d'étude | Pompe à perfusion, 12 exigences | Le même, puis agrandi à 60 exigences | La pompe, et un système de feux et de régulation de vitesse automobile d'environ 50 exigences |
-| Questions | 20 gelées | Les mêmes 20, 10 held-out, 20 sur le cas agrandi | 40 held-out par cas d'étude |
+| Cas d'étude | Pompe à perfusion, 12 exigences | Le même, puis agrandi à 60 exigences | La pompe agrandie, des feux automobiles (environ 50 exigences) et un fil généré de 1 008 exigences |
+| Questions | 20 gelées | Les mêmes 20, 10 held-out, 20 sur le cas agrandi | 40 nouvelles par cas d'étude |
 | Rappel du copilote | 0,900 | 1,000 gelées, 0,833 held-out, 0,907 cas agrandi | Non mesuré |
 | Précision du copilote | 0,768 | 0,976 gelées, 0,906 held-out, 0,927 cas agrandi | Non mesurée |
 | Hypothèse | Rejetée | Acceptée sur les questions gelées et sur le cas agrandi, pas sur les questions held-out | Ouverte |
@@ -34,3 +34,5 @@ L'hypothèse est acceptée quand quatre seuils sont atteints ensemble : un rappe
 moins 0,90, une hallucination d'au plus 5 %, et un rappel significativement plus élevé que celui de R2 (p < 0,05). Les
 détails sont dans le [protocole d'évaluation](../evaluation-protocol.md). Les questions held-out sont des questions
 gardées à part, jamais utilisées pour régler l'agent.
+
+<span class="v3">La version 3 utilise cinq seuils, sur deux tailles de fil et deux modèles de langage : voir [sa page](v3.md).</span>

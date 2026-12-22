@@ -10,7 +10,7 @@ import rdflib
 from rdflib.namespace import DCTERMS, RDF
 
 from digital_thread_copilot.__main__ import ReferenceModelExecutor, case_study_repository
-from digital_thread_copilot.core.graph import DTC, GPCA, OSLC_QM, GraphRepository
+from digital_thread_copilot.core.graph import DTC, OSLC_QM, THREAD, GraphRepository
 from digital_thread_copilot.core.tools import call, test_results
 
 
@@ -29,18 +29,18 @@ class FakeExecutor:
 def small_graph() -> GraphRepository:
     graph = rdflib.Graph()
     for identifier, rdf_type in (("Y-R1", DTC.Requirement), ("Y-T1", DTC.TestCase), ("Y-T2", DTC.TestCase)):
-        node = GPCA[identifier]
+        node = THREAD[identifier]
         graph += [
             (node, RDF.type, rdf_type),
             (node, DCTERMS.identifier, rdflib.Literal(identifier)),
             (node, DCTERMS.title, rdflib.Literal(f"Title of {identifier}")),
         ]
-    graph += [(GPCA["Y-T1"], DTC.verifies, GPCA["Y-R1"]), (GPCA["Y-T2"], DTC.verifies, GPCA["Y-R1"])]
-    result = GPCA["Y-T1-RES"]
+    graph += [(THREAD["Y-T1"], DTC.verifies, THREAD["Y-R1"]), (THREAD["Y-T2"], DTC.verifies, THREAD["Y-R1"])]
+    result = THREAD["Y-T1-RES"]
     graph += [
         (result, RDF.type, DTC.TestResult),
         (result, DCTERMS.identifier, rdflib.Literal("Y-T1-RES")),
-        (result, DTC.reportsOn, GPCA["Y-T1"]),
+        (result, DTC.reportsOn, THREAD["Y-T1"]),
         (result, OSLC_QM.status, rdflib.Literal("not-run")),
     ]
     repository = GraphRepository()

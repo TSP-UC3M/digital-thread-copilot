@@ -15,7 +15,7 @@ import pytest
 import rdflib
 from rdflib.namespace import DCTERMS, RDF
 
-from digital_thread_copilot.core.graph import DTC, GPCA, OSLC_QM, GraphRepository
+from digital_thread_copilot.core.graph import DTC, OSLC_QM, THREAD, GraphRepository
 from digital_thread_copilot.core.tools import TOOLS, Tool, ToolError, call, query_graph
 from digital_thread_copilot.ingest.model import ModelAdapter
 from digital_thread_copilot.ingest.pipeline import Source, ingest
@@ -37,14 +37,14 @@ def ask(repository: GraphRepository, query: str) -> dict:
 def small() -> GraphRepository:
     graph = rdflib.Graph()
     for number in range(1, REQUIREMENTS + 1):
-        node = GPCA[f"X-R{number:03d}"]
+        node = THREAD[f"X-R{number:03d}"]
         graph += [(node, RDF.type, DTC.Requirement), (node, DCTERMS.identifier, rdflib.Literal(f"X-R{number:03d}"))]
     for test_case, requirement, status in (("X-T1", "X-R001", "passed"), ("X-T2", "X-R002", "failed")):
-        node, result = GPCA[test_case], GPCA[f"{test_case}-RES"]
+        node, result = THREAD[test_case], THREAD[f"{test_case}-RES"]
         graph += [
             (node, RDF.type, DTC.TestCase),
             (node, DCTERMS.identifier, rdflib.Literal(test_case)),
-            (node, DTC.verifies, GPCA[requirement]),
+            (node, DTC.verifies, THREAD[requirement]),
             (result, RDF.type, DTC.TestResult),
             (result, DCTERMS.identifier, rdflib.Literal(f"{test_case}-RES")),
             (result, DTC.reportsOn, node),
@@ -145,7 +145,7 @@ def test_a_prefix_line_may_repeat_a_fixed_prefix(small):
         ("SELECT * FROM NAMED <https://example.org/graph.ttl> WHERE { ?s ?p ?o }", "FROM and FROM NAMED"),
         ("BASE <https://example.org/> SELECT ?s WHERE { ?s ?p ?o }", "BASE is not allowed"),
         ("PREFIX ex: <https://example.org/> SELECT ?s WHERE { ?s a ex:Thing }", "PREFIX ex:"),
-        (f"PREFIX dtc: <{GPCA}> SELECT ?s WHERE {{ ?s a dtc:Requirement }}", "PREFIX dtc:"),
+        (f"PREFIX dtc: <{THREAD}> SELECT ?s WHERE {{ ?s a dtc:Requirement }}", "PREFIX dtc:"),
         ("SELECT ?s WHERE { ?s a schema:Thing }", "unknown prefix in schema:Thing"),
         ("SELECT ?s WHERE { ?s a :Thing }", "unknown prefix in :Thing"),
         ("SELEC ?s WHERE { ?s ?p ?o }", "does not parse"),
