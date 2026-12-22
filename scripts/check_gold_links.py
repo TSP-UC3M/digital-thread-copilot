@@ -21,17 +21,18 @@ GPCA = ROOT / "data" / "gpca"
 COLUMNS = ["source_id", "relation", "target_id", "author", "reviewer"]
 
 
-def expected_links(gpca: pathlib.Path = GPCA) -> tuple[set[str], set[tuple[str, str, str]]]:
+def expected_links(folder: pathlib.Path = GPCA) -> tuple[set[str], set[tuple[str, str, str]]]:
     """Return the identifiers of D2 to D4 and the links of the model and of the test cases."""
-    model = (gpca / "model" / "gpca.sysml").read_text(encoding="utf-8")
-    suite = yaml.safe_load((gpca / "tests" / "test-cases.yaml").read_text(encoding="utf-8"))["test_cases"]
-    requirements = yaml.safe_load((gpca / "requirements.yaml").read_text(encoding="utf-8"))["requirements"]
+    (model_file,) = (folder / "model").glob("*.sysml")  # one model per case study
+    model = model_file.read_text(encoding="utf-8")
+    suite = yaml.safe_load((folder / "tests" / "test-cases.yaml").read_text(encoding="utf-8"))["test_cases"]
+    requirements = yaml.safe_load((folder / "requirements.yaml").read_text(encoding="utf-8"))["requirements"]
     definition = r"^\s*(?:part|port|requirement) def <'([^']+)'> (\w+)"
     short = {name: ident for ident, name in re.findall(definition, model, re.M)}
     usage = {name: short[kind] for name, kind in re.findall(r"^\s*(?:part|requirement) (\w+) : (\w+);", model, re.M)}
     ids = {r["id"] for r in requirements} | {t["id"] for t in suite} | {i for i in short.values() if "-ME" in i}
     names = short | usage
-    satisfy = re.findall(r"^\s*satisfy (\w+) by pump\.(\w+);", model, re.M)
+    satisfy = re.findall(r"^\s*satisfy (\w+) by (?:\w+\.)*(\w+);", model, re.M)
     depend = re.findall(r"^\s*dependency from (\w+) to (\w+);", model, re.M)
     links = {(usage[part], "satisfies", usage[req]) for req, part in satisfy}
     links |= {(names[a], "depends-on", names[b]) for a, b in depend}

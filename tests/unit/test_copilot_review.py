@@ -27,7 +27,7 @@ from digital_thread_copilot.copilot.review import (
     working_copy_changes,
     working_copy_request,
 )
-from digital_thread_copilot.core.graph import DTC, GPCA, GraphRepository
+from digital_thread_copilot.core.graph import DTC, THREAD, GraphRepository
 from digital_thread_copilot.core.tools import TOOLS, ToolError, call, schemas
 from digital_thread_copilot.core.tools import change_review as tool
 
@@ -81,11 +81,11 @@ class ScriptedModel:
 def small_graph(artifacts: dict = ARTIFACTS, links: list = LINKS) -> GraphRepository:
     graph = rdflib.Graph()
     for identifier, (rdf_type, title) in artifacts.items():
-        node = GPCA[identifier]
+        node = THREAD[identifier]
         graph += [(node, RDF.type, rdf_type), (node, DCTERMS.identifier, rdflib.Literal(identifier))]
         if title:
             graph.add((node, DCTERMS.title, rdflib.Literal(title)))
-    graph += [(GPCA[source], predicate, GPCA[target]) for source, predicate, target in links]
+    graph += [(THREAD[source], predicate, THREAD[target]) for source, predicate, target in links]
     repository = GraphRepository()
     repository.load(graph)
     return repository

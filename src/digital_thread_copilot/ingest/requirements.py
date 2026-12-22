@@ -12,7 +12,7 @@ import rdflib
 import yaml
 from rdflib.namespace import DCTERMS, RDF
 
-from digital_thread_copilot.core.graph import DTC, GPCA
+from digital_thread_copilot.core.graph import DTC, THREAD
 
 
 class RequirementsAdapter:
@@ -34,7 +34,7 @@ class RequirementsAdapter:
             raise ValueError(f"schema violation at {list(error.absolute_path)}: {error.message}") from error
         graph = rdflib.Graph()
         for item in document["requirements"]:
-            node = GPCA[item["id"]]
+            node = THREAD[item["id"]]
             graph.add((node, RDF.type, DTC.Requirement))
             graph.add((node, DCTERMS.identifier, rdflib.Literal(item["id"])))
             graph.add((node, DCTERMS.title, rdflib.Literal(item["name"])))

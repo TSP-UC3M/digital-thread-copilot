@@ -11,7 +11,12 @@ from rdflib.namespace import DCTERMS, RDF
 from rdflib.term import Node
 
 DTC = rdflib.Namespace("https://tsp-uc3m.github.io/digital-thread-copilot/ontology#")
-GPCA = rdflib.Namespace("https://tsp-uc3m.github.io/digital-thread-copilot/gpca/")
+THREAD = rdflib.Namespace("https://tsp-uc3m.github.io/digital-thread-copilot/gpca/")
+"""Namespace of the artifacts of every case study (plan step V3-2); each one is told apart by its identifier.
+
+The address keeps the name of the first case study, and so does its prefix `gpca` in the queries: the competency
+questions, the description of the tool `query_graph` and the replay recordings are written with them.
+"""
 OSLC_QM = rdflib.Namespace("http://open-services.net/ns/qm#")
 
 
@@ -20,7 +25,7 @@ class GraphRepository:
 
     def __init__(self) -> None:
         self._graph = rdflib.Graph()
-        for prefix, namespace in (("dtc", DTC), ("gpca", GPCA), ("dcterms", DCTERMS), ("oslc_qm", OSLC_QM)):
+        for prefix, namespace in (("dtc", DTC), ("gpca", THREAD), ("dcterms", DCTERMS), ("oslc_qm", OSLC_QM)):
             self._graph.bind(prefix, namespace)
 
     def __len__(self) -> int:

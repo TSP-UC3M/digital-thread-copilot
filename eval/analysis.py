@@ -65,7 +65,7 @@ EPSILON = 1e-12
 REQUIREMENTS = ROOT / "data" / "gpca" / "requirements.yaml"
 # Suffix of the identifier of a recorded test result (GPCA-T01 has the result GPCA-T01-RES).
 RESULT_SUFFIX = "-RES"
-TEST_CASE = re.compile(r"GPCA-T\d+")
+TEST_CASE = re.compile(r"[A-Z][A-Z0-9]*-T\d+")
 SETUP_FIELDS = (
     "model",
     "model_version",

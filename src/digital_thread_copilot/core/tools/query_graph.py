@@ -21,13 +21,13 @@ from rdflib.plugins.sparql.parserutils import CompValue
 from rdflib.plugins.sparql.sparql import Query
 from rdflib.term import Node
 
-from digital_thread_copilot.core.graph import DTC, GPCA, OSLC_QM, GraphRepository
+from digital_thread_copilot.core.graph import DTC, OSLC_QM, THREAD, GraphRepository
 from digital_thread_copilot.core.tools.artifacts import ToolError
 
 NAME = "query_graph"
 PREFIXES = {
     "dtc": str(DTC),
-    "gpca": str(GPCA),
+    "gpca": str(THREAD),
     "dcterms": str(DCTERMS),
     "oslc_qm": str(OSLC_QM),
     "rdf": str(RDF),
