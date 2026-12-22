@@ -328,3 +328,12 @@ def test_the_prefix_is_read_from_the_requirement_file(text, prefix):
 
 def test_the_messages_of_the_pump_are_unchanged():
     assert run.with_prefix(run.R2_SYSTEM_MESSAGE, "GPCA") == run.R2_SYSTEM_MESSAGE
+
+
+@pytest.mark.parametrize("name", run.V3_SHA256)
+def test_a_question_set_of_version_3_is_frozen_and_runs_on_its_case_study(name):
+    assert run.frozen_questions(name) is True
+    assert run.freeze_of(name) == f"sha256:{run.V3_SHA256[name]}"
+    document = run.yaml.safe_load(run.QUESTION_SETS[name].read_text(encoding="utf-8"))
+    assert document["reference_links"] == f"{run.CASE_STUDIES[name]}/gold-links.csv"
+    assert len(document["questions"]) == 40
