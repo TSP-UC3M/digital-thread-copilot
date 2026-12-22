@@ -163,3 +163,16 @@ def test_every_listing_of_the_grown_pump_case_study_is_given_whole(grown):
     for kind in ("requirement", "model_element", "test_case"):
         assert "error" not in tools("list_artifacts", {"kind": kind})
     assert "error" not in tools("coverage_matrix", {})
+
+
+def test_an_identifier_of_a_new_case_study_is_checked_too(monkeypatch):
+    class Scripted:
+        name = "scripted"
+
+        async def run(self, question, system, tools, invoke):
+            invoke.new_step()
+            return invoke("trace", {"id": "NEW-R01"}).get("error", "")
+
+    monkeypatch.setattr("digital_thread_copilot.copilot.agent.identifiers", lambda repository: {None: "NEW-R02"})
+    answer = asyncio.run(Agent(GraphRepository(), Scripted()).answer("Which requirements are not tested?"))
+    assert "NEW-R01 is not in the question" in answer.text
