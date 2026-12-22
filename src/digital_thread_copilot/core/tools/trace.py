@@ -65,7 +65,7 @@ def run(repository: GraphRepository, id: str) -> dict:
     names = identifiers(repository)
     links = []
     for direction, sparql in (("outgoing", _OUTGOING), ("incoming", _INCOMING)):
-        for predicate, other in repository.query(sparql, {"node": artifact.node}):
+        for predicate, other in repository.select(sparql, {"node": artifact.node}):
             if predicate not in RELATIONS or other not in names:
                 continue
             try:
