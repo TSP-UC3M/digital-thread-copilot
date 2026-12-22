@@ -1,0 +1,301 @@
+# Reference questions of version 3 on the car lights case study (plan step V3-4b).
+# Written by an AI assistant from the reference links only, without reading the code of the agent, the
+# descriptions of its tools or any run file, and before any run on them. The author knew from the plan that the
+# agent is corrected on a chained question (H09), so part of the questions need several steps.
+# Same schema as eval/questions.yaml with the changes checked by tests/unit/test_eval_questions_v3_car.py: case
+# study "car" and its reference links, 40 questions V01 to V40, author code "AI" and reviewer "FL"
+# (Ferdinand Lacroix). Reference answers derived from data/car/gold-links.csv with the rules below,
+# which are those of eval/questions.yaml, and computed again by the test.
+# Reviewed by Ferdinand Lacroix on 2026-12-22. Frozen by the SHA-256 written in
+# tests/unit/test_eval_questions_v3_car.py.
+# Every text value is quoted (ADR-0005).
+schema_version: 1
+case_study: "car"
+reference_links: "data/car/gold-links.csv"
+rules:
+  - "A depends-on B: A is affected when B changes, transitively."
+  - "A changed model element affects the requirements satisfied by itself and by the elements that depend on it, then the requirements that depend on those."
+  - "Affected requirements affect the test cases that verify them."
+  - "A changed requirement affects the elements that satisfy it and those that satisfy the requirements that depend on it."
+  - "Acceptable identifiers are those a correct justification may cite (changed element, elements on the path, witnesses); they are never counted as errors."
+questions:
+  - id: "V01"
+    kind: "traceability"
+    text: "Which test cases verify requirement CAR-R15?"
+    required: ["CAR-T18", "CAR-T19", "CAR-T20"]
+    acceptable: []
+    author: "AI"
+    reviewer: "FL"
+  - id: "V02"
+    kind: "traceability"
+    text: "Which model elements satisfy CAR-R08?"
+    required: ["CAR-ME03", "CAR-ME04", "CAR-ME19", "CAR-ME22"]
+    acceptable: []
+    author: "AI"
+    reviewer: "FL"
+  - id: "V03"
+    kind: "traceability"
+    text: "Which requirements does CAR-ME16 satisfy?"
+    required: ["CAR-R36", "CAR-R49", "CAR-R50", "CAR-R51", "CAR-R52"]
+    acceptable: []
+    author: "AI"
+    reviewer: "FL"
+  - id: "V04"
+    kind: "traceability"
+    text: "Which requirements does CAR-T08 verify?"
+    required: ["CAR-R05", "CAR-R06"]
+    acceptable: []
+    author: "AI"
+    reviewer: "FL"
+  - id: "V05"
+    kind: "traceability"
+    text: "Which requirements are satisfied by both CAR-ME02 and CAR-ME04?"
+    required: ["CAR-R01", "CAR-R05", "CAR-R07"]
+    acceptable: []
+    author: "AI"
+    reviewer: "FL"
+  - id: "V06"
+    kind: "traceability"
+    text: "Which model elements satisfy a requirement verified by CAR-T19?"
+    required: ["CAR-ME05", "CAR-ME06", "CAR-ME18", "CAR-ME22", "CAR-ME30"]
+    acceptable: ["CAR-R15", "CAR-R19"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V07"
+    kind: "traceability"
+    text: "Which test cases verify a requirement satisfied by CAR-ME10?"
+    required: ["CAR-T40", "CAR-T41", "CAR-T42", "CAR-T43", "CAR-T44", "CAR-T45", "CAR-T46", "CAR-T50"]
+    acceptable: ["CAR-R31", "CAR-R32", "CAR-R33", "CAR-R34", "CAR-R35", "CAR-R36", "CAR-R37", "CAR-R41", "CAR-R47"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V08"
+    kind: "traceability"
+    text: "Which model elements satisfy exactly one requirement?"
+    required: ["CAR-ME12", "CAR-ME19", "CAR-ME23", "CAR-ME25", "CAR-ME27", "CAR-ME30", "CAR-ME32"]
+    acceptable: ["CAR-R08", "CAR-R17", "CAR-R18", "CAR-R19", "CAR-R25", "CAR-R40", "CAR-R51"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V09"
+    kind: "traceability"
+    text: "Which test cases verify more than one requirement?"
+    required: ["CAR-T01", "CAR-T04", "CAR-T05", "CAR-T08", "CAR-T19", "CAR-T23", "CAR-T37"]
+    acceptable: ["CAR-R01", "CAR-R03", "CAR-R05", "CAR-R06", "CAR-R10", "CAR-R13", "CAR-R15", "CAR-R17", "CAR-R19", "CAR-R27"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V10"
+    kind: "traceability"
+    text: "Which requirements are satisfied by exactly one model element?"
+    required: ["CAR-R10", "CAR-R11", "CAR-R13", "CAR-R21", "CAR-R28", "CAR-R35", "CAR-R37", "CAR-R42"]
+    acceptable: ["CAR-ME03", "CAR-ME04", "CAR-ME09", "CAR-ME10", "CAR-ME13", "CAR-ME15"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V11"
+    kind: "traceability"
+    text: "Which other model elements satisfy at least one of the requirements that CAR-ME09 satisfies?"
+    required: ["CAR-ME17", "CAR-ME18", "CAR-ME24"]
+    acceptable: ["CAR-R29", "CAR-R30", "CAR-R42", "CAR-R48"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V12"
+    kind: "traceability"
+    text: "How many requirements does CAR-ME14 satisfy? List them."
+    required: ["CAR-R41", "CAR-R43", "CAR-R44", "CAR-R45", "CAR-R46", "CAR-R47"]
+    acceptable: []
+    author: "AI"
+    reviewer: "FL"
+  - id: "V13"
+    kind: "traceability"
+    text: "Which test cases verify a requirement that depends directly on CAR-R19?"
+    required: ["CAR-T18", "CAR-T19", "CAR-T20", "CAR-T21", "CAR-T22", "CAR-T23", "CAR-T36", "CAR-T37", "CAR-T51"]
+    acceptable: ["CAR-R15", "CAR-R16", "CAR-R17", "CAR-R20", "CAR-R27", "CAR-R43"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V14"
+    kind: "impact"
+    text: "Which model elements are affected, directly or indirectly, if CAR-ME16 changes?"
+    required: ["CAR-ME10", "CAR-ME11", "CAR-ME13"]
+    acceptable: []
+    author: "AI"
+    reviewer: "FL"
+  - id: "V15"
+    kind: "impact"
+    text: "Which model elements depend, directly or indirectly, on CAR-ME23?"
+    required: ["CAR-ME05", "CAR-ME06", "CAR-ME07", "CAR-ME08", "CAR-ME13"]
+    acceptable: []
+    author: "AI"
+    reviewer: "FL"
+  - id: "V16"
+    kind: "impact"
+    text: "Which requirements depend, directly or indirectly, on CAR-R32?"
+    required: ["CAR-R33", "CAR-R34", "CAR-R35", "CAR-R36", "CAR-R47"]
+    acceptable: []
+    author: "AI"
+    reviewer: "FL"
+  - id: "V17"
+    kind: "impact"
+    text: "Which requirements are impacted, directly or indirectly, if CAR-ME09 changes?"
+    required: ["CAR-R21", "CAR-R22", "CAR-R27", "CAR-R29", "CAR-R30", "CAR-R42", "CAR-R45", "CAR-R48"]
+    acceptable: ["CAR-ME13"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V18"
+    kind: "impact"
+    text: "Which test cases must be re-run, directly or indirectly, if CAR-ME07 changes?"
+    required: ["CAR-T28", "CAR-T29", "CAR-T30", "CAR-T36", "CAR-T37", "CAR-T52"]
+    acceptable: ["CAR-ME13", "CAR-R21", "CAR-R22", "CAR-R27", "CAR-R45"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V19"
+    kind: "impact"
+    text: "How many test cases must be re-run, directly or indirectly, if CAR-ME29 changes? List them."
+    required: ["CAR-T31", "CAR-T32", "CAR-T33", "CAR-T34", "CAR-T35", "CAR-T49"]
+    acceptable: ["CAR-ME08", "CAR-ME12", "CAR-R23", "CAR-R24", "CAR-R25", "CAR-R26", "CAR-R40", "CAR-R44"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V20"
+    kind: "impact"
+    text: "Which model elements must be reviewed, directly or indirectly, if CAR-R30 changes?"
+    required: ["CAR-ME09", "CAR-ME13", "CAR-ME18", "CAR-ME24", "CAR-ME31"]
+    acceptable: ["CAR-ME05", "CAR-ME06", "CAR-ME07", "CAR-ME08", "CAR-ME10", "CAR-ME20", "CAR-R21", "CAR-R22", "CAR-R42", "CAR-R48"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V21"
+    kind: "impact"
+    text: "Which model elements must be reviewed, directly or indirectly, if CAR-R49 changes?"
+    required: ["CAR-ME10", "CAR-ME11", "CAR-ME16", "CAR-ME21", "CAR-ME25"]
+    acceptable: ["CAR-ME13", "CAR-R36", "CAR-R50", "CAR-R51", "CAR-R52"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V22"
+    kind: "impact"
+    text: "Which test cases verify CAR-R23 or a requirement that depends on it, directly or indirectly?"
+    required: ["CAR-T31", "CAR-T32", "CAR-T33", "CAR-T34"]
+    acceptable: ["CAR-R24", "CAR-R25", "CAR-R44"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V23"
+    kind: "impact"
+    text: "On which requirements does CAR-R36 depend, directly or indirectly?"
+    required: ["CAR-R31", "CAR-R32", "CAR-R35", "CAR-R49"]
+    acceptable: []
+    author: "AI"
+    reviewer: "FL"
+  - id: "V24"
+    kind: "impact"
+    text: "On which model elements does CAR-ME11 depend, directly or indirectly?"
+    required: ["CAR-ME14", "CAR-ME15", "CAR-ME16", "CAR-ME21", "CAR-ME25", "CAR-ME26", "CAR-ME28"]
+    acceptable: []
+    author: "AI"
+    reviewer: "FL"
+  - id: "V25"
+    kind: "impact"
+    text: "Which requirements are impacted, directly or indirectly, both if CAR-ME09 changes and if CAR-ME16 changes?"
+    required: ["CAR-R21", "CAR-R22", "CAR-R27", "CAR-R45", "CAR-R48"]
+    acceptable: ["CAR-ME10", "CAR-ME11", "CAR-ME13", "CAR-R30", "CAR-R31"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V26"
+    kind: "impact"
+    text: "Which requirement has the largest number of other requirements that depend on it, directly or indirectly?"
+    required: ["CAR-R10"]
+    acceptable: ["CAR-R01", "CAR-R02", "CAR-R03", "CAR-R04", "CAR-R05", "CAR-R07", "CAR-R08", "CAR-R09", "CAR-R12", "CAR-R13", "CAR-R22"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V27"
+    kind: "impact"
+    text: "Which requirements are impacted, directly or indirectly, if CAR-ME27 changes?"
+    required: ["CAR-R23", "CAR-R24", "CAR-R25", "CAR-R26", "CAR-R44"]
+    acceptable: ["CAR-ME08"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V28"
+    kind: "coverage"
+    text: "Which requirements satisfied by CAR-ME10 have no test?"
+    required: ["CAR-R35", "CAR-R47"]
+    acceptable: []
+    author: "AI"
+    reviewer: "FL"
+  - id: "V29"
+    kind: "coverage"
+    text: "Which requirements satisfied by CAR-ME08 are not verified by any test case?"
+    required: ["CAR-R25", "CAR-R44"]
+    acceptable: []
+    author: "AI"
+    reviewer: "FL"
+  - id: "V30"
+    kind: "coverage"
+    text: "How many requirements satisfied by CAR-ME02 are verified by exactly one test case? List them."
+    required: ["CAR-R02", "CAR-R04", "CAR-R07", "CAR-R12"]
+    acceptable: ["CAR-T03", "CAR-T06", "CAR-T10", "CAR-T14"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V31"
+    kind: "coverage"
+    text: "Which requirements satisfied by CAR-ME05 are verified by more than one test case?"
+    required: ["CAR-R06", "CAR-R14", "CAR-R15", "CAR-R17", "CAR-R18", "CAR-R19"]
+    acceptable: ["CAR-T08", "CAR-T09", "CAR-T16", "CAR-T17", "CAR-T18", "CAR-T19", "CAR-T20", "CAR-T22", "CAR-T23", "CAR-T24", "CAR-T25", "CAR-T26", "CAR-T27", "CAR-T37"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V32"
+    kind: "coverage"
+    text: "Which model elements satisfy three or more requirements and have a test for every requirement they satisfy?"
+    required: ["CAR-ME02", "CAR-ME04", "CAR-ME05", "CAR-ME13", "CAR-ME17", "CAR-ME18", "CAR-ME24"]
+    acceptable: ["CAR-R01", "CAR-R02", "CAR-R03", "CAR-R04", "CAR-R05", "CAR-R06", "CAR-R07", "CAR-R08", "CAR-R10", "CAR-R11", "CAR-R12", "CAR-R14", "CAR-R15", "CAR-R16", "CAR-R17", "CAR-R18", "CAR-R19", "CAR-R21", "CAR-R22", "CAR-R27", "CAR-R29", "CAR-R30", "CAR-R31", "CAR-R33", "CAR-R34", "CAR-R48"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V33"
+    kind: "coverage"
+    text: "Which requirements are verified by more than one test case and satisfied by three or more model elements?"
+    required: ["CAR-R01", "CAR-R08", "CAR-R15", "CAR-R19"]
+    acceptable: ["CAR-ME02", "CAR-ME03", "CAR-ME04", "CAR-ME05", "CAR-ME06", "CAR-ME17", "CAR-ME18", "CAR-ME19", "CAR-ME22", "CAR-ME30", "CAR-T01", "CAR-T02", "CAR-T11", "CAR-T12", "CAR-T18", "CAR-T19", "CAR-T20", "CAR-T23", "CAR-T26", "CAR-T27", "CAR-T37"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V34"
+    kind: "coverage"
+    text: "Which untested requirements are satisfied by exactly one model element?"
+    required: ["CAR-R28", "CAR-R35", "CAR-R42"]
+    acceptable: ["CAR-ME09", "CAR-ME10", "CAR-ME15"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V35"
+    kind: "coverage"
+    text: "Which requirements that have a test depend directly on a requirement that has no test?"
+    required: ["CAR-R36", "CAR-R46"]
+    acceptable: ["CAR-R28", "CAR-R35", "CAR-T45", "CAR-T53"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V36"
+    kind: "coverage"
+    text: "Which untested requirements are impacted, directly or indirectly, if CAR-ME16 changes?"
+    required: ["CAR-R35", "CAR-R47", "CAR-R52"]
+    acceptable: ["CAR-ME10", "CAR-ME11", "CAR-ME13"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V37"
+    kind: "coverage"
+    text: "How many of the requirements that depend, directly or indirectly, on CAR-R31 are verified by exactly one test case? List them."
+    required: ["CAR-R33", "CAR-R34", "CAR-R36", "CAR-R37", "CAR-R41", "CAR-R48"]
+    acceptable: ["CAR-T43", "CAR-T44", "CAR-T45", "CAR-T46", "CAR-T50", "CAR-T54"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V38"
+    kind: "coverage"
+    text: "Which model elements do not satisfy any requirement?"
+    required: ["CAR-ME01", "CAR-ME33", "CAR-ME34", "CAR-ME35", "CAR-ME36", "CAR-ME37"]
+    acceptable: []
+    author: "AI"
+    reviewer: "FL"
+  - id: "V39"
+    kind: "coverage"
+    text: "Which model elements satisfy two or more requirements that have no test?"
+    required: ["CAR-ME08", "CAR-ME10", "CAR-ME14"]
+    acceptable: ["CAR-R25", "CAR-R35", "CAR-R44", "CAR-R47"]
+    author: "AI"
+    reviewer: "FL"
+  - id: "V40"
+    kind: "coverage"
+    text: "Which requirements satisfied by CAR-ME17 are verified by exactly one test case?"
+    required: ["CAR-R02", "CAR-R04", "CAR-R29", "CAR-R31"]
+    acceptable: ["CAR-T03", "CAR-T06", "CAR-T38", "CAR-T40"]
+    author: "AI"
+    reviewer: "FL"
