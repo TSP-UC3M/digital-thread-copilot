@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from digital_thread_copilot.__main__ import case_study_repository
 from digital_thread_copilot.copilot.agent import CASE_STUDY_PREFIXES, Agent, cited_identifiers, repository_pattern
 from digital_thread_copilot.copilot.guardrail import Guardrail, check
 from digital_thread_copilot.copilot.proposals import copilot_profile, model_path
@@ -69,6 +70,16 @@ def root(tmp_path_factory) -> Path:
 @pytest.fixture(scope="module")
 def repository(root) -> GraphRepository:
     return run.build_repository(root, TOY)
+
+
+def test_the_copilot_builds_the_graph_of_a_new_case_study(root, repository, tmp_path):
+    folder = tmp_path / "toy"
+    shutil.copytree(root / TOY, folder)
+    results = folder / "tests" / "results"
+    next(results.glob("*.xml")).rename(results / "results-computed.xml")
+    shutil.copytree(ROOT / "data" / "gpca" / "reference_model", folder / "reference_model")
+    graph = case_study_repository(gpca=folder)
+    assert set(run.identifiers(graph).values()) == set(run.identifiers(repository).values())
 
 
 def test_the_prefix_is_read_from_the_graph(repository):
