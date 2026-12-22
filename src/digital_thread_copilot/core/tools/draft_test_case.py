@@ -2,7 +2,7 @@
 
 Drafts a test case for a requirement that no test case verifies, and validates the draft against the schema
 of the test cases before proposing it. The steps come from the model when it gives them; otherwise they are
-derived from the text of the requirement, written in the form "While|When <condition>, the pump shall
+derived from the text of the requirement, written in the form "While|When <condition>, the <system> shall
 <response>." (schema of data/gpca/requirements.yaml). An invalid draft is not proposed: the result carries
 the errors, so that the agent can show them or correct the draft.
 
@@ -57,7 +57,10 @@ OUTPUT_SCHEMA = {
 
 _VERIFIED_BY = "SELECT ?t WHERE { ?t dtc:verifies ?r }"
 _TEST_CASES = "SELECT ?t WHERE { ?t a dtc:TestCase }"
-_REQUIREMENT = re.compile(r"^(?P<keyword>While|When) (?P<condition>.+?), the pump shall (?P<response>.+)$")
+_REQUIREMENT = re.compile(
+    r"^(?P<keyword>While|When) (?P<condition>.+?), "
+    r"the (?P<system>\w+(?: \w+){0,2}) shall (?P<response>.+)$"
+)
 _TEST_ID = re.compile(r"^(?P<prefix>.+-T)(?P<number>\d+)$")
 
 
@@ -104,23 +107,23 @@ def bind(schema: Mapping[str, Any]):
 
 
 def derive_steps(text: str) -> dict[str, str]:
-    """Title and steps derived from a requirement "While|When <condition>, the pump shall <response>."."""
+    """Title and steps derived from a requirement "While|When <condition>, the <system> shall <response>."."""
     match = _REQUIREMENT.match(text.strip())
     if match is None:
-        raise ToolError("the requirement text does not have the form 'While|When ..., the pump shall ...'")
-    condition, response = match["condition"], match["response"].rstrip(".")
+        raise ToolError("the requirement text does not have the form 'While|When ..., the <system> shall ...'")
+    condition, system, response = match["condition"], match["system"], match["response"].rstrip(".")
     verb, _, rest = response.partition(" ")
-    then = _sentence(f"the pump {_third_person(verb)} {rest}".rstrip())
+    then = _sentence(f"the {system} {_third_person(verb)} {rest}".rstrip())
     if match["keyword"] == "While":
         return {
             "title": _title(response),
             "given": _sentence(condition),
-            "when": "The behaviour of the pump is observed for one minute.",
+            "when": f"The behaviour of the {system} is observed for one minute.",
             "then": then,
         }
     return {
         "title": _title(response),
-        "given": "The pump is running.",
+        "given": f"The {system} is running.",
         "when": _sentence(condition),
         "then": then,
     }

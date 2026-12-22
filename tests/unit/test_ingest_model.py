@@ -8,7 +8,7 @@ import pytest
 import rdflib
 from rdflib.namespace import DCTERMS
 
-from digital_thread_copilot.core.graph import DTC, GPCA, GraphRepository
+from digital_thread_copilot.core.graph import DTC, THREAD, GraphRepository
 from digital_thread_copilot.ingest.model import ModelAdapter
 from digital_thread_copilot.ingest.pipeline import IngestError, Source, ingest
 from digital_thread_copilot.ingest.requirements import RequirementsAdapter
@@ -68,7 +68,7 @@ def test_dependencies_equal_the_reference_links(repository):
 @pytest.mark.req("FR-ING-02")
 def test_part_keeps_its_name_and_doc(repository):
     rows = repository.query(
-        "SELECT ?t ?d WHERE { ?p dcterms:title ?t ; dcterms:description ?d }", {"p": GPCA["GPCA-ME09"]}
+        "SELECT ?t ?d WHERE { ?p dcterms:title ?t ; dcterms:description ?d }", {"p": THREAD["GPCA-ME09"]}
     )
     assert [(str(t), str(d).split(".")[0]) for t, d in rows] == [("FlowSensor", "Measures the output flow rate")]
 
@@ -161,8 +161,8 @@ def test_part_definitions_are_checked_through_the_ontology(tmp_path):
     part = tmp_path / "part.ttl"
     part.write_text("", encoding="utf-8")
     graph = rdflib.Graph()
-    graph.add((GPCA["GPCA-ME99"], rdflib.RDF.type, DTC.PartDefinition))
-    graph.add((GPCA["GPCA-ME99"], DCTERMS.identifier, rdflib.Literal("GPCA-ME99")))
+    graph.add((THREAD["GPCA-ME99"], rdflib.RDF.type, DTC.PartDefinition))
+    graph.add((THREAD["GPCA-ME99"], DCTERMS.identifier, rdflib.Literal("GPCA-ME99")))
 
     class Fixed:
         name = "fixed"

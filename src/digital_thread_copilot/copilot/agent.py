@@ -16,8 +16,9 @@ files of a case study: the profile `copilot` of `copilot.proposals` adds `draft_
 `propose_architecture` and turns the accepted drafts of the turn into proposals that the engineer confirms.
 Another profile (the review of `copilot.review`) gives other tools and its own system message.
 
-Since plan step X17 the identifiers cited in an answer may belong to any case study of `CASE_STUDY_PREFIXES`
-(GPCA, and SVM for the Simple Vehicle Model); the tools and the system message do not depend on the case study.
+Since plan step X17 the identifiers cited in an answer may belong to several case studies; since plan step V3-2
+their prefixes are read from the graph that the agent is given, next to those of `CASE_STUDY_PREFIXES`, so a new
+case study needs no change here. The tools and the system message do not depend on the case study.
 """
 
 import os
@@ -30,6 +31,7 @@ from digital_thread_copilot.copilot.commands import Command
 from digital_thread_copilot.copilot.ports import Answer, Model, ToolCall, ToolSpec
 from digital_thread_copilot.core.graph import GraphRepository
 from digital_thread_copilot.core.tools import Tool, ToolError, agent_tools, call
+from digital_thread_copilot.core.tools.artifacts import identifiers
 
 NO_SUPPORTING_ARTIFACT = "No supporting artifact found."
 EMPTY_ANSWER = "The model returned an empty answer."
@@ -122,7 +124,15 @@ def configuration_from_environment(environ: Mapping[str, str] | None = None) -> 
 
 
 CASE_STUDY_PREFIXES = ("GPCA", "SVM")
-"""Prefixes of the identifiers of the case studies: GPCA, and SVM for the Simple Vehicle Model (plan step X17)."""
+"""Prefixes recognised with any graph: GPCA, and SVM for the Simple Vehicle Model (plan step X17).
+
+GPCA is needed on every case study: the examples of the system message use it, and an answer that copies one of
+their fictional identifiers must be rejected. The prefix of another case study is read from its graph
+(`repository_pattern`): do not add it here."""
+
+ANY_IDENTIFIER = re.compile(r"([A-Z][A-Z0-9]*)-(?:R|ME|T)\d+(?:-RES)?")
+"""Shape of an identifier of any case study; group 1 is its prefix. For whole values only, never to search a text,
+where it would also find other references (ISO-R01)."""
 
 
 def identifier_pattern(prefixes: Sequence[str] = CASE_STUDY_PREFIXES) -> re.Pattern[str]:
@@ -137,9 +147,16 @@ IDENTIFIER = identifier_pattern()
 """Identifiers of the case studies as the tools return them (`dcterms:identifier`), checked by the guardrail."""
 
 
-def cited_identifiers(text: str) -> tuple[str, ...]:
+def repository_pattern(repository: GraphRepository) -> re.Pattern[str]:
+    """Identifiers of the case study of `repository` and of `CASE_STUDY_PREFIXES` (plan step V3-2)."""
+    matches = map(ANY_IDENTIFIER.fullmatch, identifiers(repository).values())
+    found = {match[1] for match in matches if match}
+    return identifier_pattern((*CASE_STUDY_PREFIXES, *sorted(found - set(CASE_STUDY_PREFIXES))))
+
+
+def cited_identifiers(text: str, pattern: re.Pattern[str] = IDENTIFIER) -> tuple[str, ...]:
     """Identifiers cited in `text`, in order of first appearance, without repetition."""
-    return tuple(dict.fromkeys(IDENTIFIER.findall(text)))
+    return tuple(dict.fromkeys(pattern.findall(text)))
 
 
 DEFAULT_TOOLS: Mapping[str, Tool] = agent_tools()
@@ -196,6 +213,7 @@ class Agent:
         if profile is not None and not copilot:
             raise ValueError("a profile gives tools: it is for the copilot configuration only")
         self._repository = repository
+        self.identifiers = repository_pattern(repository)
         self._model = model
         self.configuration = configuration
         self.profile = profile
@@ -227,7 +245,7 @@ class Agent:
         proposals = self._proposals(calls)
         if self.profile is not None:  # proposals made of several calls of the turn (plan step X13)
             proposals += tuple(self.profile.assemble(tuple(calls)))
-        return Answer(question, text, cited_identifiers(text), tuple(calls), proposals)
+        return Answer(question, text, cited_identifiers(text, self.identifiers), tuple(calls), proposals)
 
     def _proposals(self, calls: list[ToolCall]) -> tuple[Command, ...]:
         """One proposal per new identifier of the turn: a later draft with the same first identifier replaces it."""

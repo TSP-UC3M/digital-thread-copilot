@@ -23,7 +23,7 @@ precision and hallucination rate on the raw answer and reports them after the gu
 from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
-from digital_thread_copilot.copilot.agent import IDENTIFIER, NO_SUPPORTING_ARTIFACT
+from digital_thread_copilot.copilot.agent import ANY_IDENTIFIER, NO_SUPPORTING_ARTIFACT
 from digital_thread_copilot.copilot.commands import Command
 from digital_thread_copilot.copilot.ports import Answer, ToolCall
 
@@ -62,7 +62,7 @@ def _identifier_values(value: object, key: str | None = None) -> Iterator[str]:
     elif isinstance(value, list | tuple):
         for item in value:
             yield from _identifier_values(item, key)
-    elif isinstance(value, str) and IDENTIFIER.fullmatch(value):
+    elif isinstance(value, str) and ANY_IDENTIFIER.fullmatch(value):
         yield value
 
 

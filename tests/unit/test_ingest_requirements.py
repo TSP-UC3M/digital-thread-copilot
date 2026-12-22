@@ -7,7 +7,7 @@ import rdflib
 import yaml
 from rdflib.namespace import DCTERMS
 
-from digital_thread_copilot.core.graph import DTC, GPCA, GraphRepository
+from digital_thread_copilot.core.graph import DTC, THREAD, GraphRepository
 from digital_thread_copilot.ingest.pipeline import IngestError, Source, ingest
 from digital_thread_copilot.ingest.requirements import RequirementsAdapter
 
@@ -45,7 +45,7 @@ def test_each_node_has_the_identifier_and_text_of_the_file():
 @pytest.mark.req("FR-ING-01")
 def test_source_is_written_as_in_the_example_graph():
     repository = load(DATA)
-    rows = repository.query("SELECT ?s WHERE { ?r dcterms:source ?s }", {"r": GPCA["GPCA-R01"]})
+    rows = repository.query("SELECT ?s WHERE { ?r dcterms:source ?s }", {"r": THREAD["GPCA-R01"]})
     assert rows == [(rdflib.Literal("S1, section 4.1.2.1, REQ 6"),)]
 
 
@@ -70,7 +70,7 @@ def test_schema_violation_is_rejected(tmp_path):
 def test_requirement_without_text_breaks_the_shapes():
     # The shapes of E2 are the second line of defence when an adapter maps a requirement badly.
     graph = load(DATA, shapes=None).snapshot()
-    graph.remove((GPCA["GPCA-R01"], DCTERMS.description, None))
+    graph.remove((THREAD["GPCA-R01"], DCTERMS.description, None))
     repository = GraphRepository()
     with pytest.raises(IngestError, match="exactly one text"):
         ingest([Source(_Fixed(graph), DATA)], repository, SHAPES)

@@ -7,7 +7,7 @@ import pytest
 import rdflib
 import yaml
 
-from digital_thread_copilot.core.graph import DTC, GPCA, GraphRepository
+from digital_thread_copilot.core.graph import DTC, THREAD, GraphRepository
 from digital_thread_copilot.ingest.model import ModelAdapter
 from digital_thread_copilot.ingest.pipeline import IngestError, Source, ingest, validate
 from digital_thread_copilot.ingest.requirements import RequirementsAdapter
@@ -41,7 +41,7 @@ def repository() -> GraphRepository:
 
 
 def identifier(node: rdflib.term.Node) -> str:
-    return str(node).removeprefix(str(GPCA))
+    return str(node).removeprefix(str(THREAD))
 
 
 @pytest.mark.req("FR-ING-03")
@@ -98,7 +98,7 @@ def test_failure_error_and_pass_are_mapped(tmp_path):
     graph = JUnitResultsAdapter().read(results)
     status = {identifier(node): str(value) for node, value in graph.subject_objects(OSLC_QM.status)}
     assert status == {"X-T01-RES": "failed", "X-T02-RES": "failed", "X-T03-RES": "passed", "X-T04-RES": "not-run"}
-    reasons = [str(value) for value in graph.objects(GPCA["X-T04-RES"], rdflib.namespace.DCTERMS.description)]
+    reasons = [str(value) for value in graph.objects(THREAD["X-T04-RES"], rdflib.namespace.DCTERMS.description)]
     assert reasons == ["Skipped in JUnit XML: no reason given"]
 
 
