@@ -238,7 +238,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def case_study_repository(root: Path = ROOT, gpca: Path | None = None):
-    """The graph of the GPCA case study: requirements, model, test cases and computed results.
+    """The graph of a case study: requirements, model, test cases and computed results.
 
     `gpca` is the folder of the files of the case study (default `data/gpca` of `root`); `dtc serve` gives its copy.
     The results file and the reference model are read under `gpca`, and the tool `test_results` of this graph runs
@@ -246,6 +246,7 @@ def case_study_repository(root: Path = ROOT, gpca: Path | None = None):
     """
     import rdflib
 
+    from digital_thread_copilot.copilot.proposals import model_path
     from digital_thread_copilot.core.graph import GraphRepository
     from digital_thread_copilot.core.tools import test_results
     from digital_thread_copilot.ingest.model import ModelAdapter
@@ -256,7 +257,7 @@ def case_study_repository(root: Path = ROOT, gpca: Path | None = None):
     gpca = root / "data" / "gpca" if gpca is None else gpca
     sources = [
         Source(RequirementsAdapter(gpca / "requirements.schema.json"), gpca / "requirements.yaml"),
-        Source(ModelAdapter(), gpca / "model" / "gpca.sysml"),
+        Source(ModelAdapter(), model_path(gpca)),
         Source(TestCasesAdapter(gpca / "tests" / "test-cases.schema.json"), gpca / "tests" / "test-cases.yaml"),
         Source(JUnitResultsAdapter(), gpca / RESULTS),
     ]
