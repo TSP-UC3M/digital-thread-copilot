@@ -3,7 +3,8 @@
 # written by an AI assistant without reading the code of the agent, the descriptions of its tools or any run
 # file, and before any run on this thread; the subjects are drawn by the script from a fixed seed.
 # Question n has the same pattern in questions-v3-plant.yaml (L) and questions-v3-plant-240.yaml (M).
-# Not frozen yet: the SHA-256 of this file is recorded after the review of Ferdinand Lacroix.
+# Reviewed by Ferdinand Lacroix on 2026-12-22. Frozen by the SHA-256 written in
+# tests/unit/test_eval_questions_v3_plant.py.
 schema_version: 1
 case_study: "plant-1008"
 reference_links: "data/plant-1008/gold-links.csv"
@@ -20,277 +21,277 @@ questions:
     required: ["PLANT-T0391", "PLANT-T0392", "PLANT-T0393"]
     acceptable: []
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L02"
     kind: "traceability"
     text: "Which model elements satisfy PLANT-R0670?"
     required: ["PLANT-ME340", "PLANT-ME362"]
     acceptable: []
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L03"
     kind: "traceability"
     text: "Which requirements does PLANT-ME009 satisfy?"
     required: ["PLANT-R0013", "PLANT-R0014", "PLANT-R0015", "PLANT-R0016"]
     acceptable: []
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L04"
     kind: "traceability"
     text: "Which requirements does PLANT-T0191 verify?"
     required: ["PLANT-R0185", "PLANT-R0186"]
     acceptable: []
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L05"
     kind: "traceability"
     text: "Which requirements are satisfied by both PLANT-ME240 and PLANT-ME241?"
     required: ["PLANT-R0439", "PLANT-R0440"]
     acceptable: []
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L06"
     kind: "traceability"
     text: "Which model elements satisfy a requirement verified by PLANT-T0211?"
     required: ["PLANT-ME105", "PLANT-ME111", "PLANT-ME112"]
     acceptable: ["PLANT-R0203", "PLANT-R0204"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L07"
     kind: "traceability"
     text: "Which test cases verify a requirement satisfied by PLANT-ME288?"
     required: ["PLANT-T0580", "PLANT-T0581", "PLANT-T0582", "PLANT-T0596", "PLANT-T0617", "PLANT-T0618", "PLANT-T0619"]
     acceptable: ["PLANT-R0538", "PLANT-R0545", "PLANT-R0550", "PLANT-R0569"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L08"
     kind: "traceability"
     text: "Which model elements satisfy exactly one requirement?"
     required: ["PLANT-ME002", "PLANT-ME054", "PLANT-ME158", "PLANT-ME184", "PLANT-ME235", "PLANT-ME418"]
     acceptable: ["PLANT-R0004", "PLANT-R0130", "PLANT-R0331", "PLANT-R0382", "PLANT-R0455", "PLANT-R0809"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L09"
     kind: "traceability"
     text: "Which requirements are verified by four or more test cases?"
     required: ["PLANT-R0037", "PLANT-R0319", "PLANT-R0413", "PLANT-R0584", "PLANT-R0638", "PLANT-R0713", "PLANT-R0891"]
     acceptable: ["PLANT-T0037", "PLANT-T0038", "PLANT-T0042", "PLANT-T0043", "PLANT-T0340", "PLANT-T0341", "PLANT-T0342", "PLANT-T0347", "PLANT-T0444", "PLANT-T0445", "PLANT-T0446", "PLANT-T0447", "PLANT-T0633", "PLANT-T0634", "PLANT-T0635", "PLANT-T0636", "PLANT-T0679", "PLANT-T0680", "PLANT-T0681", "PLANT-T0682", "PLANT-T0768", "PLANT-T0770", "PLANT-T0771", "PLANT-T0772", "PLANT-T0950", "PLANT-T0951", "PLANT-T0952", "PLANT-T0953"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L10"
     kind: "traceability"
     text: "Which model elements satisfy five or more requirements?"
     required: ["PLANT-ME080", "PLANT-ME131", "PLANT-ME262", "PLANT-ME287", "PLANT-ME339", "PLANT-ME340", "PLANT-ME391", "PLANT-ME392", "PLANT-ME521"]
     acceptable: ["PLANT-R0149", "PLANT-R0151", "PLANT-R0153", "PLANT-R0168", "PLANT-R0177", "PLANT-R0189", "PLANT-R0190", "PLANT-R0191", "PLANT-R0247", "PLANT-R0254", "PLANT-R0259", "PLANT-R0264", "PLANT-R0268", "PLANT-R0271", "PLANT-R0481", "PLANT-R0503", "PLANT-R0516", "PLANT-R0517", "PLANT-R0527", "PLANT-R0531", "PLANT-R0536", "PLANT-R0547", "PLANT-R0558", "PLANT-R0572", "PLANT-R0626", "PLANT-R0627", "PLANT-R0628", "PLANT-R0629", "PLANT-R0636", "PLANT-R0638", "PLANT-R0642", "PLANT-R0653", "PLANT-R0655", "PLANT-R0662", "PLANT-R0670", "PLANT-R0722", "PLANT-R0723", "PLANT-R0726", "PLANT-R0734", "PLANT-R0743", "PLANT-R0744", "PLANT-R0748", "PLANT-R0754", "PLANT-R0755", "PLANT-R0764", "PLANT-R0766", "PLANT-R0972", "PLANT-R0981", "PLANT-R0985", "PLANT-R0992", "PLANT-R1003", "PLANT-R1008"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L11"
     kind: "traceability"
     text: "Which other model elements satisfy at least one of the requirements that PLANT-ME143 satisfies?"
     required: ["PLANT-ME131", "PLANT-ME142"]
     acceptable: ["PLANT-R0259", "PLANT-R0260", "PLANT-R0264"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L12"
     kind: "traceability"
     text: "How many requirements does PLANT-ME318 satisfy? List them."
     required: ["PLANT-R0583", "PLANT-R0584", "PLANT-R0585", "PLANT-R0586"]
     acceptable: []
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L13"
     kind: "traceability"
     text: "Which test cases verify a requirement satisfied by both PLANT-ME035 and PLANT-ME037?"
     required: ["PLANT-T0059", "PLANT-T0060"]
     acceptable: ["PLANT-R0063"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L14"
     kind: "impact"
     text: "Which model elements are affected, directly or indirectly, if PLANT-ME464 changes?"
     required: ["PLANT-ME443", "PLANT-ME463", "PLANT-ME465"]
     acceptable: []
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L15"
     kind: "impact"
     text: "Which model elements depend, directly or indirectly, on PLANT-ME282?"
     required: ["PLANT-ME261", "PLANT-ME281", "PLANT-ME283", "PLANT-ME287"]
     acceptable: []
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L16"
     kind: "impact"
     text: "Which model elements depend directly on PLANT-ME477?"
     required: ["PLANT-ME469", "PLANT-ME479", "PLANT-ME483"]
     acceptable: []
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L17"
     kind: "impact"
     text: "Which requirements are impacted, directly or indirectly, if PLANT-ME383 changes?"
     required: ["PLANT-R0676", "PLANT-R0701", "PLANT-R0703", "PLANT-R0704", "PLANT-R0705", "PLANT-R0706", "PLANT-R0707", "PLANT-R0708", "PLANT-R0720"]
     acceptable: ["PLANT-ME365", "PLANT-ME382", "PLANT-ME384"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L18"
     kind: "impact"
     text: "Which test cases must be re-run, directly or indirectly, if PLANT-ME218 changes?"
     required: ["PLANT-T0432", "PLANT-T0433", "PLANT-T0434", "PLANT-T0435", "PLANT-T0436", "PLANT-T0441", "PLANT-T0464"]
     acceptable: ["PLANT-ME209", "PLANT-ME217", "PLANT-ME219", "PLANT-R0397", "PLANT-R0398", "PLANT-R0399", "PLANT-R0400", "PLANT-R0401", "PLANT-R0402", "PLANT-R0407", "PLANT-R0429"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L19"
     kind: "impact"
     text: "How many test cases must be re-run, directly or indirectly, if PLANT-ME530 changes? List them."
     required: ["PLANT-T1042", "PLANT-T1043", "PLANT-T1044", "PLANT-T1045", "PLANT-T1046", "PLANT-T1048", "PLANT-T1051", "PLANT-T1060", "PLANT-T1072", "PLANT-T1075", "PLANT-T1077", "PLANT-T1078"]
     acceptable: ["PLANT-ME521", "PLANT-ME529", "PLANT-ME531", "PLANT-R0972", "PLANT-R0973", "PLANT-R0974", "PLANT-R0975", "PLANT-R0976", "PLANT-R0977", "PLANT-R0978", "PLANT-R0981", "PLANT-R0985", "PLANT-R0992", "PLANT-R1003", "PLANT-R1008"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L20"
     kind: "impact"
     text: "On which model elements does PLANT-ME506 depend, directly or indirectly?"
     required: ["PLANT-ME500", "PLANT-ME501", "PLANT-ME507"]
     acceptable: []
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L21"
     kind: "impact"
     text: "On which model elements does PLANT-ME421 depend directly?"
     required: ["PLANT-ME418", "PLANT-ME419"]
     acceptable: []
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L22"
     kind: "impact"
     text: "Which requirements are satisfied by a model element that depends directly on PLANT-ME077?"
     required: ["PLANT-R0139", "PLANT-R0140", "PLANT-R0141", "PLANT-R0142"]
     acceptable: ["PLANT-ME076"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L23"
     kind: "impact"
     text: "Which test cases verify a requirement satisfied by a model element that depends directly on PLANT-ME178?"
     required: ["PLANT-T0348", "PLANT-T0349", "PLANT-T0350", "PLANT-T0351"]
     acceptable: ["PLANT-ME177", "PLANT-R0325", "PLANT-R0326", "PLANT-R0327", "PLANT-R0328"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L24"
     kind: "impact"
     text: "Which requirements are impacted, directly or indirectly, both if PLANT-ME405 changes and if PLANT-ME408 changes?"
     required: ["PLANT-R0734", "PLANT-R0743", "PLANT-R0744", "PLANT-R0748", "PLANT-R0754", "PLANT-R0766", "PLANT-R0777", "PLANT-R0803", "PLANT-R0826", "PLANT-R0835", "PLANT-R0838", "PLANT-R0861"]
     acceptable: ["PLANT-ME391", "PLANT-ME407", "PLANT-ME410", "PLANT-ME417", "PLANT-ME443"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L25"
     kind: "impact"
     text: "Which model elements are affected, directly or indirectly, both if PLANT-ME185 changes and if PLANT-ME198 changes?"
     required: ["PLANT-ME183", "PLANT-ME209"]
     acceptable: ["PLANT-ME188", "PLANT-ME194", "PLANT-ME197", "PLANT-ME200", "PLANT-ME203"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L26"
     kind: "impact"
     text: "Which model element has the largest number of other model elements that depend directly on it?"
     required: ["PLANT-ME028"]
     acceptable: ["PLANT-ME031", "PLANT-ME034", "PLANT-ME037", "PLANT-ME040", "PLANT-ME043", "PLANT-ME046"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L27"
     kind: "impact"
     text: "How many requirements are impacted, directly or indirectly, if PLANT-ME363 changes? List them."
     required: ["PLANT-R0626", "PLANT-R0636", "PLANT-R0642", "PLANT-R0655", "PLANT-R0662", "PLANT-R0667", "PLANT-R0668", "PLANT-R0669", "PLANT-R0670", "PLANT-R0671", "PLANT-R0672", "PLANT-R0676", "PLANT-R0701", "PLANT-R0703", "PLANT-R0720"]
     acceptable: ["PLANT-ME339", "PLANT-ME362", "PLANT-ME364", "PLANT-ME365"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L28"
     kind: "coverage"
     text: "Which requirements satisfied by PLANT-ME019 have no test?"
     required: ["PLANT-R0031", "PLANT-R0036"]
     acceptable: []
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L29"
     kind: "coverage"
     text: "Which requirements satisfied by PLANT-ME100 are not verified by any test case?"
     required: ["PLANT-R0181"]
     acceptable: []
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L30"
     kind: "coverage"
     text: "How many requirements satisfied by PLANT-ME258 are verified by exactly one test case? List them."
     required: ["PLANT-R0475", "PLANT-R0477", "PLANT-R0478"]
     acceptable: ["PLANT-T0512", "PLANT-T0513", "PLANT-T0514"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L31"
     kind: "coverage"
     text: "Which requirements satisfied by PLANT-ME110 are verified by more than one test case?"
     required: ["PLANT-R0199", "PLANT-R0201"]
     acceptable: ["PLANT-T0205", "PLANT-T0206", "PLANT-T0208", "PLANT-T0209"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L32"
     kind: "coverage"
     text: "Which model elements that PLANT-ME287 depends on directly satisfy at least one requirement that has no test?"
     required: ["PLANT-ME261", "PLANT-ME289", "PLANT-ME292", "PLANT-ME301", "PLANT-ME307", "PLANT-ME310"]
     acceptable: ["PLANT-R0504", "PLANT-R0531", "PLANT-R0537", "PLANT-R0556", "PLANT-R0568", "PLANT-R0572"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L33"
     kind: "coverage"
     text: "Which requirements are verified by three or more test cases and satisfied by three or more model elements?"
     required: ["PLANT-R0153", "PLANT-R0247", "PLANT-R0248", "PLANT-R0259", "PLANT-R0638", "PLANT-R0777", "PLANT-R0891", "PLANT-R0999"]
     acceptable: ["PLANT-ME080", "PLANT-ME084", "PLANT-ME086", "PLANT-ME131", "PLANT-ME132", "PLANT-ME136", "PLANT-ME137", "PLANT-ME142", "PLANT-ME143", "PLANT-ME340", "PLANT-ME347", "PLANT-ME348", "PLANT-ME417", "PLANT-ME422", "PLANT-ME424", "PLANT-ME470", "PLANT-ME483", "PLANT-ME485", "PLANT-ME522", "PLANT-ME541", "PLANT-ME543", "PLANT-T0155", "PLANT-T0156", "PLANT-T0157", "PLANT-T0260", "PLANT-T0261", "PLANT-T0262", "PLANT-T0263", "PLANT-T0264", "PLANT-T0276", "PLANT-T0277", "PLANT-T0278", "PLANT-T0679", "PLANT-T0680", "PLANT-T0681", "PLANT-T0682", "PLANT-T0842", "PLANT-T0843", "PLANT-T0844", "PLANT-T0950", "PLANT-T0951", "PLANT-T0952", "PLANT-T0953", "PLANT-T1066", "PLANT-T1067", "PLANT-T1068"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L34"
     kind: "coverage"
     text: "Which untested requirements are satisfied by three or more model elements?"
     required: ["PLANT-R0050", "PLANT-R0151", "PLANT-R0331", "PLANT-R0343", "PLANT-R0517", "PLANT-R0531", "PLANT-R0572", "PLANT-R0597", "PLANT-R0602", "PLANT-R0835", "PLANT-R0949"]
     acceptable: ["PLANT-ME028", "PLANT-ME029", "PLANT-ME030", "PLANT-ME080", "PLANT-ME084", "PLANT-ME085", "PLANT-ME158", "PLANT-ME180", "PLANT-ME181", "PLANT-ME183", "PLANT-ME188", "PLANT-ME189", "PLANT-ME262", "PLANT-ME281", "PLANT-ME282", "PLANT-ME287", "PLANT-ME289", "PLANT-ME291", "PLANT-ME310", "PLANT-ME311", "PLANT-ME313", "PLANT-ME324", "PLANT-ME326", "PLANT-ME327", "PLANT-ME328", "PLANT-ME443", "PLANT-ME454", "PLANT-ME455", "PLANT-ME496", "PLANT-ME515", "PLANT-ME516"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L35"
     kind: "coverage"
     text: "Which untested requirements are impacted, directly or indirectly, if PLANT-ME155 changes?"
     required: ["PLANT-R0285", "PLANT-R0286", "PLANT-R0287", "PLANT-R0288"]
     acceptable: ["PLANT-ME131", "PLANT-ME154", "PLANT-ME156"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L36"
     kind: "coverage"
     text: "How many of the requirements impacted, directly or indirectly, if PLANT-ME313 changes are verified by exactly one test case? List them."
     required: ["PLANT-R0586", "PLANT-R0626", "PLANT-R0655", "PLANT-R0662", "PLANT-R0703"]
     acceptable: ["PLANT-ME339", "PLANT-ME365", "PLANT-T0638", "PLANT-T0672", "PLANT-T0699", "PLANT-T0707", "PLANT-T0758"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L37"
     kind: "coverage"
     text: "Which model elements affected, directly or indirectly, if PLANT-ME030 changes satisfy at least one requirement that has no test?"
     required: ["PLANT-ME029", "PLANT-ME031"]
     acceptable: ["PLANT-R0049", "PLANT-R0050", "PLANT-R0052", "PLANT-R0053"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L38"
     kind: "coverage"
     text: "Which model elements do not satisfy any requirement?"
     required: ["PLANT-ME000", "PLANT-ME027", "PLANT-ME444"]
     acceptable: []
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L39"
     kind: "coverage"
     text: "Which model elements satisfy three or more requirements that have no test?"
     required: ["PLANT-ME028", "PLANT-ME029", "PLANT-ME096", "PLANT-ME097", "PLANT-ME204", "PLANT-ME429"]
     acceptable: ["PLANT-R0049", "PLANT-R0050", "PLANT-R0052", "PLANT-R0060", "PLANT-R0072", "PLANT-R0175", "PLANT-R0176", "PLANT-R0178", "PLANT-R0180", "PLANT-R0373", "PLANT-R0374", "PLANT-R0378", "PLANT-R0787", "PLANT-R0788", "PLANT-R0792"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"
   - id: "L40"
     kind: "coverage"
     text: "Which requirements satisfied by PLANT-ME457 are verified by exactly one test case?"
     required: ["PLANT-R0841", "PLANT-R0844"]
     acceptable: ["PLANT-T0910", "PLANT-T0913"]
     author: "AI"
-    reviewer: "pending FL"
+    reviewer: "FL"

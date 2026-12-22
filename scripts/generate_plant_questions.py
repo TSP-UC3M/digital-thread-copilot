@@ -29,7 +29,7 @@ WHOLE_PLANT = "PLANT-ME000"
 AREA_SIZE = {"ME": 26, "R": 48}
 """Model elements and requirements of an area, in the order of their identifiers."""
 LONGEST = 15
-REVIEWER = "pending FL"
+REVIEWER = "FL"
 
 Answer = tuple[set[str], set[str]]
 
@@ -353,7 +353,8 @@ def questions_yaml(thread: Thread, name: str, subjects: list[tuple[str, ...]]) -
         "# written by an AI assistant without reading the code of the agent, the descriptions of its tools or any run",
         "# file, and before any run on this thread; the subjects are drawn by the script from a fixed seed.",
         "# Question n has the same pattern in questions-v3-plant.yaml (L) and questions-v3-plant-240.yaml (M).",
-        "# Not frozen yet: the SHA-256 of this file is recorded after the review of Ferdinand Lacroix.",
+        "# Reviewed by Ferdinand Lacroix on 2026-12-22. Frozen by the SHA-256 written in",
+        "# tests/unit/test_eval_questions_v3_plant.py.",
         "schema_version: 1",
         f'case_study: "{name}"',
         f'reference_links: "data/{name}/gold-links.csv"',

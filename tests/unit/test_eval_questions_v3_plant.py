@@ -2,12 +2,13 @@
 
 eval/questions-v3-plant.yaml (L01 to L40, data/plant-1008) and eval/questions-v3-plant-240.yaml (M01 to M40,
 data/plant-240) follow eval/questions.schema.json with documented changes: case study and reference links, 40
-questions, identifiers, author code "AI" and reviewer "pending FL" until the review. The reference answers are
+questions, identifiers, author code "AI" and reviewer "FL". The reference answers are
 computed again here from the text of each question, without the code of scripts/generate_plant_questions.py.
 """
 
 import collections
 import csv
+import hashlib
 import importlib.util
 import json
 import re
@@ -22,6 +23,10 @@ ROOT = Path(__file__).resolve().parents[2]
 FROZEN = ROOT / "eval" / "questions.yaml"
 SCHEMA = ROOT / "eval" / "questions.schema.json"
 SIZES = {"plant-1008": ("L", "questions-v3-plant.yaml", 21), "plant-240": ("M", "questions-v3-plant-240.yaml", 5)}
+REVIEWED_SHA256 = {
+    "questions-v3-plant.yaml": "35ceb6f902683c2cad8d22c2022546bc9169fa2988b73b0f6dae3f2ae04f5e03",
+    "questions-v3-plant-240.yaml": "14b10ba55dc4ba0437fd6e016ba0ef0e4e5ef2132a57a863490f35e87ebf2a9e",
+}
 KINDS = {"traceability": 13, "impact": 14, "coverage": 13}
 LONGEST = 15
 IDENTIFIER = r"PLANT-(?:R\d{4}|ME\d{3}|T\d{4})"
@@ -273,7 +278,7 @@ def test_questions_validate_against_the_schema(name, document):
     schema["properties"]["reference_links"]["const"] = f"data/{name}/gold-links.csv"
     item["id"]["pattern"] = f"^{SIZES[name][0]}[0-9]{{2}}$"
     item["author"]["pattern"] = "^AI$"
-    item["reviewer"]["pattern"] = "^(pending )?[A-Z]{2}$"
+    item["reviewer"]["pattern"] = "^FL$"
     for field in ("required", "acceptable"):
         item[field]["items"]["pattern"] = f"^{IDENTIFIER}$"
     assert [f"{list(e.path)}: {e.message}" for e in Draft7Validator(schema).iter_errors(document)] == []
@@ -318,3 +323,10 @@ def test_the_two_sizes_ask_the_same_patterns_on_other_artifacts():
     assert [pattern(q["text"]) for q in large] == list(RULES)
     subjects = [i for q in large + small for i in named(q["text"])]
     assert len(subjects) == len(set(subjects))
+
+
+def test_the_reviewed_questions_do_not_change():
+    """Frozen after the review of 2026-12-22; line ends are read as LF, as on every machine."""
+    for file, expected in REVIEWED_SHA256.items():
+        content = (ROOT / "eval" / file).read_bytes().replace(b"\r\n", b"\n")
+        assert hashlib.sha256(content).hexdigest() == expected
