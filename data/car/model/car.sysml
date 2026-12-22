@@ -205,6 +205,8 @@ package CAR {
     dependency from LowBeamController to AmbientLightController;
     dependency from LowBeamController to InstrumentClusterSettings;
     dependency from LowBeamController to LampPowerStage;
+    dependency from LowBeamController to DirectionIndicatorController;
+    dependency from LowBeamController to VehicleConfiguration;
     dependency from AmbientLightController to IgnitionLock;
     dependency from AmbientLightController to BrightnessSensor;
     dependency from AmbientLightController to DoorSensor;
@@ -246,6 +248,7 @@ package CAR {
     dependency from TailLampController to AdaptiveHighBeamController;
     dependency from TailLampController to ParkingLightController;
     dependency from TailLampController to DirectionIndicatorController;
+    dependency from TailLampController to HazardWarningController;
     dependency from TailLampController to VehicleConfiguration;
     dependency from TailLampController to LampPowerStage;
     dependency from LampPowerStage to VoltageMonitor;
@@ -630,6 +633,7 @@ package CAR {
     dependency from r05 to r01;
     dependency from r05 to r02;
     dependency from r05 to r04;
+    dependency from r06 to r01;
     dependency from r06 to r17;
     dependency from r07 to r02;
     dependency from r07 to r11;
@@ -642,12 +646,15 @@ package CAR {
     dependency from r15 to r19;
     dependency from r16 to r17;
     dependency from r16 to r19;
+    dependency from r17 to r15;
     dependency from r17 to r19;
     dependency from r20 to r19;
     dependency from r21 to r14;
     dependency from r21 to r30;
+    dependency from r22 to r01;
     dependency from r22 to r08;
     dependency from r22 to r21;
+    dependency from r23 to r01;
     dependency from r23 to r14;
     dependency from r24 to r23;
     dependency from r25 to r23;
@@ -661,6 +668,7 @@ package CAR {
     dependency from r37 to r31;
     dependency from r39 to r38;
     dependency from r41 to r31;
+    dependency from r42 to r29;
     dependency from r42 to r30;
     dependency from r43 to r19;
     dependency from r44 to r23;

@@ -6,7 +6,10 @@ Schema), computed results (JUnit XML), an executable reference model and referen
 
 - Sources read on 2026-12-22 by an AI assistant, which drafted every file of this folder.
 - Human check: the 52 requirement texts were checked by Ferdinand Lacroix on 2026-12-22, without correction
-  (`checked_by`). The reference links have the author `AI` and the reviewer `FL`; their review is still to be done.
+  (`checked_by`). The reference links have the author `AI` and the reviewer `FL`. On
+  2026-12-22 he answered a sheet that showed 39 of them: eight dependencies missing until then, now added, six
+  debatable links, kept, and the 25 links on which the answers to the questions depend most. The other links were
+  given to him as a full list, without a check one by one.
 
 ## Sources
 
@@ -33,7 +36,7 @@ folder.
 - `tests/test-cases.yaml`: 59 test cases, 27 that follow a part of S2 and 32 written by us (`origin: "own"`).
 - `tests/results/results-computed.xml`: results of the test cases on `reference_model/`, computed by
   `python scripts/gpca_run_tests.py --folder data/car`, never written by hand.
-- `gold-links.csv`: 279 links, those of the model and of the test cases.
+- `gold-links.csv`: 287 links, those of the model and of the test cases.
 
 ## Requirements without a test case, on purpose
 
