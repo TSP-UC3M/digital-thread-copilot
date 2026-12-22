@@ -18,6 +18,9 @@ study to the others, and every size of thread side by side.
         RUNS_A.json:QUESTIONS_A.yaml RUNS_B.json:QUESTIONS_B.yaml \\
         [--middle RUNS_M.json:QUESTIONS_M.yaml] [--out PAGE.md]
 
+Without `--repetitions`, the numbers are those that each run file records in `selection`. Either way, a file with
+runs missing or extra is refused.
+
 The first small case study named on the command line is the reference of the generalisation test.
 """
 
@@ -463,9 +466,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--repetitions",
         action="append",
-        required=True,
+        default=[],
         metavar="[MODEL:]C=5,R1=3,R2=5",
-        help="repetitions per configuration; with MODEL: in front, for this model only",
+        help="repetitions per configuration; with MODEL: in front, for this model only (default: those that the run "
+        "file records)",
     )
     parser.add_argument("--out", type=Path, help="file to write (default: standard output)")
     args = parser.parse_args(argv)
@@ -482,7 +486,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             cases = []
             for runs, questions in inputs:
                 model = _model_of(runs)
-                repetitions = per_model.get(model, default)
+                repetitions = per_model.get(model, default) if args.repetitions else recorded_repetitions(runs)
                 if repetitions is None:
                     raise AnalysisError(f"no --repetitions for the model {model}")
                 cases.append(load_case(runs, questions, repetitions))
@@ -497,6 +501,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     else:
         print(page, end="")
     return 0
+
+
+def recorded_repetitions(path: Path) -> dict[str, int]:
+    """Repetitions per configuration in `selection` of a run file (eval/run.py): one number, or one for each."""
+    selection = json.loads(path.read_text(encoding="utf-8")).get("selection") or {}
+    recorded = selection.get("repetitions")
+    if isinstance(recorded, int):
+        return dict.fromkeys(analysis.CONFIGURATIONS, recorded)
+    if not isinstance(recorded, dict) or set(recorded) != set(analysis.CONFIGURATIONS):
+        raise AnalysisError(f"{path} does not record the repetitions of every configuration: give --repetitions")
+    return recorded
 
 
 def _model_of(path: Path) -> str:

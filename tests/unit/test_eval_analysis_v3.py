@@ -284,3 +284,24 @@ def test_command_line(tmp_path, capsys):
     assert v3.parse_input(r"C:\a\runs.json:C:\a\q.yaml") == (Path(r"C:\a\runs.json"), Path(r"C:\a\q.yaml"))
     with pytest.raises(SystemExit):
         v3.main(["runs.txt", "--large", source, "--repetitions", "C=3,R1=3,R2=3"])
+
+
+@pytest.mark.parametrize(
+    ("recorded", "code", "message"),
+    [
+        (3, 0, ""),
+        ({"C": 3, "R1": 1, "R2": 3}, 0, ""),
+        ({"C": 5, "R1": 1, "R2": 3}, 1, "runs missing or extra"),
+        ({"C": 3}, 1, "give --repetitions"),
+        (None, 1, "give --repetitions"),
+    ],
+)
+def test_the_repetitions_are_read_from_the_run_file(tmp_path, capsys, recorded, code, message):
+    document = json.loads(HELDOUT[0].read_text(encoding="utf-8"))
+    if recorded != 3:
+        document["runs"] = [r for r in document["runs"] if r["configuration"] != "R1" or r["repetition"] == 1]
+    document["selection"]["repetitions"] = recorded
+    path = tmp_path / "runs.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    assert v3.main([f"{path}:{HELDOUT[1]}", "--large", f"{XL[0]}:{XL[1]}"]) == code
+    assert message in capsys.readouterr().err
