@@ -7,9 +7,9 @@ from types import SimpleNamespace
 import pytest
 
 from digital_thread_copilot.copilot.agent import Agent, cited_identifiers
-from digital_thread_copilot.copilot.turn import TurnTools
+from digital_thread_copilot.copilot.turn import MAX_RESULT, TurnTools
 from digital_thread_copilot.core.graph import GraphRepository
-from digital_thread_copilot.core.tools import ToolError
+from digital_thread_copilot.core.tools import ToolError, call
 from digital_thread_copilot.ingest.model import ModelAdapter
 from digital_thread_copilot.ingest.pipeline import Source, ingest
 from digital_thread_copilot.ingest.requirements import RequirementsAdapter
@@ -17,11 +17,26 @@ from digital_thread_copilot.ingest.test_cases import TestCasesAdapter
 from digital_thread_copilot.llm.live import step_listener
 
 GPCA = Path(__file__).resolve().parents[2] / "data" / "gpca"
+GPCA_XL = GPCA.with_name("gpca-xl")
 H09 = "How many test cases verify the requirements satisfied by GPCA-ME05? List them."
 
 
 def turn(question, results=None):
     return TurnTools(question, lambda name, arguments: (results or {}).get(name, {}), cited_identifiers)
+
+
+@pytest.fixture(scope="module")
+def grown():
+    """Graph of the grown pump case study (60 requirements), without the results of its test cases."""
+    repository = GraphRepository()
+    tests = GPCA_XL / "tests"
+    sources = [
+        Source(RequirementsAdapter(GPCA_XL / "requirements.schema.json"), GPCA_XL / "requirements.yaml"),
+        Source(ModelAdapter(), GPCA_XL / "model" / "gpca.sysml"),
+        Source(TestCasesAdapter(tests / "test-cases.schema.json"), tests / "test-cases.yaml"),
+    ]
+    ingest(sources, repository)
+    return repository
 
 
 def refused(result):
@@ -116,3 +131,35 @@ def test_the_agent_recovers_on_the_real_graph():
     answer = asyncio.run(Agent(repository, Scripted()).answer(H09))
     # The required identifiers of H09 in eval/questions-heldout.yaml.
     assert answer.cited == ("GPCA-T04", "GPCA-T08", "GPCA-T09", "GPCA-T10", "GPCA-T11")
+
+
+def test_a_result_too_long_for_the_model_gives_its_counts_and_how_to_narrow_the_call():
+    artifacts = [{"id": f"GPCA-R{number}", "title": "x" * 60} for number in range(100, 500)]
+    tools = turn("How many requirements are there?", {"list_artifacts": {"count": 400, "artifacts": artifacts}})
+    answer = tools("list_artifacts", {"kind": "requirement"})
+    assert set(answer) == {"error"}
+    assert '"count": 400' in answer["error"]
+    assert "GPCA-R" not in answer["error"]
+    assert "call list_artifacts again" in answer["error"]
+    assert tools.calls[0].result is None
+
+
+def test_the_identifiers_of_a_result_not_shown_stay_unread():
+    entries = [{"id": f"GPCA-R{number}", "title": "x" * 60} for number in range(100, 500)]
+    tools = turn("List the requirements.", {"coverage_matrix": {"requirements": entries, "totals": {"verified": 9}}})
+    tools.new_step()
+    assert '"totals": {"verified": 9}' in tools("coverage_matrix", {})["error"]
+    tools.new_step()
+    assert refused(tools("trace", {"id": "GPCA-R100"}))
+
+
+def test_a_result_at_the_limit_is_given_whole():
+    result = {"text": "x" * (MAX_RESULT - len('{"text": ""}'))}
+    assert turn("?", {"search": result})("search", {"query": "x"}) == result
+
+
+def test_every_listing_of_the_grown_pump_case_study_is_given_whole(grown):
+    tools = TurnTools("?", lambda name, arguments: call(grown, name, arguments), cited_identifiers)
+    for kind in ("requirement", "model_element", "test_case"):
+        assert "error" not in tools("list_artifacts", {"kind": kind})
+    assert "error" not in tools("coverage_matrix", {})

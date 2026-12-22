@@ -9,6 +9,11 @@ that `trace` was about to return (question H09, 3 runs of 3). Such a call succee
 result of an earlier step; the error says so, and the model calls again with the results in hand. The prompt and
 the tools do not change. The model signals each new step (`new_step`); without that signal, as in a replay, the
 check is off.
+
+`TurnTools` also replaces a result of a reading tool longer than `MAX_RESULT` characters by an error that gives
+the counts of the result without its lists, and says how to narrow the call. On a thread of 1,008 requirements
+`coverage_matrix` without identifiers returns about 321,000 characters: more than the context of a small model,
+which would then answer from a cut text without knowing it.
 """
 
 import json
@@ -22,6 +27,17 @@ from digital_thread_copilot.core.tools import TOOLS, ToolError
 NOT_SEEN = (
     "call not run: {identifiers} not in the question nor in a result you have received. Read the results of your "
     "previous calls, then call {tool} again with the identifiers that they give."
+)
+
+MAX_RESULT = 24_000
+"""Characters of the longest tool result given to the model, about 8,000 tokens at 3 characters per token: a third
+of the context of 24,576 tokens of the measured local model. The longest listing of the grown pump case study
+(60 requirements, `coverage_matrix` without identifiers) has 17,591."""
+
+TOO_LONG = (
+    "result not shown: {length} characters, more than the {limit} allowed. Its counts: {counts}. These counts are "
+    "complete, the lists are missing. To read them, call {tool} again for fewer artifacts (identifiers or filters), "
+    "or select only what the question needs with query_graph."
 )
 
 Identifiers = Callable[[str], tuple[str, ...]]
@@ -55,6 +71,7 @@ class TurnTools:
         try:
             self._check(name, plain)
             result = self._run(name, arguments)
+            _check_length(name, result)
         except ToolError as error:
             self.calls.append(ToolCall(name, plain, error=str(error)))
             return {"error": str(error)}
@@ -75,6 +92,15 @@ class TurnTools:
         short = re.escape(identifier.partition("-")[2])
         whole = re.escape(identifier)
         return re.search(rf"(?<![\w-])(?:{whole}|{short})(?![\w-])", self._question) is not None
+
+
+def _check_length(name: str, result: Mapping[str, Any]) -> None:
+    length = len(_text(result))
+    if name in TOOLS and length > MAX_RESULT:
+        counts = {key: value for key, value in result.items() if key == "totals" or isinstance(value, int)}
+        raise ToolError(
+            TOO_LONG.format(length=length, limit=MAX_RESULT, counts=_text(counts) if counts else "none", tool=name)
+        )
 
 
 def _text(value: Any) -> str:
