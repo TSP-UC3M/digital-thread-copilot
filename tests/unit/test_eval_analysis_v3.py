@@ -1,0 +1,234 @@
+"""Unit tests of the statistics of version 3 of the evaluation (plan step V3-1).
+
+The statistics are checked on published or hand-computed values; the verdict on invented runs, never
+measurements; the reading of files on the stored runs of version 2, against the numbers of eval/analysis.py.
+"""
+
+import importlib.util
+import json
+import random
+import statistics
+import sys
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location("analysis_v3", ROOT / "eval" / "analysis_v3.py")
+v3 = importlib.util.module_from_spec(spec)
+sys.modules["analysis_v3"] = v3
+spec.loader.exec_module(v3)
+
+RUNS = ROOT / "eval" / "runs"
+HELDOUT = (RUNS / "v2r2-heldout.json", ROOT / "eval" / "questions-heldout.yaml")
+XL = (RUNS / "v2-scale.json", ROOT / "eval" / "questions-xl.yaml")
+THREE = {"C": 3, "R1": 3, "R2": 3}
+
+
+def make_case(model="m", case_study="data/a", recall=(1.0,) * 40, r2=(0.5,) * 40, precision=1.0, wrong=0, prefix="A"):
+    """Invented runs: one repetition, 2 identifiers cited per answer, `wrong` hallucinated in all."""
+    runs = []
+    for index, (mine, text) in enumerate(zip(recall, r2, strict=True)):
+        for configuration, value in (("C", mine), ("R1", 0.0), ("R2", text)):
+            bad = int(configuration == "C" and index < wrong)
+            guarded = configuration == "C"
+            runs.append(
+                {
+                    "question": f"{prefix}{index:02d}",
+                    "configuration": configuration,
+                    "repetition": 1,
+                    "recall": value,
+                    "precision_raw": precision,
+                    "precision_guarded": precision if guarded else None,
+                    "cited_raw": 2,
+                    "hallucinated_raw": bad,
+                    "cited_guarded": 2 if guarded else None,
+                    "hallucinated_guarded": 0 if guarded else None,
+                    "seconds": 1.0,
+                    "usage": {"calls": [{"input_tokens": 100 if guarded else 400}]},
+                }
+            )
+    summaries = {name: v3.analysis.summarize(runs, name) for name in v3.analysis.CONFIGURATIONS}
+    return v3.CaseRuns(model, case_study, runs, summaries)
+
+
+def decide(*cases):
+    return {result.model: result for result in v3.verdicts(v3.group_by_model(cases))}
+
+
+# Statistics
+
+
+def test_wilson_interval_on_a_published_example():
+    # Newcombe (1998), table I, method 3: 81 of 263 gives 0.2553 to 0.3662; 0 of 20 gives 0 to 0.1611.
+    assert v3.wilson_interval(81, 263) == pytest.approx((0.2553, 0.3662), abs=5e-5)
+    assert v3.wilson_interval(0, 20) == pytest.approx((0.0, 0.1611), abs=5e-5)
+
+
+def test_wilson_interval_at_the_ends():
+    assert v3.wilson_interval(0, 0) == (0.0, 1.0)
+    assert v3.wilson_interval(0, 7)[0] == 0.0
+    assert v3.wilson_interval(7, 7)[1] == 1.0
+    with pytest.raises(ValueError, match="3 of 2"):
+        v3.wilson_interval(3, 2)
+
+
+def test_bootstrap_mean_interval_is_reproducible_and_near_the_normal_one():
+    generator = random.Random(1)
+    values = [generator.random() for _ in range(200)]
+    low, high = v3.bootstrap_mean_interval(values, resamples=4000)
+    assert (low, high) == v3.bootstrap_mean_interval(values, resamples=4000)
+    half = 1.96 * statistics.stdev(values) / 200**0.5
+    assert low == pytest.approx(statistics.fmean(values) - half, abs=0.005)
+    assert high == pytest.approx(statistics.fmean(values) + half, abs=0.005)
+
+
+def test_bootstrap_difference_of_constant_samples_is_exact():
+    assert v3.bootstrap_difference_interval([0.8] * 5, [0.9] * 7, resamples=50) == pytest.approx((-0.1, -0.1))
+
+
+def test_mann_whitney_on_hand_computed_values():
+    # U = 0, mean 8, variance 4 x 4 x 9 / 12 = 12, z = 7.5 / sqrt(12) = 2.165, p = 0.0304.
+    assert v3.mann_whitney([1, 2, 3, 4], [5, 6, 7, 8]) == pytest.approx(0.0304, abs=1e-4)
+    # Ranks 1.5, 1.5, 3.5, 3.5: U = 0, mean 2, variance 4 / 12 x (5 - 12 / 12) = 4 / 3, z = 1.299, p = 0.1939.
+    assert v3.mann_whitney([0, 0], [1, 1]) == pytest.approx(0.1939, abs=1e-4)
+    assert v3.mann_whitney([1, 1, 1], [1, 1]) == 1.0
+    assert v3.mann_whitney([3, 1, 4], [1, 5, 9]) == pytest.approx(v3.mann_whitney([1, 5, 9], [3, 1, 4]))
+
+
+# Verdict
+
+
+def test_both_models_accepted():
+    results = decide(
+        *(make_case(m, c, prefix=c[-1]) for m in ("qwen", "copilot") for c in ("data/a", "data/b")),
+    )
+    assert [r.decision for r in results.values()] == ["accepted", "accepted"]
+    assert results["qwen"].test.n == 80
+    assert v3.conclusion(list(results.values())) == "accepted for both models"
+
+
+def test_a_model_as_good_with_the_text_is_rejected_by_threshold_4():
+    results = decide(make_case("qwen"), make_case("copilot", r2=(1.0,) * 40))
+    assert results["copilot"].adjusted_p == 1.0
+    assert results["copilot"].decision == "rejected"
+    assert v3.conclusion(list(results.values())) == "accepted for one model only (qwen)"
+
+
+def test_a_good_case_study_does_not_hide_a_bad_one():
+    low = make_case(case_study="data/b", recall=(1.0,) * 32 + (0.0,) * 8, r2=(0.0,) * 40, prefix="B")
+    result = decide(make_case(), low)["m"]
+    assert statistics.fmean(case.recall for case in result.cases) == pytest.approx(0.9)
+    assert result.superior
+    assert result.decision == "rejected"
+
+
+@pytest.mark.parametrize("change", [{"precision": 0.89}, {"wrong": 5}])
+def test_precision_or_hallucination_alone_gives_partial_support(change):
+    # 5 of 80 identifiers is 6.25 %, above 5 %.
+    result = decide(make_case(**change))["m"]
+    assert result.decision == "partially supported"
+    assert v3.conclusion([result]) == "rejected"
+
+
+def test_holm_is_applied_over_the_models():
+    # 6 positive differences: p = 2 / 64 = 0.03125, significant alone, 0.0625 once adjusted for two models.
+    r2 = (0.9,) * 6 + (1.0,) * 34
+    alone = decide(make_case("a", r2=r2))["a"]
+    assert alone.adjusted_p == pytest.approx(0.03125)
+    assert alone.superior
+    together = decide(make_case("a", r2=r2), make_case("b", r2=r2))
+    assert together["a"].adjusted_p == pytest.approx(0.0625)
+    assert not together["a"].superior
+
+
+def test_a_significant_difference_in_favour_of_the_text_does_not_meet_threshold_4():
+    result = decide(make_case(recall=(0.9,) * 40, r2=(1.0,) * 40))["m"]
+    assert result.adjusted_p < 0.05
+    assert not result.superior
+
+
+# Next to the verdict
+
+
+def test_non_inferiority_is_read_on_the_lower_bound():
+    assert v3.NonInferiority(-0.05, -0.099, 0.0).shown
+    assert not v3.NonInferiority(0.0, -0.10, 0.10).shown
+
+
+def test_generalisation_compares_the_new_case_study_with_the_reference():
+    same, p_value = v3.generalisation(make_case(case_study="data/b"), make_case())
+    assert (same.difference, same.shown, p_value) == (0.0, True, 1.0)
+    worse, _ = v3.generalisation(make_case(case_study="data/b", recall=(0.8,) * 40), make_case())
+    assert worse.difference == pytest.approx(-0.2)
+    assert not worse.shown
+
+
+def test_page_reports_the_side_test_and_the_tokens():
+    page = v3.render(v3.group_by_model([make_case("copilot", r2=(1.0,) * 40)]))
+    assert "| copilot | +0.000 [+0.000, +0.000] | yes | 100 | 400 |" in page
+    assert "Generalisation" not in page
+
+
+# Grouping and files
+
+
+def test_models_must_answer_the_same_questions_on_the_same_case_studies():
+    with pytest.raises(v3.AnalysisError, match="given twice"):
+        v3.group_by_model([make_case(), make_case()])
+    with pytest.raises(v3.AnalysisError, match="runs missing"):
+        v3.group_by_model([make_case("a"), make_case("a", "data/b"), make_case("b")])
+    with pytest.raises(v3.AnalysisError, match="same questions"):
+        v3.group_by_model([make_case("a"), make_case("b", prefix="Z")])
+
+
+def test_stored_runs_give_the_numbers_of_version_2(capsys):
+    inputs = [f"{runs}:{questions}" for runs, questions in (XL, HELDOUT)]
+    assert v3.main([*inputs, "--repetitions", "C=3,R1=3,R2=3"]) == 0
+    page = capsys.readouterr().out
+    for (path, questions), case_study in ((XL, "data/gpca-xl"), (HELDOUT, "data/gpca")):
+        items = yaml.safe_load(questions.read_text(encoding="utf-8"))["questions"]
+        summary = v3.analysis.summarize(v3.analysis.load_runs(path, items)["runs"], "C")
+        row = next(line for line in page.splitlines() if f"`{case_study}` | C |" in line)
+        assert f"| {statistics.fmean(summary.recall.values()):.3f} [" in row
+        assert f"| {statistics.fmean(summary.precision_raw.values()):.3f} [" in row
+    assert "Generalisation to another case study" in page
+
+
+def test_repetitions_may_differ_between_configurations(tmp_path):
+    document = json.loads(HELDOUT[0].read_text(encoding="utf-8"))
+    document["runs"] = [r for r in document["runs"] if r["configuration"] != "R1" or r["repetition"] == 1]
+    path = tmp_path / "runs.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    case = v3.load_case(path, HELDOUT[1], {"C": 3, "R1": 1, "R2": 3})
+    assert len(case.runs) == 70
+    with pytest.raises(v3.AnalysisError, match="H01 R1"):
+        v3.load_case(path, HELDOUT[1], THREE)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [("purpose", "replication", "only a measurement"), ("fictitious", True, "fictitious"), ("case_study", "", "case")],
+)
+def test_only_real_measurements_of_a_named_case_study_are_read(tmp_path, field, value, message):
+    document = json.loads(HELDOUT[0].read_text(encoding="utf-8"))
+    document[field] = value
+    path = tmp_path / "runs.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    with pytest.raises(v3.AnalysisError, match=message):
+        v3.load_case(path, HELDOUT[1], THREE)
+
+
+def test_command_line(tmp_path, capsys):
+    source = f"{HELDOUT[0]}:{HELDOUT[1]}"
+    out = tmp_path / "page.md"
+    assert v3.main([source, "--repetitions", "qwen3-8b-ctx24k:C=3,R1=3,R2=3", "--out", str(out)]) == 0
+    assert out.read_text(encoding="utf-8").startswith("## Verdict")
+    assert v3.main([source, "--repetitions", "other:C=3,R1=3,R2=3"]) == 1
+    assert "no --repetitions for the model qwen3-8b-ctx24k" in capsys.readouterr().err
+    assert v3.main([source, "--repetitions", "C=3,R1=3"]) == 1
+    assert v3.main([source, "--repetitions", "C=5,R1=3,R2=5"]) == 1
+    assert v3.parse_input(r"C:\a\runs.json:C:\a\q.yaml")[0] == Path(r"C:\a\runs.json")
+    with pytest.raises(SystemExit):
+        v3.main(["runs.txt", "--repetitions", "C=3,R1=3,R2=3"])
