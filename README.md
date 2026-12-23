@@ -2,7 +2,41 @@
 
 Generative AI engineering copilot that queries and acts on a system's digital thread (requirements, SysML v2 model and tests) represented as a knowledge graph.
 
-**Documentation:** https://tsp-uc3m.github.io/digital-thread-copilot/
+**Documentation:** https://tsp-uc3m.github.io/digital-thread-copilot/ (English, French and Spanish)
+
+![The web chat answers a question on the flow sensor of an infusion pump: trace, cited artifacts and picture of the links](docs/images/web-chat-subgraph-trace.png)
+
+The language model never reads the project files. It calls fixed tools on a knowledge graph of the artifacts, and an identifier that no tool returned is rejected.
+
+## Try it
+
+With Docker, from the root of the repository:
+
+```bash
+docker compose up --build --wait
+```
+
+Then open <http://localhost:8000/>. By default the chat replays recorded answers: it needs no account, no key and no language model. See the [user guide](docs/user-guide.md) and, for a live model or an installation without Docker, the [operations guide](docs/operations.md).
+
+## Results
+
+Version 2, with the model qwen3:8b on a local computer:
+
+| Questions | Recall | Precision | Hypothesis |
+| --- | --- | --- | --- |
+| 20 frozen questions, infusion pump with 12 requirements | 1.000 | 0.976 | Accepted |
+| 20 questions, the same pump grown to 60 requirements | 0.907 | 0.927 | Accepted |
+| 10 held-out questions, not used to tune version 2 | 0.833 | 0.906 | **Not accepted** |
+
+The 20 frozen questions also served to correct the agent, so their figures may be optimistic. The held-out questions are few, and every question is about one infusion pump. The method and the full figures are in the [results of version 2](docs/evaluation/v2-results.md).
+
+## Versions
+
+| Version | State |
+| --- | --- |
+| [`v1.0.0`](https://github.com/TSP-UC3M/digital-thread-copilot/releases/tag/v1.0.0) | Delivered and defended on 2026-12-10; hypothesis rejected |
+| [`v2.0.0`](https://github.com/TSP-UC3M/digital-thread-copilot/releases/tag/v2.0.0) | Released on 2026-12-20 |
+| Version 3 | Runs in progress, no result yet ([protocol](docs/evaluation/v3-protocol.md)) |
 
 ## Hypothesis
 
@@ -39,4 +73,4 @@ Course: Digitalización de Ingeniería de Sistemas Complejos, UC3M (2026-2027)
 - Commit messages and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/); pull requests are squash-merged.
 - Issues are linked to a milestone (OE1 to OE5).
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup and the full workflow.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup and the full workflow, and [STANDARDS.md](STANDARDS.md) for the quality, security and performance limits.

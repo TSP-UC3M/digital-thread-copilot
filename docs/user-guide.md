@@ -1,6 +1,6 @@
 # User guide
 
-How an engineer uses the web chat of the copilot (plan step H8, requirement FR-UI-01): starting it, asking a question on the digital thread of the GPCA infusion pump, reading the answer, and confirming a drafted test case. The page is completed at plan step J1.
+How an engineer uses the web chat of the copilot (plan step H8, requirement FR-UI-01): starting it, asking a question on the digital thread of the GPCA infusion pump, reading the answer, and confirming a drafted test case.
 
 ## Start the web chat
 
@@ -18,7 +18,7 @@ dtc serve
 
 On Windows, if an application control policy blocks a compiled module of the chat (message `DLL load failed while importing cygrpc`), start it with Docker as above.
 
-Then open <http://localhost:8000/>. `dtc serve --host 0.0.0.0 --port 8080` listens on another address or port.
+Then open <http://localhost:8000/>. `dtc serve --port 8080` listens on another port. <span class="v3">The chat has no login: both commands answer only on the computer that runs them. `--host 0.0.0.0` would open it to every device of the network, so use it only on a network you trust.</span>
 
 By default the copilot runs in replay mode: it serves the answers recorded from a live model, runs their tool calls again on the current graph, and needs no credential and no network. A live model is chosen with the `DTC_*` environment settings (table in `src/digital_thread_copilot/llm/__init__.py`, [ADR-0010](adr/0010-llm-access-and-replay-mode.md)).
 
@@ -48,6 +48,14 @@ A proposal of architecture is shown as a SysML v2 snippet with Confirm and Cance
 In replay mode, only the recorded request has an answer: `/architecture Propose an architecture for GPCA-R01, GPCA-R02 and GPCA-R03.`, recorded with GitHub Copilot `auto` (the model that served it is named in the recording), not with the model of the other recorded questions. Another request needs a live model.
 
 Limit: with qwen3:8b served by Ollama, the request of architecture does not succeed (3 tries on 2026-12-06): the model reads the requirements, then the turn ends without a proposal and the copilot gives the fixed reply. Whether the call of `propose_architecture` was not decoded or the model gave up is not known, because the copilot replaces an empty answer by the fixed reply. Use a model of a GitHub Copilot plan or another provider for this request.
+
+## Review a change { .v3 }
+
+`/review` followed by the artifacts that changed, for example `/review GPCA-ME03 GPCA-R01`, lists for each of them the model elements, requirements and test cases it affects, then the test cases to run again and the requirements left without a test. `/review` alone compares the working copy with the case study and reviews what differs. It writes nothing.
+{ .v3 }
+
+No review is recorded, so this command needs a live model: in replay mode the chat says that it has no answer. `/review` alone still lists the changes it found.
+{ .v3 }
 
 ## Read the answer
 

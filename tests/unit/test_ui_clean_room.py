@@ -6,9 +6,13 @@ works is the job `clean-room` of `.github/workflows/clean-room.yml`, green on th
 """
 
 import pathlib
+import re
 
 import pytest
 import yaml
+
+from digital_thread_copilot import llm
+from digital_thread_copilot.__main__ import build_parser
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 COMMAND = "docker compose up --build --wait"
@@ -28,7 +32,8 @@ def test_clean_room_configuration():
 
     service = load_yaml("compose.yaml")["services"]["copilot"]
     assert service["build"] == "."
-    assert "8000:8000" in service["ports"]
+    assert "127.0.0.1:8000:8000" in service["ports"]
+    assert all(port.startswith("127.0.0.1:") for port in service["ports"]), "the chat has no login: local address only"
     assert "http://localhost:8000/" in " ".join(service["healthcheck"]["test"])
 
     workflow_text = (ROOT / ".github" / "workflows" / "clean-room.yml").read_text(encoding="utf-8")
@@ -51,7 +56,18 @@ def test_clean_room_release_configuration():
     assert "permissions" not in workflow["jobs"]["clean-room"]
 
 
+def test_the_settings_of_a_live_model_reach_the_container_without_a_value_in_the_file():
+    service = load_yaml("compose.yaml")["services"]["copilot"]
+    settings = set(re.findall(r"^\| `(DTC_\w+)` \|", llm.__doc__, re.M)) - {"DTC_REPLAY_DIR"}  # a folder of the image
+    assert set(service["environment"]) == settings, "names only: a value, above all a key, is never written here"
+    assert "host.docker.internal:host-gateway" in service["extra_hosts"]
+
+
 def test_build_context_leaves_out_local_files_and_secrets():
     ignored = (ROOT / ".dockerignore").read_text(encoding="utf-8").split()
     for entry in (".git", ".venv", ".env", "site", "reports"):
         assert entry in ignored
+
+
+def test_the_chat_answers_only_on_this_computer_by_default():
+    assert build_parser().parse_args(["serve"]).host == "127.0.0.1", "the chat has no login"

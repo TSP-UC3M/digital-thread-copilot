@@ -37,6 +37,20 @@ Abra <http://localhost:8000/> en un navegador: el chat web del copiloto (ver la 
 docker compose down
 ```
 
+### Un modelo real con Docker { .v3 }
+
+`compose.yaml` pasa al contenedor los ajustes `DTC_*` de la terminal, o de un archivo `.env` situado a su lado. Para un modelo servido por Ollama en el mismo ordenador, escriba este `.env` (ignorado por Git) y vuelva a ejecutar el comando único:
+{ .v3 }
+
+```bash
+DTC_LLM_MODE=live
+DTC_MODEL=qwen3:8b
+DTC_BASE_URL=http://host.docker.internal:11434/v1
+```
+
+Dentro del contenedor, `localhost` es el propio contenedor: `host.docker.internal` es el nombre de su ordenador. En Linux, Ollama también debe escuchar en la dirección de la red de Docker (`OLLAMA_HOST`). La sesión de GitHub Copilot del ordenador no está disponible en el contenedor: con Docker, un modelo real necesita `DTC_BASE_URL`.
+{ .v3 }
+
 ## Integración continua: el job clean-room
 
 El workflow `.github/workflows/clean-room.yml` ensaya el recorrido del evaluador en cada pull request, en cada cambio de `main` y en cada etiqueta de versión: crea un archivo del repositorio con `git archive` (solo ficheros del commit), lo extrae fuera del checkout, ejecuta el comando único y después llama a la comprobación de salud desde fuera del contenedor. El job no es un check obligatorio de las reglas de la rama (decisión del 2026-12-02, que revisar en el paso K1).
@@ -47,7 +61,7 @@ Una etiqueta de versión `v*` enviada a GitHub ejecuta el mismo job; cuando pasa
 
 - el archivo de fuentes de la etiqueta (añadido por GitHub);
 - `digital-thread-copilot-image-<tag>.tar.gz`: la imagen construida y probada por el job;
-- `digital-thread-copilot-docs-<tag>.zip`: el sitio de documentación construido en esa imagen.
+- `digital-thread-copilot-docs-<tag>.zip`: el sitio de documentación, <span class="v3">construido con los resultados de las pruebas del commit etiquetado</span>.
 
 Una etiqueta con guion, por ejemplo `v0.2.0-rc.1`, da una versión preliminar.
 

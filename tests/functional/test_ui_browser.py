@@ -3,7 +3,8 @@
 `tests/functional/test_ui_web_chat.py` drives the server protocol of the page without rendering it. This test opens
 the page itself in a headless Chromium driven by Playwright: it types the demo question in the chat input, presses the
 send button, and reads what the page renders: the step of the tool call, the answer with the identifiers of the
-artifacts as links to their section of the artifacts page, and the picture of the subgraph. The server is the same
+artifacts as links to their section of the artifacts page, and the picture of the subgraph. A second test drafts a test
+case and presses Cancel, then Confirm: only the second one writes to the working copy. The server is the same
 `dtc serve` process in replay mode (no credential).
 
 The browser itself is not a Python package: it is installed with `python -m playwright install chromium` (CI:
@@ -15,7 +16,7 @@ check can never pass silently.
 import os
 
 import pytest
-from test_ui_web_chat import EXPECTED, QUESTION, served_chat
+from test_ui_web_chat import DRAFTED_FOR, EXPECTED, NEW_TEST_CASE, QUESTION, files_of, served_chat
 
 from digital_thread_copilot.ui import render
 
@@ -99,3 +100,42 @@ def test_browser_asks_the_demo_question_and_renders_the_answer(chat_page):
     expect(picture).to_have_count(1)
     expect(picture).to_be_visible()
     assert picture.evaluate("image => image.complete && image.naturalWidth > 0"), "the picture of the subgraph loads"
+
+
+def send(page, text):
+    page.locator("#chat-input").fill(text)
+    button = page.locator("#chat-submit")
+    sync_api.expect(button).to_be_enabled(timeout=ANSWER_TIMEOUT_MS)
+    button.click()
+
+
+@pytest.mark.req("FR-GRD-02")
+def test_browser_writes_a_draft_only_after_the_button_confirm(browser, tmp_path):
+    expect = sync_api.expect
+    with served_chat(tmp_path) as url:
+        copy = tmp_path / "gpca"
+        page = browser.new_page()
+        try:
+            page.goto(url + "/")
+            expect(page.locator("#chat-input")).to_be_visible(timeout=ANSWER_TIMEOUT_MS)
+            before = files_of(copy)
+
+            send(page, f"/draft {DRAFTED_FOR}")
+            cancel = page.get_by_role("button", name="Cancel", exact=True)
+            expect(cancel).to_be_visible(timeout=ANSWER_TIMEOUT_MS)
+            assert files_of(copy) == before, "showing the proposal writes nothing"
+            cancel.click()
+            expect(page.get_by_text(f"Cancelled: {NEW_TEST_CASE} was not written")).to_be_visible(
+                timeout=ANSWER_TIMEOUT_MS
+            )
+            assert files_of(copy) == before, "a cancelled proposal writes nothing"
+
+            send(page, f"/draft {DRAFTED_FOR}")
+            confirm = page.get_by_role("button", name="Confirm", exact=True)
+            expect(confirm).to_be_visible(timeout=ANSWER_TIMEOUT_MS)
+            confirm.click()
+            expect(page.get_by_text(f"Confirmed: {NEW_TEST_CASE} written")).to_be_visible(timeout=ANSWER_TIMEOUT_MS)
+            changed = {name for name, content in files_of(copy).items() if before.get(name) != content}
+            assert changed == {str((copy / "tests" / "test-cases.yaml").relative_to(copy))}
+        finally:
+            page.close()

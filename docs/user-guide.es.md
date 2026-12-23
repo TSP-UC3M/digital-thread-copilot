@@ -1,6 +1,6 @@
 # Guía del usuario
 
-Cómo usa un ingeniero el chat web del copiloto (paso H8 del plan, requisito FR-UI-01): arrancarlo, hacer una pregunta sobre el hilo digital de la bomba de infusión GPCA, leer la respuesta y confirmar un caso de prueba redactado. La página se completa en el paso J1 del plan.
+Cómo usa un ingeniero el chat web del copiloto (paso H8 del plan, requisito FR-UI-01): arrancarlo, hacer una pregunta sobre el hilo digital de la bomba de infusión GPCA, leer la respuesta y confirmar un caso de prueba redactado.
 
 ## Arrancar el chat web
 
@@ -18,7 +18,7 @@ dtc serve
 
 En Windows, si una política de control de aplicaciones bloquea un módulo compilado del chat (mensaje `DLL load failed while importing cygrpc`), arránquelo con Docker como arriba.
 
-Después abra <http://localhost:8000/>. `dtc serve --host 0.0.0.0 --port 8080` escucha en otra dirección u otro puerto.
+Después abra <http://localhost:8000/>. `dtc serve --port 8080` escucha en otro puerto. <span class="v3">El chat no tiene inicio de sesión: los dos comandos responden solo en el ordenador que los ejecuta. `--host 0.0.0.0` lo abriría a todos los dispositivos de la red: úselo solo en una red de confianza.</span>
 
 Por defecto el copiloto funciona en modo replay: sirve las respuestas grabadas a partir de un modelo real, vuelve a ejecutar sus llamadas a herramientas sobre el grafo actual, y no necesita ni credenciales ni red. Un modelo real se elige con las variables de entorno `DTC_*` (tabla en `src/digital_thread_copilot/llm/__init__.py`, [ADR-0010](adr/0010-llm-access-and-replay-mode.md)).
 
@@ -48,6 +48,14 @@ Una propuesta de arquitectura se muestra como un fragmento SysML v2 con Confirm 
 En modo replay solo la petición grabada tiene respuesta: `/architecture Propose an architecture for GPCA-R01, GPCA-R02 and GPCA-R03.`, grabada con GitHub Copilot `auto` (el modelo que la sirvió se nombra en la grabación), no con el modelo de las demás preguntas grabadas. Otra petición necesita un modelo real.
 
 Límite: con qwen3:8b servido por Ollama, la petición de arquitectura no tiene éxito (3 intentos el 2026-12-06): el modelo lee los requisitos, luego el turno termina sin propuesta y el copiloto da la respuesta fija. No se sabe si la llamada a `propose_architecture` no se decodificó o si el modelo se rindió, porque el copiloto sustituye una respuesta vacía por la respuesta fija. Use para esta petición un modelo de un plan de GitHub Copilot o de otro proveedor.
+
+## Revisar un cambio { .v3 }
+
+`/review` seguido de los artefactos que cambiaron, por ejemplo `/review GPCA-ME03 GPCA-R01`, enumera para cada uno los elementos del modelo, los requisitos y los casos de prueba a los que afecta, y después los casos de prueba que hay que repetir y los requisitos que quedan sin prueba. `/review` solo compara la copia de trabajo con el caso de estudio y revisa lo que difiere. El comando no escribe nada.
+{ .v3 }
+
+No hay ninguna revisión grabada, así que este comando necesita un modelo real: en modo replay, el chat dice que no tiene respuesta. `/review` solo enumera igualmente los cambios encontrados.
+{ .v3 }
 
 ## Leer la respuesta
 

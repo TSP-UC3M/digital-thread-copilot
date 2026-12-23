@@ -1,6 +1,6 @@
 # Mejoras tras la defensa
 
-Trabajo que el equipo eligió no hacer antes de la entrega del 2026-12-10, guardado como pistas para una versión 2 del proyecto. Un paso o una parte de un paso llega aquí cuando lo recorta una regla de repliegue del plan o una decisión del equipo, o cuando haría que un paso superara sus horas previstas (acción de la retrospectiva del [sprint 2](sprint-2.md)).
+Trabajo que el equipo eligió no hacer antes de la entrega del 2026-12-10, guardado como pistas para una versión 2 del proyecto. Un paso o una parte de un paso llega aquí cuando lo recorta una regla de repliegue del plan o una decisión del equipo, o cuando haría que un paso superara sus horas previstas (acción de la retrospectiva del [sprint 2](sprint-2.md)). <span class="v3">La versión 2 se publicó el 2026-12-20: la última columna dice qué hizo con cada pista.</span>
 
 | Mejora | Origen | Por qué se dejó fuera | Qué aportaría | <span class="v2">Versión 2</span> |
 | --- | --- | --- | --- | --- |

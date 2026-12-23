@@ -1,5 +1,16 @@
 # Arquitectura
 
+!!! v3-legend "Leer primero: lo que existe hoy"
+    Esta página se escribió en noviembre de 2026, antes de la mayor parte del código, y su texto se conserva. Desde entonces:
+
+    - todos los componentes de abajo se construyeron, **salvo `export`**: los requisitos no se exportan a ReqIF 1.2, y el archivo `requirements.reqif` no existe;
+    - las tres extensiones anunciadas «solo si hay tiempo» se construyeron: reingesta en cada cambio, fragmentos SysML v2 e informes de trazabilidad, dibujo del subgrafo consultado;
+    - la bomba tiene un modelo de referencia ejecutable, y la herramienta `test_results` ejecuta en él los casos de prueba;
+    - el agente tiene ocho herramientas de lectura (`search`, `trace`, `impact`, `test_results`, `coverage_gaps`, `coverage_matrix`, `list_artifacts`, `query_graph`). Otras tres redactan un borrador o un informe, y `change_review` responde al comando `/review`;
+    - el [ADR-0015](adr/0015-evaluation-model.md), marcado abajo como propuesto, está aceptado.
+
+    El código tal como es ahora se describe en la [referencia](reference/index.md).
+
 !!! note "Estado"
     Objetivos validados por el profesor en clase el 2026-11-19, con la petición de nombrar la arquitectura, los patrones de diseño, la ontología y el formato de cada artefacto: esta página responde a ella. Ningún componente descrito aquí está implementado todavía, salvo el esqueleto de paquetes. Los identificadores de requisitos son los del borrador de requisitos del proyecto (paso C1).
 

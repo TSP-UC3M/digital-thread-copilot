@@ -9,7 +9,7 @@ Ce que le projet voulait faire, ce qui a été fait et ce qui a été mesuré, a
 | | [Version 1](v1.md) | [Version 2](v2.md) | [Version 3](v3.md) |
 | --- | --- | --- | --- |
 | But | Montrer qu'un copilote limité à des outils sur un graphe répond mieux que le même modèle seul | Corriger les questions où la version 1 échouait, et tester un cas d'étude plus grand | Vérifier le résultat dans un autre domaine, et trouver quand un graphe vaut la peine |
-| État | Livrée (`v1.0.0`) et soutenue le 2026-12-10 | Publiée (`v2.0.0`) le 2026-12-20 | Planifiée, rien n'est encore mesuré |
+| État | Livrée (`v1.0.0`) et soutenue le 2026-12-10 | Publiée (`v2.0.0`) le 2026-12-20 | Exécutions en cours, pas encore de résultat |
 | Cas d'étude | Pompe à perfusion, 12 exigences | Le même, puis agrandi à 60 exigences | La pompe agrandie, des feux automobiles (environ 50 exigences) et un fil généré de 1 008 exigences |
 | Questions | 20 gelées | Les mêmes 20, 10 held-out, 20 sur le cas agrandi | 40 nouvelles par cas d'étude |
 | Rappel du copilote | 0,900 | 1,000 gelées, 0,833 held-out, 0,907 cas agrandi | Non mesuré |

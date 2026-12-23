@@ -1,4 +1,4 @@
-# Guides
+# Try it
 
 How to use and run the copilot.
 

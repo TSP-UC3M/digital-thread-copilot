@@ -1,6 +1,6 @@
 # Guide de l'utilisateur
 
-Comment un ingénieur utilise le chat web du copilote (étape H8 du plan, exigence FR-UI-01) : le démarrer, poser une question sur le fil numérique de la pompe à perfusion GPCA, lire la réponse et confirmer un cas de test rédigé. La page est complétée à l'étape J1 du plan.
+Comment un ingénieur utilise le chat web du copilote (étape H8 du plan, exigence FR-UI-01) : le démarrer, poser une question sur le fil numérique de la pompe à perfusion GPCA, lire la réponse et confirmer un cas de test rédigé.
 
 ## Démarrer le chat web
 
@@ -18,7 +18,7 @@ dtc serve
 
 Sous Windows, si une politique de contrôle des applications bloque un module compilé du chat (message `DLL load failed while importing cygrpc`), démarrez-le avec Docker comme ci-dessus.
 
-Ouvrez ensuite <http://localhost:8000/>. `dtc serve --host 0.0.0.0 --port 8080` écoute sur une autre adresse ou un autre port.
+Ouvrez ensuite <http://localhost:8000/>. `dtc serve --port 8080` écoute sur un autre port. <span class="v3">Le chat n'a pas de connexion par mot de passe : les deux commandes ne répondent que sur l'ordinateur qui les lance. `--host 0.0.0.0` l'ouvrirait à tous les appareils du réseau : ne l'utilisez que sur un réseau de confiance.</span>
 
 Par défaut, le copilote tourne en mode replay : il sert les réponses enregistrées à partir d'un modèle réel, réexécute leurs appels d'outils sur le graphe actuel, et n'a besoin ni d'identifiant ni de réseau. Un modèle réel se choisit avec les variables d'environnement `DTC_*` (tableau dans `src/digital_thread_copilot/llm/__init__.py`, [ADR-0010](adr/0010-llm-access-and-replay-mode.md)).
 
@@ -48,6 +48,14 @@ Une proposition d'architecture est montrée comme un extrait SysML v2 avec Confi
 En mode replay, seule la demande enregistrée a une réponse : `/architecture Propose an architecture for GPCA-R01, GPCA-R02 and GPCA-R03.`, enregistrée avec GitHub Copilot `auto` (le modèle qui l'a servie est nommé dans l'enregistrement), et non avec le modèle des autres questions enregistrées. Une autre demande a besoin d'un modèle réel.
 
 Limite : avec qwen3:8b servi par Ollama, la demande d'architecture n'aboutit pas (3 essais le 2026-12-06) : le modèle lit les exigences, puis le tour se termine sans proposition et le copilote donne la réponse fixe. On ne sait pas si l'appel de `propose_architecture` n'a pas été décodé ou si le modèle a abandonné, car le copilote remplace une réponse vide par la réponse fixe. Utilisez pour cette demande un modèle d'un abonnement GitHub Copilot ou d'un autre fournisseur.
+
+## Relire une modification { .v3 }
+
+`/review` suivi des artefacts modifiés, par exemple `/review GPCA-ME03 GPCA-R01`, liste pour chacun les éléments du modèle, les exigences et les cas de test qu'il touche, puis les cas de test à relancer et les exigences qui restent sans test. `/review` seul compare la copie de travail au cas d'étude et relit ce qui diffère. La commande n'écrit rien.
+{ .v3 }
+
+Aucune relecture n'est enregistrée, cette commande a donc besoin d'un modèle réel : en mode replay, le chat dit qu'il n'a pas de réponse. `/review` seul liste quand même les modifications trouvées.
+{ .v3 }
 
 ## Lire la réponse
 

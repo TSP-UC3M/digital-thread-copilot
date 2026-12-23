@@ -1,6 +1,6 @@
 # Improvements after the defense
 
-Work that the team chose not to do before the delivery of 2026-12-10, kept as leads for a version 2 of the project. A step or a part of a step comes here when it is cut by a fallback rule of the plan or by a decision of the team, or when it would take a step beyond its planned hours (action of the retrospective of [sprint 2](sprint-2.md)).
+Work that the team chose not to do before the delivery of 2026-12-10, kept as leads for a version 2 of the project. A step or a part of a step comes here when it is cut by a fallback rule of the plan or by a decision of the team, or when it would take a step beyond its planned hours (action of the retrospective of [sprint 2](sprint-2.md)). <span class="v3">Version 2 was released on 2026-12-20: the last column says what it did with each lead.</span>
 
 | Improvement | Origin | Why it was left out | What it would add | <span class="v2">Version 2</span> |
 | --- | --- | --- | --- | --- |

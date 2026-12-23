@@ -1,6 +1,6 @@
 """Generate docs/adr/index.md from the decision records of docs/adr/.
 
-Also checks that every record is in the navigation of mkdocs.yml (section Design, Decisions):
+Also checks that every record is in the navigation of mkdocs.yml (section How it works, Decisions):
 a record missing from nav would be built without any warning but would not appear in the menu.
 
 Usage:
@@ -57,7 +57,7 @@ def main(argv: list[str]) -> int:
     content = build()
     missing = missing_from_nav()
     for name in missing:
-        print(f"{name} is missing from the nav of mkdocs.yml (section Design, Decisions): add it there")
+        print(f"{name} is missing from the nav of mkdocs.yml (section How it works, Decisions): add it there")
     if "--check" in argv:
         current = INDEX.read_text(encoding="utf-8") if INDEX.exists() else ""
         if current != content:

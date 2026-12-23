@@ -14,7 +14,7 @@ El jefe se nombró el 2026-11-15. El copiloto y la evaluación se reparten entre
 
 ## Responsabilidad por bloque del plan
 
-Cada bloque tiene un responsable, que responde de sus entregables, y un revisor, que aprueba sus pull requests con una nota (ver [CONTRIBUTING](https://github.com/TSP-UC3M/digital-thread-copilot/blob/main/CONTRIBUTING.md), regla 10). Una pull request nunca se fusiona sin la aprobación de un compañero que no sea su autor. Las carpetas son las de `.github/CODEOWNERS`, que sigue esta tabla: GitHub pide una revisión a sus responsables.
+Cada bloque tiene un responsable, que responde de sus entregables, y un revisor, que aprueba sus pull requests con una nota (ver [CONTRIBUTING](https://github.com/TSP-UC3M/digital-thread-copilot/blob/main/CONTRIBUTING.md), regla 10). Una pull request nunca se fusiona sin la aprobación de un compañero que no sea su autor. Las carpetas son las de `.github/CODEOWNERS`, que sigue esta tabla: GitHub pide una revisión a sus responsables. <span class="v3">Desde el 2026-12-16 el proyecto tiene una sola persona que lo mantiene: una revisión es bienvenida pero ya no es obligatoria, y las comprobaciones deben pasar.</span>
 
 | Bloque | Contenido | Responsable | Revisor | Carpetas (code owners) |
 | --- | --- | --- | --- | --- |

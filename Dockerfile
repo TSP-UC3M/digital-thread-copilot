@@ -1,7 +1,9 @@
 # Image of the copilot (plan step F4, ADR-0011). Building it is the evaluator's path:
 # install the pinned tools and the package, run lint and all tests, build the documentation.
 # A failing check stops the build, so a running container has passed them all.
-FROM python:3.12-slim
+# Exact image (tag 3.12-slim read on 2026-12-23): the same build every time. To update it, read the new
+# digest with `docker buildx imagetools inspect python:3.12-slim` and run the clean-room workflow.
+FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

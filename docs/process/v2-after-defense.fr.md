@@ -1,6 +1,6 @@
 # Améliorations après la soutenance
 
-Travail que l'équipe a choisi de ne pas faire avant la livraison du 2026-12-10, gardé comme pistes pour une version 2 du projet. Une étape ou une partie d'étape arrive ici quand elle est coupée par une règle de repli du plan ou par une décision de l'équipe, ou quand elle ferait dépasser à une étape ses heures prévues (action de la rétrospective du [sprint 2](sprint-2.md)).
+Travail que l'équipe a choisi de ne pas faire avant la livraison du 2026-12-10, gardé comme pistes pour une version 2 du projet. Une étape ou une partie d'étape arrive ici quand elle est coupée par une règle de repli du plan ou par une décision de l'équipe, ou quand elle ferait dépasser à une étape ses heures prévues (action de la rétrospective du [sprint 2](sprint-2.md)). <span class="v3">La version 2 a été publiée le 2026-12-20 : la dernière colonne dit ce qu'elle a fait de chaque piste.</span>
 
 | Amélioration | Origine | Pourquoi elle a été laissée de côté | Ce qu'elle apporterait | <span class="v2">Version 2</span> |
 | --- | --- | --- | --- | --- |

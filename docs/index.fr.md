@@ -1,32 +1,42 @@
 # digital-thread-copilot
 
-Copilote d'ingénierie fondé sur l'IA générative qui interroge le fil numérique d'un système (exigences, modèle SysML v2 et tests), représenté comme graphe de connaissances, et agit dessus.
+Un copilote qui répond aux questions d'un ingénieur sur un système à partir de ses exigences, de son modèle SysML v2 et de ses tests, et qui cite les artefacts exacts sur lesquels repose chaque réponse.
+
+![Le chat web répond à une question sur le capteur de débit d'une pompe à perfusion : trace, artefacts cités et dessin des liens](images/web-chat-subgraph-trace.png)
+
+*Question : de quelles exigences le composant GPCA-ME09 est-il responsable ? Le chat liste les liens suivis et les artefacts cités, puis les dessine.*
+
+Le modèle de langage ne lit jamais les fichiers du projet. Il appelle des outils fixes sur un graphe de connaissances des artefacts, et un identifiant qu'aucun outil n'a renvoyé est refusé.
+
+[Voir les résultats](summary/index.md){ .md-button .md-button--primary }
+[Essayer](user-guide.md){ .md-button }
+[Comment ça marche](02-architecture.md){ .md-button }
+
+## Ce qui a été mesuré { data-search-exclude }
+
+Version 2, avec le modèle qwen3:8b sur un ordinateur local :
+
+| Questions | Rappel | Précision | Hypothèse |
+| --- | --- | --- | --- |
+| 20 questions gelées, pompe à perfusion de 12 exigences | 1,000 | 0,976 | Acceptée |
+| 20 questions, la même pompe agrandie à 60 exigences | 0,907 | 0,927 | Acceptée |
+| 10 questions held-out, non utilisées pour régler la version 2 | 0,833 | 0,906 | **Non acceptée** |
+
+Le rappel est la part des artefacts attendus que la réponse cite ; la précision est la part des artefacts cités qui sont corrects. Les 20 questions gelées ont aussi servi à corriger l'agent, leurs chiffres peuvent donc être optimistes. Les questions held-out sont peu nombreuses, et tout porte sur une seule pompe à perfusion : [comment lire les chiffres](summary/index.md#comment-lire-les-chiffres).
+
+La [version 3](summary/v3.md) teste le copilote dans un autre domaine, sur un projet bien plus grand et avec deux modèles de langage. Ses exécutions sont en cours et il n'y a pas encore de résultat.
+
+## Le projet
+
+Ferdinand Lacroix, Elio Bonnenfant et Séléné Colle Conte ont construit la version 1 pour le cours Digitalización de Ingeniería de Sistemas Complejos, UC3M (2026-2027), et l'ont soutenue le 2026-12-10. <span id="hypothese"></span><span id="objectif-general"></span><span id="equipe"></span>L'hypothèse et les objectifs sont dans l'[énoncé du problème](00-planteamiento.md).
+
+## Couleurs du site { data-search-exclude }
 
 !!! v2-legend "Version 2"
-    Le projet a été livré et soutenu en version 1.0.0. Une version 2 a ensuite été construite à partir de celle-ci et publiée en 2.0.0. Pour que le contenu livré reste reconnaissable, tout ce qui est ajouté pour la version 2 est affiché en <span class="v2">bleu-vert (teal)</span> :
-
-    - une page ajoutée pour la version 2 a son titre, sa barre d'en-tête et son entrée du menu en bleu-vert, avec la marque <span class="md-status md-status--v2" title="Ajouté après la soutenance (version 2)"></span> à côté ;
-    - une section du menu en bleu-vert ne contient que des pages de la version 2 ;
-    - sur une page plus ancienne, un paragraphe, un titre ou une cellule en bleu-vert a été ajouté pour la version 2.
-
-    Tout le reste est le contenu livré pour la soutenance. Ce que change la version 2 est listé dans [Améliorations après la soutenance](process/v2-after-defense.md), et ses mesures sont dans [Résultats de la version 2](evaluation/v2-results.md).
+    Ce que la version 2 a ajouté après la soutenance est en <span class="v2">bleu-vert (teal)</span> : une page entière et son entrée du menu, avec la marque <span class="md-status md-status--v2" title="Ajouté après la soutenance (version 2)"></span>, ou un texte sur une page plus ancienne. Voir [ce qu'elle change](process/v2-after-defense.md).
 
 !!! v3-legend "Version 3 en construction"
-    La version 3 suit la même convention en <span class="v3">bordeaux</span> : une page nouvelle est entièrement en bordeaux, avec son entrée du menu, et un texte ajouté à une page plus ancienne est en bordeaux. Les trois versions sont résumées dans le [Résumé](summary/index.md), où chaque page a la couleur de la version qu'elle décrit.
-
-## Hypothèse
-
-Si les questions de traçabilité, d'impact et de couverture sur un fil numérique sont traitées par un copilote LLM limité à des outils déterministes sur un graphe de connaissances des artefacts, alors ses réponses citent les bons artefacts avec un rappel (recall) et une précision d'au moins 0,90 et un taux d'hallucination d'au plus 5 %, et avec un rappel significativement plus élevé que celui du même LLM recevant tous les artefacts sous forme de texte dans son contexte, sans graphe ni outils (test apparié sur les mêmes questions, p < 0,05).
-
-## Objectif général
-
-Développer un copilote d'ingénierie fondé sur l'IA générative qui interroge un fil numérique représenté comme graphe de connaissances et agit dessus, pour que les questions de traçabilité et d'impact reçoivent des réponses rapides, exhaustives et fondées sur les artefacts du projet.
-
-Voir l'[énoncé du problème](00-planteamiento.md) complet.
-
-## Équipe
-
-Ferdinand Lacroix, Elio Bonnenfant, Séléné Colle Conte. Cours : Digitalización de Ingeniería de Sistemas Complejos, UC3M (2026-2027).
+    La version 3 fait de même en <span class="v3">bordeaux</span>. Tout le reste est le contenu livré pour la soutenance, sauf cette page d'accueil, la vue d'ensemble du [Résumé](summary/index.md) et la première page de chaque section du menu, qui couvrent les trois versions.
 
 !!! note "Langues"
     Toutes les pages écrites à la main sont traduites. Les pages générées, l'état de l'art et l'usage de l'IA s'affichent en anglais, qui est la version de référence ([ADR-0019](adr/0019-translations-every-hand-written-page.md)).
