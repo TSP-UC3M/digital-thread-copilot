@@ -31,4 +31,4 @@ Starting values: commit `e375c1b`, measured on 2026-12-22 in a Linux container w
 | P1 | Short wait for the checks of a pull request | Longest workflow run of each pull request, median of the last ones | 10 min 36 s | At most 8 min |
 | P2 | Fast unit tests | Duration of `python scripts/dev.py unit` | 5 min 27 s | At most 2 min |
 | P3 | Fast start of the chat | From `dtc serve` to the first answer of the page, median of 3 | 2.1 s | Not slower, within the usual spread |
-| P4 | Light search index | `gzip -c site/search/search_index.json`, size | 419 KB | Not heavier |
+| P4 | Light search index | `gzip -c site/search/search_index.json`, size | 427,748 bytes | Not heavier |

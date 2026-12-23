@@ -26,7 +26,7 @@ Version 2, with the model qwen3:8b on a local computer:
 | --- | --- | --- | --- |
 | 20 frozen questions, infusion pump with 12 requirements | 1.000 | 0.976 | Accepted |
 | 20 questions, the same pump grown to 60 requirements | 0.907 | 0.927 | Accepted |
-| 10 held-out questions, never used to tune the agent | 0.833 | 0.906 | **Not accepted** |
+| 10 held-out questions, not used to tune version 2 | 0.833 | 0.906 | **Not accepted** |
 
 The 20 frozen questions also served to correct the agent, so their figures may be optimistic. The held-out questions are few, and every question is about one infusion pump. The method and the full figures are in the [results of version 2](docs/evaluation/v2-results.md).
 

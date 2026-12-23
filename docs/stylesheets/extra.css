@@ -239,3 +239,8 @@ body:has(.md-content div.v3) .md-tabs {
 [data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary) {
   color: var(--md-typeset-a-color);
 }
+
+/* Names of settings in a code block: the colour of the theme is just under the contrast of 4.5. */
+[data-md-color-scheme="default"] .md-typeset .highlight .nv {
+  color: #4a4a4a;
+}

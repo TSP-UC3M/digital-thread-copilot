@@ -12,7 +12,7 @@ The language model never reads the project files. It calls fixed tools on a know
 [Try it](user-guide.md){ .md-button }
 [How it works](02-architecture.md){ .md-button }
 
-## What was measured
+## What was measured { data-search-exclude }
 
 Version 2, with the model qwen3:8b on a local computer:
 
@@ -20,7 +20,7 @@ Version 2, with the model qwen3:8b on a local computer:
 | --- | --- | --- | --- |
 | 20 frozen questions, infusion pump with 12 requirements | 1.000 | 0.976 | Accepted |
 | 20 questions, the same pump grown to 60 requirements | 0.907 | 0.927 | Accepted |
-| 10 held-out questions, never used to tune the agent | 0.833 | 0.906 | **Not accepted** |
+| 10 held-out questions, not used to tune version 2 | 0.833 | 0.906 | **Not accepted** |
 
 Recall is the share of the expected artifacts that the answer cites; precision is the share of the cited artifacts that are correct. The 20 frozen questions also served to correct the agent, so their figures may be optimistic. The held-out questions are few, and every question is about one infusion pump: [how to read the figures](summary/index.md#how-to-read-the-figures).
 
@@ -28,12 +28,12 @@ Recall is the share of the expected artifacts that the answer cites; precision i
 
 ## The project
 
-Ferdinand Lacroix, Elio Bonnenfant and Séléné Colle Conte built version 1 for the course Digitalización de Ingeniería de Sistemas Complejos, UC3M (2026-2027), and defended it on 2026-12-10. The hypothesis and the objectives are in the [problem statement](00-planteamiento.md).
+Ferdinand Lacroix, Elio Bonnenfant and Séléné Colle Conte built version 1 for the course Digitalización de Ingeniería de Sistemas Complejos, UC3M (2026-2027), and defended it on 2026-12-10. <span id="hypothesis"></span><span id="general-objective"></span><span id="team"></span>The hypothesis and the objectives are in the [problem statement](00-planteamiento.md).
 
-## Colours of the site
+## Colours of the site { data-search-exclude }
 
 !!! v2-legend "Version 2"
     What version 2 added after the defense is in <span class="v2">teal</span>: a whole page and its entry in the menu, with the mark <span class="md-status md-status--v2" title="Added after the defense (version 2)"></span>, or a text on an older page. See [what it changes](process/v2-after-defense.md).
 
 !!! v3-legend "Version 3 in progress"
-    Version 3 does the same in <span class="v3">bordeaux</span>. Everything else is the content delivered for the defense, except this home page and the overview of the [Summary](summary/index.md), which cover the three versions.
+    Version 3 does the same in <span class="v3">bordeaux</span>. Everything else is the content delivered for the defense, except this home page, the overview of the [Summary](summary/index.md) and the first page of each section of the menu, which cover the three versions.
