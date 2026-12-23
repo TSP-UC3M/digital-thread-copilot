@@ -203,3 +203,34 @@ body:has(.md-content div.v3) .md-tabs {
   -webkit-mask-image: var(--md-status--summary);
   mask-image: var(--md-status--summary);
 }
+
+/* Accessibility (STANDARDS.md, Q4): a link inside a text is underlined, because its colour alone is too close
+   to the one of the text; the last line of the page has enough contrast. */
+.md-typeset :is(p, li, td, figcaption, .admonition) a:not(.md-button, .headerlink) {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.md-copyright {
+  color: #ffffffcc;
+}
+
+/* Phone: narrower cells, so that most tables fit in the width of the screen. */
+@media screen and (max-width: 44.9375em) {
+  .md-typeset table:not([class]) {
+    font-size: 0.6rem;
+    hyphens: auto;
+  }
+
+  .md-typeset table:not([class]) :is(th, td) {
+    min-width: 0;
+    padding: 0.6em 0.35em;
+  }
+
+  /* A matrix of ten columns, such as "Components and requirements" of the architecture page: headers upright. */
+  .md-typeset table:not([class]):has(th:nth-child(10)) th:nth-child(n + 2) {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    text-align: left;
+  }
+}

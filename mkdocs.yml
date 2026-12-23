@@ -173,6 +173,7 @@ extra_css:
   - stylesheets/extra.css
 extra_javascript:
   - javascripts/v2-nav.js
+  - javascripts/scroll-focus.js
 extra:
   # Status of the decision records (front matter "status:" of MADR), shown on hover in the menu.
   status:
