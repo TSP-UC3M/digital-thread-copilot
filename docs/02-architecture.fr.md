@@ -1,5 +1,16 @@
 # Architecture
 
+!!! v3-legend "À lire d'abord : ce qui existe aujourd'hui"
+    Cette page a été écrite en novembre 2026, avant la plus grande partie du code, et son texte est conservé. Depuis :
+
+    - tous les composants ci-dessous ont été construits, **sauf `export`** : les exigences ne sont pas exportées en ReqIF 1.2, et le fichier `requirements.reqif` n'existe pas ;
+    - les trois extensions annoncées « seulement si le temps le permet » ont été construites : réingestion à chaque modification, extraits SysML v2 et rapports de traçabilité, dessin du sous-graphe interrogé ;
+    - la pompe a un modèle de référence exécutable, et l'outil `test_results` y exécute les cas de test ;
+    - l'agent a huit outils de lecture (`search`, `trace`, `impact`, `test_results`, `coverage_gaps`, `coverage_matrix`, `list_artifacts`, `query_graph`). Trois autres rédigent un brouillon ou un rapport, et `change_review` répond à la commande `/review` ;
+    - l'[ADR-0015](adr/0015-evaluation-model.md), marqué comme proposé ci-dessous, est accepté.
+
+    Le code tel qu'il est maintenant est décrit dans la [référence](reference/index.md).
+
 !!! note "Statut"
     Objectifs validés par le professeur en cours le 2026-11-19, avec la demande de nommer l'architecture, les patrons de conception, l'ontologie et le format de chaque artefact : cette page y répond. Aucun composant décrit ici n'est encore implémenté, sauf le squelette des paquets. Les identifiants d'exigences sont ceux du brouillon des exigences du projet (étape C1).
 

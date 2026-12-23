@@ -1,5 +1,16 @@
 # Architecture
 
+!!! v3-legend "Read this first: what exists today"
+    This page was written in November 2026, before most of the code, and its text is kept. Since then:
+
+    - every component below was built, **except `export`**: the requirements are not exported to ReqIF 1.2, and the file `requirements.reqif` does not exist;
+    - the three extensions announced as "only if time allows" were built: re-ingestion on every change, SysML v2 snippets and traceability reports, picture of the queried subgraph;
+    - the pump has an executable reference model, and the tool `test_results` runs the test cases on it;
+    - the agent has eight reading tools (`search`, `trace`, `impact`, `test_results`, `coverage_gaps`, `coverage_matrix`, `list_artifacts`, `query_graph`). Three more write a draft or a report, and `change_review` answers the command `/review`;
+    - [ADR-0015](adr/0015-evaluation-model.md), marked "proposed" below, is accepted.
+
+    The code as it is now is described in the [reference](reference/index.md).
+
 !!! note "Status"
     Objectives validated by the professor in class on 2026-11-19, with the request to name the architecture, the design patterns, the ontology and the format of every artifact: this page answers it. No component described here is implemented yet, except the package skeleton. Requirement identifiers are those of the project requirements draft (step C1).
 
