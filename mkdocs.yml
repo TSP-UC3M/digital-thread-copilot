@@ -190,8 +190,8 @@ extra:
     summary: The three versions in short
 hooks:
   - scripts/sota_links_hook.py
-  - scripts/v2_pages_hook.py
   - scripts/untranslated_hook.py
+  - scripts/v2_pages_hook.py
   - scripts/mermaid_hook.py
 markdown_extensions:
   - tables

@@ -234,3 +234,8 @@ body:has(.md-content div.v3) .md-tabs {
     text-align: left;
   }
 }
+
+/* Buttons of the home page: the indigo of the theme is too dark on the dark background. */
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary) {
+  color: var(--md-typeset-a-color);
+}

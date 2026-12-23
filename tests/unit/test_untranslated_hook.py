@@ -17,19 +17,25 @@ def hook():
     return module
 
 
+PAGE = "<h1>Title</h1><p>Text</p>"
+
+
 def show(hook, source, language):
     page = types.SimpleNamespace(file=types.SimpleNamespace(abs_src_path=source))
     config = types.SimpleNamespace(theme={"language": language})
-    return hook.on_page_content("<h1>Title</h1>", page=page, config=config)
+    return hook.on_page_content(PAGE, page=page, config=config)
 
 
 @pytest.mark.parametrize(("language", "word"), [("fr", "anglais"), ("es", "inglés")])
 def test_a_page_without_translation_is_announced_and_marked_as_english(hook, language, word):
-    html = show(hook, "docs/quality.md", language)
-    assert word in html.partition('<div lang="en">')[0]
-    assert "<h1>Title</h1>" in html.partition('<div lang="en">')[2]
+    title, _, content = show(hook, "docs/quality.md", language).partition("</h1>")
+    note, _, text = content.partition('<div lang="en">')
+    assert title == '<h1 lang="en">Title'
+    assert word in note
+    assert "data-search-exclude" in note
+    assert "<p>Text</p>" in text
 
 
 @pytest.mark.parametrize(("source", "language"), [("docs/team.fr.md", "fr"), ("docs/team.md", "en")])
 def test_a_page_in_the_language_of_the_site_does_not_change(hook, source, language):
-    assert show(hook, source, language) == "<h1>Title</h1>"
+    assert show(hook, source, language) == PAGE
