@@ -12,6 +12,7 @@ import pytest
 import yaml
 
 from digital_thread_copilot import llm
+from digital_thread_copilot.__main__ import build_parser
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 COMMAND = "docker compose up --build --wait"
@@ -66,3 +67,7 @@ def test_build_context_leaves_out_local_files_and_secrets():
     ignored = (ROOT / ".dockerignore").read_text(encoding="utf-8").split()
     for entry in (".git", ".venv", ".env", "site", "reports"):
         assert entry in ignored
+
+
+def test_the_chat_answers_only_on_this_computer_by_default():
+    assert build_parser().parse_args(["serve"]).host == "127.0.0.1", "the chat has no login"
