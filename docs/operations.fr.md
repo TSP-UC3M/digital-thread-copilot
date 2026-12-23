@@ -61,7 +61,7 @@ Un tag de version `v*` poussé sur GitHub lance le même job ; quand il passe, l
 
 - l'archive des sources du tag (ajoutée par GitHub) ;
 - `digital-thread-copilot-image-<tag>.tar.gz` : l'image construite et testée par le job ;
-- `digital-thread-copilot-docs-<tag>.zip` : le site de documentation construit dans cette image.
+- `digital-thread-copilot-docs-<tag>.zip` : le site de documentation, <span class="v3">construit avec les résultats de test du commit étiqueté</span>.
 
 Un tag avec un tiret, par exemple `v0.2.0-rc.1`, donne une pré-version.
 

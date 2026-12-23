@@ -61,7 +61,7 @@ A version tag `v*` pushed to GitHub runs the same job; when it passes, the job `
 
 - the source archive of the tag (added by GitHub);
 - `digital-thread-copilot-image-<tag>.tar.gz`: the image built and tested by the job;
-- `digital-thread-copilot-docs-<tag>.zip`: the documentation site built in that image.
+- `digital-thread-copilot-docs-<tag>.zip`: the documentation site, <span class="v3">built with the test results of the tagged commit</span>.
 
 A tag with a hyphen, for example `v0.2.0-rc.1`, gives a pre-release.
 

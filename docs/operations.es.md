@@ -61,7 +61,7 @@ Una etiqueta de versión `v*` enviada a GitHub ejecuta el mismo job; cuando pasa
 
 - el archivo de fuentes de la etiqueta (añadido por GitHub);
 - `digital-thread-copilot-image-<tag>.tar.gz`: la imagen construida y probada por el job;
-- `digital-thread-copilot-docs-<tag>.zip`: el sitio de documentación construido en esa imagen.
+- `digital-thread-copilot-docs-<tag>.zip`: el sitio de documentación, <span class="v3">construido con los resultados de las pruebas del commit etiquetado</span>.
 
 Una etiqueta con guion, por ejemplo `v0.2.0-rc.1`, da una versión preliminar.
 
