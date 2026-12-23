@@ -188,6 +188,7 @@ extra:
 hooks:
   - scripts/sota_links_hook.py
   - scripts/v2_pages_hook.py
+  - scripts/untranslated_hook.py
 markdown_extensions:
   - tables
   - attr_list
