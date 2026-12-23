@@ -15,3 +15,7 @@
 *.ico binary
 *.pdf binary
 *.zip binary
+*.woff2 binary
+
+# Third-party files kept as published: never convert, no diff.
+docs/javascripts/vendor/** -text -diff linguist-vendored

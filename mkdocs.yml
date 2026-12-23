@@ -5,6 +5,8 @@ repo_url: https://github.com/TSP-UC3M/digital-thread-copilot
 theme:
   name: material
   language: en
+  # The fonts are served by the site (docs/stylesheets/fonts.css), not by Google Fonts.
+  font: false
   features:
     - navigation.indexes
     - content.code.copy
@@ -170,6 +172,7 @@ plugins:
             heading_level: 2
             filters: ["!^_"]
 extra_css:
+  - stylesheets/fonts.css
   - stylesheets/extra.css
 extra_javascript:
   - javascripts/v2-nav.js
@@ -189,6 +192,7 @@ hooks:
   - scripts/sota_links_hook.py
   - scripts/v2_pages_hook.py
   - scripts/untranslated_hook.py
+  - scripts/mermaid_hook.py
 markdown_extensions:
   - tables
   - attr_list
