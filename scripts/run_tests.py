@@ -35,6 +35,25 @@ SLOW = (
 """The slowest unit test files: each has its own process and starts first. A name that no longer exists is ignored."""
 
 
+PARSER_WARM_UP = """
+import pathlib, sys, sysmlpy
+for name in sys.argv[1:]:
+    sysmlpy.loads(pathlib.Path(name).read_text(encoding="utf-8"))
+"""
+
+
+def warm_up_parser(root: pathlib.Path = ROOT) -> None:
+    """Parse the small SysML models once, so that every group starts with the cache of the parser.
+
+    sysmlpy learns the grammar while it parses and keeps what it learned in the cache folder of the user. On a new
+    machine, each group would learn it again, slowly since the coverage is measured. A failure costs time only.
+    """
+    models = sorted((root / "data").glob("*/model/*.sysml"), key=lambda path: path.stat().st_size)
+    small = [str(path) for path in models if path.stat().st_size < 100_000]
+    if small:
+        subprocess.run([sys.executable, "-c", PARSER_WARM_UP, *small], cwd=root, check=False)
+
+
 def find_files(folders: list[str], root: pathlib.Path = ROOT) -> list[str]:
     """Return the test files of the folders, relative to the root: the names that pytest collects by default."""
     found = {path for folder in folders for name in ("test_*.py", "*_test.py") for path in (root / folder).rglob(name)}
@@ -114,6 +133,7 @@ def main(argv: list[str]) -> int:
     groups = make_groups(files, max(1, options.processes))
     evidence: dict[str, dict] = {}
     passed = True
+    warm_up_parser()
     with tempfile.TemporaryDirectory() as folder:
         work = pathlib.Path(folder)
         with ThreadPoolExecutor(max(1, options.processes)) as pool:

@@ -62,3 +62,13 @@ def test_a_failing_test_and_a_file_without_a_test_fail_the_run(tmp_path):
     bad.write_text("", encoding="utf-8")
     empty = run()
     assert empty.returncode == 1 and "No result from: tests/functional/test_bad.py" in empty.stdout
+
+
+def test_the_parser_reads_the_small_models_once_before_the_groups(monkeypatch):
+    commands = []
+    monkeypatch.setattr(run_tests.subprocess, "run", lambda command, **options: commands.append(command))
+    run_tests.warm_up_parser()
+    models = [pathlib.Path(name).relative_to(ROOT).as_posix() for name in commands[0][3:]]
+    assert len(commands) == 1
+    assert "data/gpca/model/gpca.sysml" in models
+    assert "data/plant-1008/model/plant.sysml" not in models, "too long to parse for a warm-up"
