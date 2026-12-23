@@ -9,7 +9,7 @@ What the project set out to do, what was done and what was measured, one page pe
 | | [Version 1](v1.md) | [Version 2](v2.md) | [Version 3](v3.md) |
 | --- | --- | --- | --- |
 | Aim | Show that a copilot restricted to tools over a graph answers better than the same model alone | Correct the questions where version 1 failed, and test a larger case study | Check the result on another domain, and find when a graph is worth it |
-| State | Delivered (`v1.0.0`) and defended on 2026-12-10 | Released (`v2.0.0`) on 2026-12-20 | Planned, nothing measured yet |
+| State | Delivered (`v1.0.0`) and defended on 2026-12-10 | Released (`v2.0.0`) on 2026-12-20 | Runs in progress, no result yet |
 | Case study | Infusion pump, 12 requirements | The same, then grown to 60 requirements | The grown pump, car lights (about 50 requirements), and a generated thread of 1,008 requirements |
 | Questions | 20 frozen | The same 20, 10 held-out, 20 on the grown case study | 40 new ones per case study |
 | Recall of the copilot | 0.900 | 1.000 frozen, 0.833 held-out, 0.907 grown | Not measured |

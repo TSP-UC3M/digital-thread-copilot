@@ -21,7 +21,7 @@ Cómo planifica, construye y revisa el equipo el proyecto. Los objetos de planif
 | 1 | 2026-11-16 a 2026-11-22 | Planteamiento del problema y estado del arte, puesta en marcha del proceso, esqueleto del código e integración continua, registros de decisión | [Sprint 1](sprint-1.md) |
 | 2 | 2026-11-23 a 2026-11-29 | Datos del caso de estudio, ontología y formas, ingesta, herramientas deterministas, preguntas de referencia | [Sprint 2](sprint-2.md) |
 | 3 | 2026-11-30 a 2026-12-06 | Copiloto, salvaguardas, chat web, empaquetado, ejecuciones de la evaluación; congelación de funcionalidades el 2026-12-06 | [Sprint 3](sprint-3.md) |
-| 4 | 2026-12-07 a 2026-12-10 | Veredicto de la evaluación, informe de verificación, ensayo en una máquina limpia, entrega y defensa | que añadir en la revisión del sprint |
+| 4 | 2026-12-07 a 2026-12-10 | Veredicto de la evaluación, informe de verificación, ensayo en una máquina limpia, entrega y defensa | <span class="v3">sin registro propio: ver el [informe de verificación](../verification-report.md) y la [presentación](../defense/v1-presentation.md)</span> |
 
 Cada registro de sprint (`docs/process/sprint-<n>.md`) da el objetivo, las issues comprometidas y hechas, las horas previstas y dedicadas, y la retrospectiva.
 
@@ -33,14 +33,14 @@ Una tarea, una issue, una rama, una pull request.
 2. El responsable trabaja en una rama creada a partir de un `main` actualizado.
 3. Comprobaciones locales antes del push: construcción de la documentación en modo estricto, comprobación de las traducciones, lint y pruebas.
 4. Se abre una pull request; su título sigue Conventional Commits y se convierte en el mensaje de commit en `main` (squash merge).
-5. La integración continua ejecuta las mismas comprobaciones. Un compañero que no es el autor revisa y aprueba, con una nota que indica lo que se comprobó.
+5. La integración continua ejecuta las mismas comprobaciones. Un compañero que no es el autor revisa y aprueba, con una nota que indica lo que se comprobó. <span class="v3">Desde el 2026-12-16 el proyecto tiene una sola persona que lo mantiene: una revisión es bienvenida pero ya no es obligatoria, y las comprobaciones deben pasar.</span>
 6. Tras la fusión, el sitio se publica y la issue se cierra.
 
 Las reglas y comandos detallados están en `CONTRIBUTING.md` en la raíz del repositorio.
 
 ## Definición de hecho
 
-Un paso del plan está hecho cuando su criterio medible se cumple y se muestra (commit, fichero o enlace), su pull request la aprueba un compañero y se fusiona, la documentación que cambia se actualiza en la misma pull request, y cualquier uso de IA generativa se declara en la página [Uso de la IA](../ai-usage.md).
+Un paso del plan está hecho cuando su criterio medible se cumple y se muestra (commit, fichero o enlace), su pull request la aprueba un compañero y se fusiona, la documentación que cambia se actualiza en la misma pull request, y cualquier uso de IA generativa se declara en la página [Uso de la IA](../ai-usage.md). <span class="v3">Desde el 2026-12-16 el proyecto tiene una sola persona que lo mantiene: una revisión es bienvenida pero ya no es obligatoria, y las comprobaciones deben pasar.</span>
 
 ## Decisiones y evidencias
 

@@ -1,6 +1,6 @@
 # Guide de l'utilisateur
 
-Comment un ingénieur utilise le chat web du copilote (étape H8 du plan, exigence FR-UI-01) : le démarrer, poser une question sur le fil numérique de la pompe à perfusion GPCA, lire la réponse et confirmer un cas de test rédigé. La page est complétée à l'étape J1 du plan.
+Comment un ingénieur utilise le chat web du copilote (étape H8 du plan, exigence FR-UI-01) : le démarrer, poser une question sur le fil numérique de la pompe à perfusion GPCA, lire la réponse et confirmer un cas de test rédigé.
 
 ## Démarrer le chat web
 
@@ -48,6 +48,14 @@ Une proposition d'architecture est montrée comme un extrait SysML v2 avec Confi
 En mode replay, seule la demande enregistrée a une réponse : `/architecture Propose an architecture for GPCA-R01, GPCA-R02 and GPCA-R03.`, enregistrée avec GitHub Copilot `auto` (le modèle qui l'a servie est nommé dans l'enregistrement), et non avec le modèle des autres questions enregistrées. Une autre demande a besoin d'un modèle réel.
 
 Limite : avec qwen3:8b servi par Ollama, la demande d'architecture n'aboutit pas (3 essais le 2026-12-06) : le modèle lit les exigences, puis le tour se termine sans proposition et le copilote donne la réponse fixe. On ne sait pas si l'appel de `propose_architecture` n'a pas été décodé ou si le modèle a abandonné, car le copilote remplace une réponse vide par la réponse fixe. Utilisez pour cette demande un modèle d'un abonnement GitHub Copilot ou d'un autre fournisseur.
+
+## Relire une modification { .v3 }
+
+`/review` suivi des artefacts modifiés, par exemple `/review GPCA-ME03 GPCA-R01`, liste pour chacun les éléments du modèle, les exigences et les cas de test qu'il touche, puis les cas de test à relancer et les exigences qui restent sans test. `/review` seul compare la copie de travail au cas d'étude et relit ce qui diffère. La commande n'écrit rien.
+{ .v3 }
+
+Aucune relecture n'est enregistrée, cette commande a donc besoin d'un modèle réel : en mode replay, le chat dit qu'il n'a pas de réponse. `/review` seul liste quand même les modifications trouvées.
+{ .v3 }
 
 ## Lire la réponse
 

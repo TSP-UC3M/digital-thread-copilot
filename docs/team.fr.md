@@ -14,7 +14,7 @@ Le chef a été nommé le 2026-11-15. Le copilote et l'évaluation sont partagé
 
 ## Responsabilité par bloc du plan
 
-Chaque bloc a un responsable, qui répond de ses livrables, et un relecteur, qui approuve ses pull requests avec une note (voir [CONTRIBUTING](https://github.com/TSP-UC3M/digital-thread-copilot/blob/main/CONTRIBUTING.md), règle 10). Une pull request n'est jamais fusionnée sans l'approbation d'un coéquipier qui n'en est pas l'auteur. Les dossiers sont ceux de `.github/CODEOWNERS`, qui suit ce tableau : GitHub demande une relecture à leurs responsables.
+Chaque bloc a un responsable, qui répond de ses livrables, et un relecteur, qui approuve ses pull requests avec une note (voir [CONTRIBUTING](https://github.com/TSP-UC3M/digital-thread-copilot/blob/main/CONTRIBUTING.md), règle 10). Une pull request n'est jamais fusionnée sans l'approbation d'un coéquipier qui n'en est pas l'auteur. Les dossiers sont ceux de `.github/CODEOWNERS`, qui suit ce tableau : GitHub demande une relecture à leurs responsables. <span class="v3">Depuis le 2026-12-16, le projet a une seule personne pour le maintenir : une relecture est bienvenue mais n'est plus obligatoire, et les vérifications doivent réussir.</span>
 
 | Bloc | Contenu | Responsable | Relecteur | Dossiers (code owners) |
 | --- | --- | --- | --- | --- |

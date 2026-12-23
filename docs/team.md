@@ -14,7 +14,7 @@ The leader was named on 2026-11-15. The copilot and the evaluation are shared be
 
 ## Responsibility per block of the plan
 
-Each block has one owner, who answers for its deliverables, and one reviewer, who approves its pull requests with a note (see [CONTRIBUTING](https://github.com/TSP-UC3M/digital-thread-copilot/blob/main/CONTRIBUTING.md), rule 10). A pull request is never merged without the approval of a teammate who is not its author. The folders are those of `.github/CODEOWNERS`, which follows this table: GitHub asks their owners for a review.
+Each block has one owner, who answers for its deliverables, and one reviewer, who approves its pull requests with a note (see [CONTRIBUTING](https://github.com/TSP-UC3M/digital-thread-copilot/blob/main/CONTRIBUTING.md), rule 10). A pull request is never merged without the approval of a teammate who is not its author. The folders are those of `.github/CODEOWNERS`, which follows this table: GitHub asks their owners for a review. <span class="v3">Since 2026-12-16 the project has a single maintainer: a review is welcome but no longer required, and the checks must pass.</span>
 
 | Block | Content | Owner | Reviewer | Folders (code owners) |
 | --- | --- | --- | --- | --- |
