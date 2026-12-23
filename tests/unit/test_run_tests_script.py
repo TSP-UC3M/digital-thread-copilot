@@ -1,6 +1,7 @@
 """Tests of scripts/run_tests.py: no test file is left out, and a failure stops the run."""
 
 import importlib.util
+import os
 import pathlib
 import subprocess
 import sys
@@ -45,7 +46,8 @@ def test_a_failing_test_and_a_file_without_a_test_fail_the_run(tmp_path):
 
     def run():
         command = [sys.executable, str(scripts / "run_tests.py"), "functional", "--processes", "1"]
-        return subprocess.run(command, capture_output=True, text=True, encoding="utf-8", check=False)
+        console = {**os.environ, "PYTHONIOENCODING": "cp1252"}  # as on Windows: no arrow in this encoding
+        return subprocess.run(command, capture_output=True, text=True, encoding="cp1252", env=console, check=False)
 
     (functional / "test_good.py").write_text("def test_good():\n    assert True\n", encoding="utf-8")
     good = run()
@@ -53,9 +55,9 @@ def test_a_failing_test_and_a_file_without_a_test_fail_the_run(tmp_path):
     assert "1 tests (1 passed) of 1 files" in good.stdout
 
     bad = functional / "test_bad.py"
-    bad.write_text("def test_bad():\n    assert False\n", encoding="utf-8")
+    bad.write_text("def test_bad():\n    assert False, 'a \u2192 b'\n", encoding="utf-8")
     failed = run()
-    assert failed.returncode == 1 and "test_bad" in failed.stdout
+    assert failed.returncode == 1 and "a ? b" in failed.stdout
 
     bad.write_text("", encoding="utf-8")
     empty = run()

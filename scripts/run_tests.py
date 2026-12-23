@@ -106,6 +106,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--junit", type=pathlib.Path)
     parser.add_argument("--processes", type=int, default=os.cpu_count() or 1)
     options = parser.parse_args(argv)
+    # A Windows console may not have every character of a test output: show a substitute, never stop there.
+    sys.stdout.reconfigure(errors="replace")
 
     started = time.monotonic()
     files = find_files(FOLDERS[options.suite])
