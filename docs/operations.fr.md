@@ -37,6 +37,20 @@ Ouvrez <http://localhost:8000/> dans un navigateur : le chat web du copilote (vo
 docker compose down
 ```
 
+### Un modèle réel avec Docker { .v3 }
+
+`compose.yaml` transmet au conteneur les réglages `DTC_*` du terminal, ou d'un fichier `.env` placé à côté. Pour un modèle servi par Ollama sur le même ordinateur, écrivez ce `.env` (ignoré par Git), puis relancez la commande unique :
+{ .v3 }
+
+```bash
+DTC_LLM_MODE=live
+DTC_MODEL=qwen3:8b
+DTC_BASE_URL=http://host.docker.internal:11434/v1
+```
+
+Dans le conteneur, `localhost` désigne le conteneur lui-même : `host.docker.internal` est le nom de votre ordinateur. Sous Linux, Ollama doit aussi écouter sur l'adresse du réseau Docker (`OLLAMA_HOST`). La connexion GitHub Copilot de l'ordinateur n'est pas disponible dans le conteneur : avec Docker, un modèle réel a besoin de `DTC_BASE_URL`.
+{ .v3 }
+
 ## Intégration continue : le job clean-room
 
 Le workflow `.github/workflows/clean-room.yml` répète le parcours de l'évaluateur à chaque pull request, à chaque modification de `main` et à chaque tag de version : il fait une archive du dépôt avec `git archive` (fichiers commités seulement), l'extrait en dehors du checkout, lance la commande unique, puis appelle la vérification de santé depuis l'extérieur du conteneur. Le job n'est pas un check obligatoire des règles de la branche (décision du 2026-12-02, à revoir à l'étape K1).

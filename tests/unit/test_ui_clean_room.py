@@ -6,9 +6,12 @@ works is the job `clean-room` of `.github/workflows/clean-room.yml`, green on th
 """
 
 import pathlib
+import re
 
 import pytest
 import yaml
+
+from digital_thread_copilot import llm
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 COMMAND = "docker compose up --build --wait"
@@ -50,6 +53,13 @@ def test_clean_room_release_configuration():
     assert release["permissions"] == {"contents": "write"}
     assert release["if"] == "startsWith(github.ref, 'refs/tags/v')"
     assert "permissions" not in workflow["jobs"]["clean-room"]
+
+
+def test_the_settings_of_a_live_model_reach_the_container_without_a_value_in_the_file():
+    service = load_yaml("compose.yaml")["services"]["copilot"]
+    settings = set(re.findall(r"^\| `(DTC_\w+)` \|", llm.__doc__, re.M)) - {"DTC_REPLAY_DIR"}  # a folder of the image
+    assert set(service["environment"]) == settings, "names only: a value, above all a key, is never written here"
+    assert "host.docker.internal:host-gateway" in service["extra_hosts"]
 
 
 def test_build_context_leaves_out_local_files_and_secrets():

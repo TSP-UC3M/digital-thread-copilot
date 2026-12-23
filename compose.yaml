@@ -10,6 +10,20 @@ services:
     ports:
       # Only this computer: the chat has no login, so it is not offered to the other devices of the network.
       - "127.0.0.1:8000:8000"
+    # Settings of the model, taken from the shell or from a file .env beside this one (never committed): a
+    # setting that is not given stays unset, and the chat then replays the recorded answers.
+    environment:
+      - DTC_LLM_MODE
+      - DTC_MODEL
+      - DTC_PROVIDER_TYPE
+      - DTC_BASE_URL
+      - DTC_API_KEY
+      - DTC_WIRE_API
+      - DTC_REASONING_EFFORT
+      - DTC_TIMEOUT
+    # Name of this computer seen from the container, for a model served here (for example by Ollama).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     healthcheck:
       # The slim image has no curl: the check uses the Python standard library.
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/', timeout=5)"]
