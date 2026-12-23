@@ -9,6 +9,8 @@
     python scripts/dev.py vcrm         all tests with evidence, then reports/vcrm.md
     python scripts/dev.py check        lint, unit and functional tests
 
+The tests run in parallel processes, see scripts/run_tests.py.
+
 Run it from the repository root, inside the virtual environment.
 """
 
@@ -24,22 +26,32 @@ TASKS = {
     ],
     "lint": [
         [*PYTHON, "ruff", "check", "src", "tests", "scripts"],
-        [*PYTHON, "ruff", "format", "--check", "src", "tests", "scripts/dev.py", "scripts/quality_report.py"],
+        [
+            *PYTHON,
+            "ruff",
+            "format",
+            "--check",
+            "src",
+            "tests",
+            "scripts/dev.py",
+            "scripts/run_tests.py",
+            "scripts/quality_report.py",
+        ],
         # import-linter has no `python -m` entry point: its console script is called through Python.
         [sys.executable, "-c", "from importlinter.cli import lint_imports_command; lint_imports_command()"],
     ],
     "unit": [
-        [*PYTHON, "pytest", "tests/unit", "--cov", "--cov-report=term-missing", "--cov-report=xml"],
+        [sys.executable, "scripts/run_tests.py", "unit"],
     ],
     "functional": [
-        [*PYTHON, "pytest", "tests/functional", "-m", "functional"],
+        [sys.executable, "scripts/run_tests.py", "functional"],
     ],
 }
 TASKS["check"] = [*TASKS["lint"], *TASKS["unit"], *TASKS["functional"]]
 TASKS["all"] = [*TASKS["install"], *TASKS["check"]]
 TASKS["quality"] = [*TASKS["unit"], [sys.executable, "scripts/quality_report.py"]]
 TASKS["vcrm"] = [
-    [*PYTHON, "pytest", "tests", "--req-evidence=reports/evidence.json"],
+    [sys.executable, "scripts/run_tests.py", "all", "--evidence", "reports/evidence.json"],
     [sys.executable, "scripts/vcrm.py"],
 ]
 
@@ -49,10 +61,10 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     for command in TASKS[argv[0]]:
-        print("+ " + " ".join(command[2:]), flush=True)
+        print("+ " + " ".join(command[1:]), flush=True)
         code = subprocess.run(command, check=False).returncode
         if code != 0:
-            print(f"FAILED ({code}): {' '.join(command[2:])}")
+            print(f"FAILED ({code}): {' '.join(command[1:])}")
             return code
     print(f"OK: {argv[0]}")
     return 0

@@ -88,6 +88,8 @@ def test_dependencies_have_no_cycle_and_no_element_reaches_the_whole_plant():
         assert len(impacted) < len(thread.elements) / 10
 
 
+# The model file is large and sysmlpy reads it for most of a minute under coverage: the measure is paused, not the test.
+@pytest.mark.no_cover
 def test_the_graph_holds_the_reference_links():
     folder = ROOT / "data" / "plant-240"
     repository = GraphRepository()

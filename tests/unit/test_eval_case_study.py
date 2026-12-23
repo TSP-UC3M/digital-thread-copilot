@@ -298,6 +298,8 @@ def test_development_questions_are_accepted_for_a_check_only(tmp_path, capsys):
     assert run.freeze_of("dev-plant") == "none (development questions)"
 
 
+# The model file is large and sysmlpy reads it for most of a minute under coverage: the measure is paused, not the test.
+@pytest.mark.no_cover
 def test_the_text_of_r2_is_cut_to_the_context_given_and_the_examples_take_the_prefix(tmp_path):
     out = tmp_path / "runs.json"
     model = RecordingModel()

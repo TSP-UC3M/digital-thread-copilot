@@ -1,0 +1,62 @@
+"""Tests of scripts/run_tests.py: no test file is left out, and a failure stops the run."""
+
+import importlib.util
+import pathlib
+import subprocess
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "scripts" / "run_tests.py"
+spec = importlib.util.spec_from_file_location("run_tests", SCRIPT)
+run_tests = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(run_tests)
+
+
+@pytest.mark.parametrize("processes", [1, 2, 4, 7])
+def test_every_file_is_in_exactly_one_group_and_the_two_suites_are_never_mixed(processes):
+    files = run_tests.find_files(run_tests.FOLDERS["all"])
+    groups = run_tests.make_groups(files, processes)
+    assert sorted(name for group in groups for name in group) == files
+    assert all(len({run_tests.is_functional(name) for name in group}) == 1 for group in groups)
+
+
+def test_the_files_are_those_that_pytest_collects():
+    on_disk = {path.relative_to(ROOT).as_posix() for path in (ROOT / "tests").rglob("*.py")}
+    tests = {name for name in on_disk if "def test_" in (ROOT / name).read_text(encoding="utf-8")}
+    assert tests <= set(run_tests.find_files(run_tests.FOLDERS["all"]))
+
+
+def test_a_file_without_a_result_is_reported():
+    evidence = {"tests/unit/test_a.py::test_one[x]": {"outcome": "passed"}}
+    assert run_tests.files_without_result(["tests/unit/test_a.py", "tests/unit/test_b.py"], evidence) == [
+        "tests/unit/test_b.py"
+    ]
+
+
+def test_a_failing_test_and_a_file_without_a_test_fail_the_run(tmp_path):
+    scripts, unit, functional = tmp_path / "scripts", tmp_path / "tests" / "unit", tmp_path / "tests" / "functional"
+    for folder in (scripts, unit, functional):
+        folder.mkdir(parents=True)
+    (scripts / "run_tests.py").write_text(SCRIPT.read_text(encoding="utf-8"), encoding="utf-8")
+    conftest = (ROOT / "tests" / "conftest.py").read_text(encoding="utf-8")
+    (tmp_path / "tests" / "conftest.py").write_text(conftest, encoding="utf-8")
+
+    def run():
+        command = [sys.executable, str(scripts / "run_tests.py"), "functional", "--processes", "1"]
+        return subprocess.run(command, capture_output=True, text=True, encoding="utf-8", check=False)
+
+    (functional / "test_good.py").write_text("def test_good():\n    assert True\n", encoding="utf-8")
+    good = run()
+    assert good.returncode == 0, good.stdout + good.stderr
+    assert "1 tests (1 passed) of 1 files" in good.stdout
+
+    bad = functional / "test_bad.py"
+    bad.write_text("def test_bad():\n    assert False\n", encoding="utf-8")
+    failed = run()
+    assert failed.returncode == 1 and "test_bad" in failed.stdout
+
+    bad.write_text("", encoding="utf-8")
+    empty = run()
+    assert empty.returncode == 1 and "No result from: tests/functional/test_bad.py" in empty.stdout
