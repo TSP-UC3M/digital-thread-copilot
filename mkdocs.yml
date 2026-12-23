@@ -36,6 +36,16 @@ plugins:
           build: true
           nav_translations:
             Home: Accueil
+            Try it: Essayer
+            How it works: Fonctionnement
+            Requirements and tests: Exigences et tests
+            Detailed figures: Chiffres détaillés
+            Results of version 1: Résultats de la version 1
+            Scale protocol: Protocole du passage à l'échelle
+            "Spike: forcing a tool call": "Essai : forcer un appel d'outil"
+            Reading note R36: Fiche de lecture R36
+            Reading note OM1: Fiche de lecture OM1
+            Reading note R25: Fiche de lecture R25
             Summary: Résumé
             Problem statement: Énoncé du problème
             State of the art: État de l'art
@@ -43,22 +53,17 @@ plugins:
             Reading notes: Fiches de lecture
             AI usage: Usage de l'IA
             Requirements: Exigences
-            Design: Conception
             Architecture: Architecture
             Decisions: Décisions
             Ontology: Ontologie
             Case study artifacts: Artefacts du cas d'étude
-            Guides: Guides
             User guide: Guide d'utilisation
             Operations guide: Guide d'exploitation
-            Evaluation: Évaluation
             Evaluation protocol: Protocole d'évaluation
-            Results: Résultats
             Results per question: Résultats par question
             Results of version 2: Résultats de la version 2
             Protocol of version 3: Protocole de la version 3
             Results on the grown case study: Résultats sur l'étude de cas agrandie
-            Verification: Vérification
             Traceability: Traçabilité
             Verification report: Rapport de vérification
             Quality: Qualité
@@ -92,6 +97,16 @@ plugins:
           build: true
           nav_translations:
             Home: Inicio
+            Try it: Probar
+            How it works: Funcionamiento
+            Requirements and tests: Requisitos y pruebas
+            Detailed figures: Cifras detalladas
+            Results of version 1: Resultados de la versión 1
+            Scale protocol: Protocolo de escala
+            "Spike: forcing a tool call": "Prueba: forzar una llamada a herramienta"
+            Reading note R36: Ficha de lectura R36
+            Reading note OM1: Ficha de lectura OM1
+            Reading note R25: Ficha de lectura R25
             Summary: Resumen
             Problem statement: Planteamiento
             State of the art: Estado de la cuestión
@@ -99,22 +114,17 @@ plugins:
             Reading notes: Fichas de lectura
             AI usage: Uso de la IA
             Requirements: Requisitos
-            Design: Diseño
             Architecture: Arquitectura
             Decisions: Decisiones
             Ontology: Ontología
             Case study artifacts: Artefactos del caso de estudio
-            Guides: Guías
             User guide: Guía de uso
             Operations guide: Guía de operación
-            Evaluation: Evaluación
             Evaluation protocol: Protocolo de evaluación
-            Results: Resultados
             Results per question: Resultados por pregunta
             Results of version 2: Resultados de la versión 2
             Protocol of version 3: Protocolo de la versión 3
             Results on the grown case study: Resultados en el caso de estudio ampliado
-            Verification: Verificación
             Traceability: Trazabilidad
             Verification report: Informe de verificación
             Quality: Calidad
@@ -190,25 +200,31 @@ markdown_extensions:
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
 nav:
+  # At most 7 entries here and 3 levels (STANDARDS.md, Q3). Moving an entry changes no address: a page keeps its file.
   - Home: index.md
   - Summary:
       - summary/index.md
       - Version 1: summary/v1.md
       - Version 2: summary/v2.md
       - Version 3: summary/v3.md
-  - Problem statement: 00-planteamiento.md
-  - State of the art:
-      - 01-state-of-the-art/index.md
-      - Index of identifiers: 01-state-of-the-art/identifiers.md
-      - Reading notes:
-          - reading-notes/index.md
-          - R36: reading-notes/R36.md
-          - OM1: reading-notes/OM1.md
-          - R25: reading-notes/R25.md
-  - Requirements: 03-requirements.md
-  - Design:
+      - Detailed figures:
+          - evaluation/index.md
+          - Results of version 1: 05-evaluation.md
+          - Results per question: evaluation/per-question.md
+          - Results of version 2: evaluation/v2-results.md
+          - Results on the grown case study: evaluation/v2-scale-results.md
+          - Evaluation protocol: evaluation-protocol.md
+          - Scale protocol: evaluation/v2-scale-protocol.md
+          - Protocol of version 3: evaluation/v3-protocol.md
+  - Try it:
+      - guides/index.md
+      - User guide: user-guide.md
+      - Operations guide: operations.md
+  - How it works:
       - design/index.md
       - Architecture: 02-architecture.md
+      - Case study artifacts: case-study.md
+      - Ontology: 04-ontology.md
       - Decisions:
           - adr/index.md
           - "ADR-0000 Use MADR": adr/0000-use-madr.md
@@ -232,58 +248,51 @@ nav:
           - "ADR-0018 Ontology vocabulary": adr/0018-ontology-vocabulary-oslc-mapping.md
           - "ADR-0019 Translations of every page": adr/0019-translations-every-hand-written-page.md
           - "ADR-0020 Verdict of version 3": adr/0020-verdict-two-models-two-sizes.md
-      - Ontology: 04-ontology.md
-      - Case study artifacts: case-study.md
-  - Guides:
-      - guides/index.md
-      - User guide: user-guide.md
-      - Operations guide: operations.md
-  - Evaluation:
-      - evaluation/index.md
-      - Evaluation protocol: evaluation-protocol.md
-      - Scale protocol: evaluation/v2-scale-protocol.md
-      - Protocol of version 3: evaluation/v3-protocol.md
-      - Results: 05-evaluation.md
-      - Results per question: evaluation/per-question.md
-      - Results of version 2: evaluation/v2-results.md
-      - Results on the grown case study: evaluation/v2-scale-results.md
-  - Verification:
+      - Reference:
+          - reference/index.md
+          - Package and command line: reference/package.md
+          - Core: reference/core.md
+          - Tools: reference/tools.md
+          - Ingestion: reference/ingest.md
+          - Agent: reference/copilot.md
+          - Model providers: reference/llm.md
+          - Web chat: reference/ui.md
+  - Requirements and tests:
       - verification/index.md
+      - Requirements: 03-requirements.md
       - Traceability: traceability.md
       - Verification report: verification-report.md
       - Quality: quality.md
-  - Reference:
-      - reference/index.md
-      - Package and command line: reference/package.md
-      - Core: reference/core.md
-      - Tools: reference/tools.md
-      - Ingestion: reference/ingest.md
-      - Agent: reference/copilot.md
-      - Model providers: reference/llm.md
-      - Web chat: reference/ui.md
   - Project:
       - project/index.md
+      - Problem statement: 00-planteamiento.md
       - Team: team.md
+      - State of the art:
+          - 01-state-of-the-art/index.md
+          - Index of identifiers: 01-state-of-the-art/identifiers.md
+          - Reading notes: reading-notes/index.md
+          - Reading note R36: reading-notes/R36.md
+          - Reading note OM1: reading-notes/OM1.md
+          - Reading note R25: reading-notes/R25.md
       - Process:
           - process/index.md
-          - Sprints:
-              - Sprint 1: process/sprint-1.md
-              - Sprint 2: process/sprint-2.md
-              - Sprint 3: process/sprint-3.md
+          - Improvements after the defense: process/v2-after-defense.md
+          - Sprint 1: process/sprint-1.md
+          - Sprint 2: process/sprint-2.md
+          - Sprint 3: process/sprint-3.md
           - Product backlog: process/backlog.md
           - Contributions: process/contributions.md
           - Rehearsal on a clean machine: process/rehearsal-clean-machine.md
-          - Improvements after the defense: process/v2-after-defense.md
           - "Spike: forcing a tool call": process/v2-tool-choice-spike.md
-      - Defense:
-          - Version 1:
-              - Presentation of version 1: defense/v1-presentation.md
-              - Defense plan: defense/slide-plan.md
-              - Talk script: defense/talk-script.md
-              - Demonstration script: defense/demo-script.md
-              - Expected questions: defense/question-sheet.md
-              - Answers to the course questions: defense/course-questions.md
-          - Version 2:
-              - Presentation of version 2: defense/v2-presentation.md
-              - Expected questions of version 2: defense/v2-question-sheet.md
       - AI usage: ai-usage.md
+  - Defense:
+      - Version 1:
+          - Presentation of version 1: defense/v1-presentation.md
+          - Defense plan: defense/slide-plan.md
+          - Talk script: defense/talk-script.md
+          - Demonstration script: defense/demo-script.md
+          - Expected questions: defense/question-sheet.md
+          - Answers to the course questions: defense/course-questions.md
+      - Version 2:
+          - Presentation of version 2: defense/v2-presentation.md
+          - Expected questions of version 2: defense/v2-question-sheet.md
