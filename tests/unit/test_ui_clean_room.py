@@ -28,7 +28,8 @@ def test_clean_room_configuration():
 
     service = load_yaml("compose.yaml")["services"]["copilot"]
     assert service["build"] == "."
-    assert "8000:8000" in service["ports"]
+    assert "127.0.0.1:8000:8000" in service["ports"]
+    assert all(port.startswith("127.0.0.1:") for port in service["ports"]), "the chat has no login: local address only"
     assert "http://localhost:8000/" in " ".join(service["healthcheck"]["test"])
 
     workflow_text = (ROOT / ".github" / "workflows" / "clean-room.yml").read_text(encoding="utf-8")

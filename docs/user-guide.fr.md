@@ -18,7 +18,7 @@ dtc serve
 
 Sous Windows, si une politique de contrôle des applications bloque un module compilé du chat (message `DLL load failed while importing cygrpc`), démarrez-le avec Docker comme ci-dessus.
 
-Ouvrez ensuite <http://localhost:8000/>. `dtc serve --host 0.0.0.0 --port 8080` écoute sur une autre adresse ou un autre port.
+Ouvrez ensuite <http://localhost:8000/>. `dtc serve --port 8080` écoute sur un autre port. <span class="v3">Le chat n'a pas de connexion par mot de passe : les deux commandes ne répondent que sur l'ordinateur qui les lance. `--host 0.0.0.0` l'ouvrirait à tous les appareils du réseau : ne l'utilisez que sur un réseau de confiance.</span>
 
 Par défaut, le copilote tourne en mode replay : il sert les réponses enregistrées à partir d'un modèle réel, réexécute leurs appels d'outils sur le graphe actuel, et n'a besoin ni d'identifiant ni de réseau. Un modèle réel se choisit avec les variables d'environnement `DTC_*` (tableau dans `src/digital_thread_copilot/llm/__init__.py`, [ADR-0010](adr/0010-llm-access-and-replay-mode.md)).
 

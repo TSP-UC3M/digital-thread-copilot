@@ -8,7 +8,8 @@ services:
     build: .
     image: digital-thread-copilot:local
     ports:
-      - "8000:8000"
+      # Only this computer: the chat has no login, so it is not offered to the other devices of the network.
+      - "127.0.0.1:8000:8000"
     healthcheck:
       # The slim image has no curl: the check uses the Python standard library.
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/', timeout=5)"]
