@@ -15,10 +15,11 @@ run_tests = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(run_tests)
 
 
+@pytest.mark.parametrize("shared_cache", [True, False])
 @pytest.mark.parametrize("processes", [1, 2, 4, 7])
-def test_every_file_is_in_exactly_one_group_and_the_two_suites_are_never_mixed(processes):
+def test_every_file_is_in_exactly_one_group_and_the_two_suites_are_never_mixed(processes, shared_cache):
     files = run_tests.find_files(run_tests.FOLDERS["all"])
-    groups = run_tests.make_groups(files, processes)
+    groups = run_tests.make_groups(files, processes, shared_cache)
     assert sorted(name for group in groups for name in group) == files
     assert all(len({run_tests.is_functional(name) for name in group}) == 1 for group in groups)
 
@@ -64,11 +65,21 @@ def test_a_failing_test_and_a_file_without_a_test_fail_the_run(tmp_path):
     assert empty.returncode == 1 and "No result from: tests/functional/test_bad.py" in empty.stdout
 
 
-def test_the_parser_reads_the_small_models_once_before_the_groups(monkeypatch):
+@pytest.mark.parametrize("code", [0, 1])
+def test_the_parser_reads_the_small_models_once_and_its_cache_is_checked(monkeypatch, code):
     commands = []
-    monkeypatch.setattr(run_tests.subprocess, "run", lambda command, **options: commands.append(command))
-    run_tests.warm_up_parser()
+
+    def run(command, **options):
+        commands.append(command)
+        return subprocess.CompletedProcess(command, code)
+
+    monkeypatch.setattr(run_tests.subprocess, "run", run)
+    assert run_tests.warm_up_parser() is (code == 0)
     models = [pathlib.Path(name).relative_to(ROOT).as_posix() for name in commands[0][3:]]
-    assert len(commands) == 1
     assert "data/gpca/model/gpca.sysml" in models
     assert "data/plant-1008/model/plant.sysml" not in models, "too long to parse for a warm-up"
+
+
+def test_without_a_shared_cache_there_is_one_group_per_process():
+    files = run_tests.find_files(run_tests.FOLDERS["unit"])
+    assert len(run_tests.make_groups(files, 4, shared_cache=False)) == 4

@@ -40,18 +40,22 @@ import pathlib, sys, sysmlpy
 for name in sys.argv[1:]:
     sysmlpy.loads(pathlib.Path(name).read_text(encoding="utf-8"))
 """
+PARSER_CACHE_CHECK = "import sys; from sysmlpy import dfa_cache; sys.exit(not dfa_cache.load_dfa_cache())"
 
 
-def warm_up_parser(root: pathlib.Path = ROOT) -> None:
-    """Parse the small SysML models once, so that every group starts with the cache of the parser.
+def warm_up_parser(root: pathlib.Path = ROOT) -> bool:
+    """Parse the small SysML models once, and return whether another process can reuse what the parser learned.
 
     sysmlpy learns the grammar while it parses and keeps what it learned in the cache folder of the user. On a new
-    machine, each group would learn it again, slowly since the coverage is measured. A failure costs time only.
+    machine each group would learn it again, slowly since the coverage is measured. On the Windows runner of GitHub
+    the cache does not work: the files are then cut into fewer groups. A failure here costs time only.
     """
     models = sorted((root / "data").glob("*/model/*.sysml"), key=lambda path: path.stat().st_size)
     small = [str(path) for path in models if path.stat().st_size < 100_000]
-    if small:
-        subprocess.run([sys.executable, "-c", PARSER_WARM_UP, *small], cwd=root, check=False)
+    if not small:
+        return True
+    steps = ([PARSER_WARM_UP, *small], [PARSER_CACHE_CHECK])
+    return all([subprocess.run([sys.executable, "-c", *step], cwd=root, check=False).returncode == 0 for step in steps])
 
 
 def find_files(folders: list[str], root: pathlib.Path = ROOT) -> list[str]:
@@ -60,14 +64,18 @@ def find_files(folders: list[str], root: pathlib.Path = ROOT) -> list[str]:
     return sorted(path.relative_to(root).as_posix() for path in found)
 
 
-def make_groups(files: list[str], processes: int) -> list[list[str]]:
+def make_groups(files: list[str], processes: int, shared_cache: bool = True) -> list[list[str]]:
     """Cut the files into groups: a slow or functional file alone, the others spread over 4 groups per process.
 
-    A group never mixes unit and functional tests, because the coverage is measured on the unit tests only.
+    Without a shared cache of the parser every group learns the grammar again, so there is about one group per
+    process: the slowest file alone, the others spread over the other processes. A group never mixes unit and
+    functional tests, because the coverage is measured on the unit tests only.
     """
-    alone = [name for name in SLOW if name in files] + [name for name in files if is_functional(name)]
-    rest = [name for name in files if name not in alone]
-    count = 4 * processes
+    slow = [name for name in SLOW if name in files]
+    first = slow if shared_cache else slow[:1]
+    alone = first + [name for name in files if is_functional(name)]
+    rest = [name for name in slow if name not in alone] + [name for name in files if name not in alone + slow]
+    count = 4 * processes if shared_cache else max(1, processes - 1)
     return [[name] for name in alone] + [group for group in (rest[i::count] for i in range(count)) if group]
 
 
@@ -130,10 +138,12 @@ def main(argv: list[str]) -> int:
 
     started = time.monotonic()
     files = find_files(FOLDERS[options.suite])
-    groups = make_groups(files, max(1, options.processes))
+    shared_cache = warm_up_parser()
+    if not shared_cache:
+        print("The cache of the SysML parser cannot be shared: fewer groups.", flush=True)
+    groups = make_groups(files, max(1, options.processes), shared_cache)
     evidence: dict[str, dict] = {}
     passed = True
-    warm_up_parser()
     with tempfile.TemporaryDirectory() as folder:
         work = pathlib.Path(folder)
         with ThreadPoolExecutor(max(1, options.processes)) as pool:
