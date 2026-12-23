@@ -244,3 +244,19 @@ body:has(.md-content div.v3) .md-tabs {
 [data-md-color-scheme="default"] .md-typeset .highlight .nv {
   color: #4a4a4a;
 }
+
+/* The three buttons of the home page stay on one line on a phone, down to 320 px wide. */
+@media screen and (max-width: 44.9em) {
+  .md-typeset .home-buttons p {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .md-typeset .home-buttons .md-button {
+    flex: 1 1 auto;
+    padding: 0.9em 0.2em;
+    font-size: clamp(0.5rem, 3.4vw, 0.7rem);
+    text-align: center;
+    white-space: nowrap;
+  }
+}

@@ -8,9 +8,13 @@ Un copiloto que responde a las preguntas de un ingeniero sobre un sistema a part
 
 El modelo de lenguaje nunca lee los archivos del proyecto. Llama a herramientas fijas sobre un grafo de conocimiento de los artefactos, y un identificador que ninguna herramienta devolvió se rechaza.
 
+<div class="home-buttons" markdown>
+
 [Ver los resultados](summary/index.md){ .md-button .md-button--primary }
 [Probarlo](user-guide.md){ .md-button }
 [Cómo funciona](02-architecture.md){ .md-button }
+
+</div>
 
 ## Lo que se midió { data-search-exclude }
 

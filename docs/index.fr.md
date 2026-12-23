@@ -8,9 +8,13 @@ Un copilote qui répond aux questions d'un ingénieur sur un système à partir 
 
 Le modèle de langage ne lit jamais les fichiers du projet. Il appelle des outils fixes sur un graphe de connaissances des artefacts, et un identifiant qu'aucun outil n'a renvoyé est refusé.
 
+<div class="home-buttons" markdown>
+
 [Voir les résultats](summary/index.md){ .md-button .md-button--primary }
 [Essayer](user-guide.md){ .md-button }
 [Comment ça marche](02-architecture.md){ .md-button }
+
+</div>
 
 ## Ce qui a été mesuré { data-search-exclude }
 

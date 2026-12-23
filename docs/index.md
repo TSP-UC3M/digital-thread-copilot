@@ -8,9 +8,13 @@ A copilot that answers an engineer's questions about a system from its requireme
 
 The language model never reads the project files. It calls fixed tools on a knowledge graph of the artifacts, and an identifier that no tool returned is rejected.
 
+<div class="home-buttons" markdown>
+
 [See the results](summary/index.md){ .md-button .md-button--primary }
 [Try it](user-guide.md){ .md-button }
 [How it works](02-architecture.md){ .md-button }
+
+</div>
 
 ## What was measured { data-search-exclude }
 
